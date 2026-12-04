@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  sitemap.xml — https://protofolioriki.my.id
+  Kirimkan berkas ini di Google Search Console > Sitemap, lalu di
+  Bing Webmaster Tools > Sitemaps.
+
+  <lastmod> diperbarui otomatis oleh `npm run build:seo`.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://protofolioriki.my.id/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://protofolioriki.my.id/assets/og-image.jpg</image:loc>
+      <image:title>Riki Aksa — Portfolio Web Developer &amp; Bot WhatsApp</image:title>
+      <image:caption>Kartu portfolio Riki Aksa, vibe coder &amp; bot developer.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://protofolioriki.my.id/assets/foto.jpg</image:loc>
+      <image:title>Foto Riki Aksa</image:title>
+      <image:caption>Foto hitam putih Riki Aksa.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://protofolioriki.my.id/assets/previews/alterego.webp</image:loc>
+      <image:title>Alterego — Real Madrid Portal</image:title>
+      <image:caption>Portal klub interaktif dengan visualisasi lapangan 3D.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://protofolioriki.my.id/assets/previews/nakanomiku.webp</image:loc>
+      <image:title>Nakano Miku MD — Bot WhatsApp</image:title>
+      <image:caption>Halaman web resmi bot WhatsApp Nakano Miku.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://protofolioriki.my.id/assets/previews/smpn4sigi.webp</image:loc>
+      <image:title>SMP Negeri 4 Sigi — Portal Sekolah</image:title>
+      <image:caption>Portal informasi sekolah yang dibangun oleh Riki Aksa.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://protofolioriki.my.id/assets/previews/musicfyrik.webp</image:loc>
+      <image:title>MusicfyRik — Web Music Player</image:title>
+      <image:caption>Aplikasi web pemutar musik dengan kategori suasana.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://protofolioriki.my.id/assets/previews/portfolio.webp</image:loc>
+      <image:title>Portfolio Riki Aksa</image:title>
+      <image:caption>Halaman portofolio pribadi berdesain editorial monokrom.</image:caption>
+    </image:image>
+  </url>
+</urlset>

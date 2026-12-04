@@ -1,0 +1,699 @@
+<!DOCTYPE html><html lang="id" data-prerendered="true"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ebebea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
+  <title>Riki Aksa — Portfolio Web Developer &amp; Bot WhatsApp</title>
+  <meta name="description" content="Riki adalah seorang vibe coder dengan beberapa proyek website &amp; bot WhatsApp hasil vibe coding. Terbuka untuk kolaborasi dan proyek baru.">
+  <meta name="author" content="Riki Aksa">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="googlebot" content="index, follow">
+  <link rel="canonical" href="https://protofolioriki.my.id/">
+
+  <!-- VERIFIKASI GOOGLE SEARCH CONSOLE ------------------------------------
+       Buka https://search.google.com/search-console > Tambahkan properti >
+       pilih "Awalan URL" > isi https://protofolioriki.my.id/ > metode
+       "Tag HTML". Google memberi kode seperti di bawah ini. HAPUS tanda
+       komentar pembuka/penutup di sekelilingnya sehingga jadi tag sungguhan,
+       lalu jalankan `npm run build:seo` dan commit:
+
+  <meta name="google-site-verification" content="TEMPEL_KODE_ANDA_DI_SINI">
+
+       Rincian lengkap ada di SEO.md bagian 3.
+  ------------------------------------------------------------------------- -->
+
+  <!-- Ikon -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/favicon.png" sizes="64x64">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <!-- Open Graph (WhatsApp, Discord, Facebook, Telegram) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Riki Aksa">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:url" content="https://protofolioriki.my.id/">
+  <meta property="og:title" content="Riki Aksa — Portfolio Web Developer &amp; Bot WhatsApp">
+  <meta property="og:description" content="Riki adalah seorang vibe coder dengan beberapa proyek website &amp; bot WhatsApp hasil vibe coding. Terbuka untuk kolaborasi dan proyek baru.">
+  <meta property="og:image" content="https://protofolioriki.my.id/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kartu portfolio Riki Aksa — Web &amp; Bot Developer">
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Riki Aksa — Portfolio Web Developer &amp; Bot WhatsApp">
+  <meta name="twitter:description" content="Riki adalah seorang vibe coder dengan beberapa proyek website &amp; bot WhatsApp hasil vibe coding. Terbuka untuk kolaborasi dan proyek baru.">
+  <meta name="twitter:image" content="https://protofolioriki.my.id/assets/og-image.jpg">
+  <meta name="twitter:image:alt" content="Kartu portfolio Riki Aksa — Web &amp; Bot Developer">
+
+  <!-- ================================================================== -->
+  <!-- Structured Data (JSON-LD). Dibaca Google untuk memahami entitas     -->
+  <!-- "Riki Aksa", Knowledge Panel, dan rich result.                      -->
+  <!-- Uji: https://search.google.com/test/rich-results                    -->
+  <!-- ================================================================== -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://protofolioriki.my.id/#person",
+        "name": "Riki Aksa",
+        "alternateName": ["Riki", "Riki Aksa", "Iki", "Rik", "rikiaksa", "aksariki541-sketch"],
+        "url": "https://protofolioriki.my.id/",
+        "mainEntityOfPage": "https://protofolioriki.my.id/",
+        "image": "https://protofolioriki.my.id/assets/foto.jpg",
+        "jobTitle": "Web & Bot Developer",
+        "description": "Riki adalah seorang vibe coder yang memiliki beberapa proyek website dan bot WhatsApp hasil vibe coding. Hobi mendaki gunung.",
+        "knowsAbout": [
+          "JavaScript",
+          "Web Development",
+          "WhatsApp Bot",
+          "Artificial Intelligence",
+          "UI Design",
+          "Node.js"
+        ],
+        "sameAs": [
+          "https://github.com/aksariki541-sketch",
+          "https://www.instagram.com/rik1_4ksa",
+          "https://www.tiktok.com/@_r1zz4you",
+          "https://whatsapp.com/channel/0029VbClbR4AInPdUfdBQ53I"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://protofolioriki.my.id/#website",
+        "url": "https://protofolioriki.my.id/",
+        "name": "Riki Aksa",
+        "alternateName": "Portfolio Riki Aksa",
+        "inLanguage": "id-ID",
+        "publisher": { "@id": "https://protofolioriki.my.id/#person" },
+        "description": "Portfolio Riki Aksa, seorang vibe coder dengan beberapa proyek website dan bot WhatsApp hasil vibe coding."
+      },
+      {
+        "@type": "ProfilePage",
+        "@id": "https://protofolioriki.my.id/#profilepage",
+        "url": "https://protofolioriki.my.id/",
+        "name": "Riki Aksa — Portfolio Web Developer & Bot WhatsApp",
+        "inLanguage": "id-ID",
+        "isPartOf": { "@id": "https://protofolioriki.my.id/#website" },
+        "about": { "@id": "https://protofolioriki.my.id/#person" },
+        "mainEntity": { "@id": "https://protofolioriki.my.id/#person" },
+        "image": "https://protofolioriki.my.id/assets/og-image.jpg",
+        "primaryImageOfPage": "https://protofolioriki.my.id/assets/og-image.jpg",
+        "dateCreated": "2026-07-01",
+        "dateModified": "2026-10-17"
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://protofolioriki.my.id/#projects",
+        "name": "Proyek Website Riki Aksa",
+        "itemListOrder": "https://schema.org/ItemListUnordered",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Alterego — Real Madrid Portal",
+            "url": "https://alterego-pink.vercel.app"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Nakano Miku MD — Bot WhatsApp",
+            "url": "https://nakanomiku-md.my.id"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "SMP Negeri 4 Sigi — Portal Sekolah",
+            "url": "https://smpnegeri4sigi.my.id"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "MusicfyRik — Web Music Player",
+            "url": "https://musicfyrik.web.id"
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "name": "Christy MD — Bot WhatsApp Multi-Device",
+            "url": "https://github.com/aksariki541-sketch/christy-md"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- Set tema sebelum paint: mencegah kedipan putih pada mode gelap -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("ra-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="preload" href="teks.js?v=1e7417bc7a" as="script">
+  <link rel="preload" href="script.js?v=1e7417bc7a" as="script">
+  <link rel="preload" href="assets/foto.jpg" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="scrollcraft.css?v=1e7417bc7a">
+  <link rel="stylesheet" href="style.css?v=1e7417bc7a">
+  <link rel="stylesheet" href="scrollcraft-page.css?v=1e7417bc7a">
+</head>
+<body>
+  <div class="site-splash" id="site-splash" role="status" aria-label="Memuat portfolio">
+    <div class="site-splash-inner">
+      <div class="site-splash-logo">Riki Aksa</div>
+      <div class="site-splash-sub">Portfolio Loading</div>
+      <div class="site-splash-bar" aria-hidden="true"><i id="splash-fill"></i></div>
+      <div class="site-splash-percent" id="splash-percent" aria-hidden="true">01%</div>
+    </div>
+  </div>
+  <!-- Tanpa JavaScript: konten tetap utuh (sudah di-prerender) dan navigasi
+       tetap bisa dipakai, karena tombol menu & sakelar tema butuh JS. -->
+  <noscript>
+    <style>
+      .site-splash { display: none !important; }
+      .menu-toggle, .theme-toggle { display: none !important; }
+      .nav {
+        position: static !important;
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 14px !important;
+        padding: 0 !important;
+        background: none !important;
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+      .nav a { border: 0 !important; padding: 4px 0 !important; }
+      .motion-pending, [data-sc-cue], [data-sc-in], [data-sc-stagger] > * { opacity: 1 !important; transform: none !important; }
+      [data-sc-reveal] { clip-path: none !important; }
+      .filter-bar, .filter-status { display: none !important; }
+    </style>
+  </noscript>
+  <a class="skip-link" id="skip-link" href="#home">Lewati ke konten utama</a>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#home" aria-label="Riki Aksa — ke bagian atas"><span class="brand-mark" aria-hidden="true"><img class="brand-avatar" src="assets/foto.jpg" alt="" width="30" height="30" decoding="async"></span><span>Riki Aksa</span></a>
+        <div class="header-right">
+          <nav class="nav" id="nav" aria-label="Navigasi utama"><a href="#about">Tentang</a><a href="#projects">Proyek</a><a href="#christy">Christy MD</a><a href="#interests">Minat</a><a href="#hiking">Pendakian</a><a href="#contact">Kontak</a></nav>
+          <button class="theme-toggle" id="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Mode gelap" title="Aktifkan mode gelap">
+            <span class="theme-knob" aria-hidden="true">
+              <span class="ti i-moon"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="ra-moon-cut"><rect width="100" height="100" fill="#000"></rect><circle cx="50" cy="50" r="35" fill="#fff"></circle><circle cx="64" cy="38" r="28" fill="#000"></circle></mask></defs><circle cx="50" cy="50" r="35" style="fill:var(--moon-fill,#f2cf5a)" mask="url(#ra-moon-cut)"></circle><circle cx="24" cy="34" r="3.4" style="fill:var(--moon-fill,#f2cf5a)" opacity=".85"></circle><circle cx="20" cy="62" r="2.4" style="fill:var(--moon-fill,#f2cf5a)" opacity=".7"></circle></svg></span>
+            </span>
+          </button>
+          <button class="menu-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="nav">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+          </button>
+        </div>
+      </div>
+      
+    <svg class="walker" id="walker" viewBox="0 0 22 40" aria-hidden="true" focusable="false">
+      <g class="wk-flip">
+        <g class="wk-bob">
+          <g transform="translate(11,24)"><g class="wk-leg wk-leg-a"><line x1="0" y1="0" x2="0" y2="14"></line></g></g>
+          <g transform="translate(11,24)"><g class="wk-leg wk-leg-b"><line x1="0" y1="0" x2="0" y2="13.4"></line></g></g>
+          <g transform="translate(11,13)"><g class="wk-arm wk-arm-a"><line x1="0" y1="0" x2="0" y2="9.4"></line></g></g>
+          <g transform="translate(11,13)"><g class="wk-arm wk-arm-b"><line x1="0" y1="0" x2="0" y2="9.4"></line></g></g>
+          <line class="wk-body" x1="11" y1="9" x2="11" y2="24"></line>
+          <circle class="wk-head" cx="11" cy="5.6" r="3.6"></circle>
+        </g>
+      </g>
+    </svg>
+    </header>
+  <main class="wrap stack" id="home">
+      <section class="hero card" aria-labelledby="hero-title" data-sc-act="flow" data-sc-spotlight="" data-ground="#ebebea #121214"><div class="hero-plane hero-plane-contour" data-sc-parallax="-0.08" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <g transform="translate(310 250) rotate(-8)">
+        <ellipse rx="46" ry="32"></ellipse>
+        <ellipse rx="92" ry="63" transform="rotate(6)"></ellipse>
+        <ellipse rx="140" ry="96" transform="rotate(-5)"></ellipse>
+        <ellipse rx="190" ry="130" transform="rotate(8)"></ellipse>
+        <ellipse rx="245" ry="168" transform="rotate(-6)"></ellipse>
+        <path class="ct-flag" d="M0 -32 L0 -52 L16 -46 L0 -40 Z"></path>
+      </g>
+      <g transform="translate(920 560) rotate(7)">
+        <ellipse rx="52" ry="36"></ellipse>
+        <ellipse rx="104" ry="72" transform="rotate(-7)"></ellipse>
+        <ellipse rx="158" ry="110" transform="rotate(5)"></ellipse>
+        <ellipse rx="214" ry="149" transform="rotate(-8)"></ellipse>
+        <ellipse rx="272" ry="190" transform="rotate(6)"></ellipse>
+      </g>
+    </svg></div>
+         <div class="hero-plane hero-plane-ghost" data-sc-parallax="-0.24" aria-hidden="true"><span>RIKI</span></div>
+         <div class="hero-plane hero-plane-horizon" data-sc-parallax="0.11" aria-hidden="true">
+           <svg viewBox="0 0 1200 120" preserveAspectRatio="none" focusable="false">
+             <path class="hero-horizon-fill" d="M0 120 L0 94 C110 72 200 98 320 68 C430 40 530 78 660 52 C780 28 890 66 1020 34 C1100 16 1160 28 1200 18 L1200 120 Z"></path>
+             <path class="hero-horizon-line" d="M0 94 C110 72 200 98 320 68 C430 40 530 78 660 52 C780 28 890 66 1020 34 C1100 16 1160 28 1200 18"></path>
+           </svg>
+           <span class="hero-horizon-coord">0°55'S 119°52'E · 2.023 MDPL</span>
+           <span class="hero-horizon-beacon"><i></i></span>
+         </div>
+         <div class="hero-plane hero-plane-light" data-sc-parallax="0.05" aria-hidden="true"></div>
+        <div class="hero-content" data-sc-in="" data-sc-stagger="65">
+          <p class="hero-mark">PORTFOLIO DIGITAL</p>
+          <h1 id="hero-title" aria-label="PORTFOLIO"><span class="hero-title-inner" aria-hidden="true"><span class="hero-char" style="--ci:0" aria-hidden="true">P</span><span class="hero-char" style="--ci:1" aria-hidden="true">O</span><span class="hero-char" style="--ci:2" aria-hidden="true">R</span><span class="hero-char" style="--ci:3" aria-hidden="true">T</span><span class="hero-char" style="--ci:4" aria-hidden="true">F</span><span class="hero-char" style="--ci:5" aria-hidden="true">O</span><span class="hero-char" style="--ci:6" aria-hidden="true">L</span><span class="hero-char" style="--ci:7" aria-hidden="true">I</span><span class="hero-char" style="--ci:8" aria-hidden="true">O</span></span></h1>
+          <p class="hero-name">RIKI AKSA</p>
+          <p class="hero-subtitle">Vibe Coder · Indonesia</p>
+          <div class="hero-rule"><span>14 TAHUN · WEB &amp; BOT DEVELOPER</span></div>
+          <div class="hero-actions"><a class="button button-dark" href="#projects" data-sc-magnet="0.18">Lihat Proyek <span aria-hidden="true">↓</span></a><a class="button button-light" href="#about" data-sc-magnet="0.12">Tentang Saya <span aria-hidden="true">→</span></a></div>
+        </div>
+        <div class="hero-lanyard" id="hero-lanyard" role="img" aria-label="Kartu identitas 3D interaktif Riki Aksa. Geser untuk mengayun, ketuk untuk membalik." data-front="assets/lanyard/front-v6.jpg" data-back="assets/lanyard/back-v6.jpg" data-strap="assets/lanyard/strap-v4.png"></div>
+      </section>
+
+      <section class="section" id="about" aria-labelledby="about-heading" data-sc-act="flow" data-ground="#ede6da #17130f">
+        <div class="about-card card" data-sc-in="" data-sc-stagger="55">
+          <div class="profile-frame" data-sc-reveal="up" data-sc-reveal-at="0.02 0.28">
+            <img class="profile-photo" src="assets/foto.jpg" alt="Foto hitam putih Riki Aksa" width="480" height="480" fetchpriority="high" decoding="async">
+          </div>
+          <div class="about-copy">
+            <div class="about-title-row">
+              <h2 id="about-heading" data-sc-cue="0 1 0.10 0" data-sc-kinetic="chars">ABOUT ME</h2>
+            </div>
+            <p class="about-text">Halo, saya Riki Aksa, biasa dipanggil Riki atau Iki. Saya seorang vibe coder: membangun website serta otomasi bot WhatsApp lewat pendekatan vibe coding, dan mengeksplorasi AI. Di internet saya juga bisa ditemukan sebagai rikiaksa atau @aksariki541-sketch. Di luar layar, hobi saya adalah mendaki gunung.</p>
+            <div class="about-facts"><div class="fact"><b>Nama</b><span>Riki Aksa</span></div><div class="fact"><b>Panggilan</b><span>Riki / Iki</span></div><div class="fact"><b>Fokus</b><span>Vibe Coding</span></div><div class="fact"><b>Hobi</b><span>Mendaki gunung</span></div></div>
+            <div class="interest-chips"><span>JavaScript / ESM</span><span>Web Development</span><span>UI Design</span><span>WhatsApp Bot</span><span>AI Exploration</span></div>
+          </div>
+          <nav class="social-grid" aria-label="Tautan media sosial">
+          <a class="social-card" data-net="github" href="https://github.com/aksariki541-sketch" target="_blank" rel="noopener noreferrer" data-sc-spotlight="">
+            <span class="social-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg></span>
+            <span class="social-card-text">
+              <span class="social-card-name">GitHub</span>
+              <span class="social-card-handle">@aksariki541-sketch</span>
+            </span>
+          </a>
+          <a class="social-card" data-net="instagram" href="https://www.instagram.com/rik1_4ksa" target="_blank" rel="noopener noreferrer" data-sc-spotlight="">
+            <span class="social-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.6" cy="6.6" r="1" fill="currentColor" stroke="none"></circle></svg></span>
+            <span class="social-card-text">
+              <span class="social-card-name">Instagram</span>
+              <span class="social-card-handle">@rik1_4ksa</span>
+            </span>
+          </a>
+          <a class="social-card" data-net="tiktok" href="https://www.tiktok.com/@_r1zz4you" target="_blank" rel="noopener noreferrer" data-sc-spotlight="">
+            <span class="social-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4v10.2a3.2 3.2 0 1 1-3.1-3.2"></path><path d="M14 4c.5 2.8 2.2 4.4 5 4.8"></path></svg></span>
+            <span class="social-card-text">
+              <span class="social-card-name">TikTok</span>
+              <span class="social-card-handle">@_r1zz4you</span>
+            </span>
+          </a>
+          <a class="social-card" data-net="whatsapp" href="https://whatsapp.com/channel/0029VbClbR4AInPdUfdBQ53I" target="_blank" rel="noopener noreferrer" data-sc-spotlight="">
+            <span class="social-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 11.8a8.1 8.1 0 0 1-11.9 7L4 20l1.2-4.1a8.1 8.1 0 1 1 15-4.1Z"></path><path d="M9 8.6c.2-.5.5-.6.8-.6h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.2.6l-.5.6c-.1.2-.1.4 0 .6.5.8 1.1 1.4 1.9 1.9.2.1.4.1.6-.1l.6-.6c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.3.5 0 .4-.3.9-.7 1.1-.4.3-.9.4-1.4.2-1.6-.5-3-1.4-4.2-2.6-1.1-1.1-2-2.5-2.4-4-.1-.3 0-.7.2-1Z"></path></svg></span>
+            <span class="social-card-text">
+              <span class="social-card-name">WhatsApp</span>
+              <span class="social-card-handle">Saluran</span>
+            </span>
+          </a></nav>
+        </div>
+      </section>
+
+      <section class="section section-card card" id="projects" aria-labelledby="projects-heading" data-sc-act="flow" data-ground="#dfe6ee #0e1218">
+        <div class="section-top" data-sc-in="">
+          <div>
+            <p class="script-label">Kumpulan Karya</p>
+            <h2 class="feature-title" id="projects-heading" data-sc-cue="0.04" data-sc-kinetic="words">WEBSITE &amp; PROYEK</h2>
+          </div>
+          <p class="section-subtext">Proyek web aktif yang dirancang dan di-deploy langsung ke publik.</p>
+        </div>
+        <div class="filter-bar" role="group" aria-label="Filter kategori proyek">
+          <span class="filter-label" aria-hidden="true">Filter</span>
+          <div class="filter-buttons"><button type="button" class="filter-btn is-active" data-filter="semua" aria-pressed="true">Semua</button><button type="button" class="filter-btn" data-filter="web" aria-pressed="false">Web</button><button type="button" class="filter-btn" data-filter="bot" aria-pressed="false">Bot WhatsApp</button><button type="button" class="filter-btn" data-filter="3d" aria-pressed="false">3D &amp; Interaktif</button></div>
+        </div>
+        <div class="projects-grid" id="projects-grid" data-sc-in="" data-sc-stagger="55">
+        <a class="project-card" href="https://alterego-pink.vercel.app" target="_blank" rel="noopener noreferrer" data-categories="3d" data-live="1" data-sc-tilt="3" data-sc-spotlight="">
+          <div class="project-thumb">
+            <img src="assets/previews/alterego.webp" alt="Preview Alterego: Real Madrid Portal" width="640" height="400" loading="lazy" decoding="async">
+          </div>
+          <div class="project-body">
+            <div class="project-meta-row">
+              <span class="project-badge"><span class="project-no">01</span> 3D &amp; Interactive Web</span>
+              <span class="project-open">Buka Web <span aria-hidden="true">↗</span></span>
+            </div>
+            <h3 class="project-title">Alterego: Real Madrid Portal</h3>
+            <p class="project-domain">alterego-pink.vercel.app</p>
+            <p class="project-desc">Portal klub interaktif dengan visualisasi lapangan 3D, daftar skuad pemain, dan arsip trofi Eropa.</p>
+            <ul class="project-stack"><li>Three.js</li><li>WebGL</li><li>JavaScript</li><li>CSS</li></ul>
+          </div>
+        </a>
+        <a class="project-card" href="https://nakanomiku-md.my.id" target="_blank" rel="noopener noreferrer" data-categories="bot" data-live="1" data-sc-tilt="3" data-sc-spotlight="">
+          <div class="project-thumb">
+            <img src="assets/previews/nakanomiku.webp" alt="Preview Nakano Miku MD" width="640" height="400" loading="lazy" decoding="async">
+          </div>
+          <div class="project-body">
+            <div class="project-meta-row">
+              <span class="project-badge"><span class="project-no">02</span> Bot Landing Page</span>
+              <span class="project-open">Buka Web <span aria-hidden="true">↗</span></span>
+            </div>
+            <h3 class="project-title">Nakano Miku MD</h3>
+            <p class="project-domain">nakanomiku-md.my.id</p>
+            <p class="project-desc">Halaman web resmi bot WhatsApp Nakano Miku lengkap dengan simulasi chat, statistik, dan dokumentasi menu.</p>
+            <ul class="project-stack"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Baileys</li></ul>
+          </div>
+        </a>
+        <a class="project-card" href="https://smpnegeri4sigi.my.id" target="_blank" rel="noopener noreferrer" data-categories="web" data-live="0" data-sc-tilt="3" data-sc-spotlight="">
+          <div class="project-thumb">
+            <img src="assets/previews/smpn4sigi.webp" alt="Preview SMP Negeri 4 Sigi" width="640" height="400" loading="lazy" decoding="async">
+          </div>
+          <div class="project-body">
+            <div class="project-meta-row">
+              <span class="project-badge"><span class="project-no">03</span> Portal Sekolah</span>
+              <span class="project-open">Buka Web <span aria-hidden="true">↗</span></span>
+            </div>
+            <h3 class="project-title">SMP Negeri 4 Sigi</h3>
+            <p class="project-domain">smpnegeri4sigi.my.id</p>
+            <p class="project-desc">Portal informasi resmi SMP Negeri 4 Sigi Dolo berakreditasi A di Kabupaten Sigi, Sulawesi Tengah.</p>
+            <ul class="project-stack"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+          </div>
+        </a>
+        <a class="project-card" href="https://musicfyrik.web.id" target="_blank" rel="noopener noreferrer" data-categories="web" data-live="1" data-sc-tilt="3" data-sc-spotlight="">
+          <div class="project-thumb">
+            <img src="assets/previews/musicfyrik.webp" alt="Preview MusicfyRik" width="640" height="400" loading="lazy" decoding="async">
+          </div>
+          <div class="project-body">
+            <div class="project-meta-row">
+              <span class="project-badge"><span class="project-no">04</span> Web Music Player</span>
+              <span class="project-open">Buka Web <span aria-hidden="true">↗</span></span>
+            </div>
+            <h3 class="project-title">MusicfyRik</h3>
+            <p class="project-domain">musicfyrik.web.id</p>
+            <p class="project-desc">Aplikasi web pemutar musik digital dengan kategori suasana (Chill, Focus, Gaming) dan pemutar audio responsif.</p>
+            <ul class="project-stack"><li>JavaScript</li><li>Web Audio API</li><li>CSS</li></ul>
+          </div>
+        </a>
+        <a class="project-card project-wide" href="https://protofolioriki.my.id" target="_blank" rel="noopener noreferrer" data-categories="web" data-live="0" data-sc-tilt="3" data-sc-spotlight="">
+          <div class="project-thumb">
+            <img src="assets/previews/portfolio.webp" alt="Preview Portfolio Riki Aksa" width="640" height="400" loading="lazy" decoding="async">
+          </div>
+          <div class="project-body">
+            <div class="project-meta-row">
+              <span class="project-badge"><span class="project-no">05</span> Personal Portfolio</span>
+              <span class="project-open">Buka Web <span aria-hidden="true">↗</span></span>
+            </div>
+            <h3 class="project-title">Portfolio Riki Aksa</h3>
+            <p class="project-domain">protofolioriki.my.id</p>
+            <p class="project-desc">Halaman portofolio pribadi berdesain editorial monokrom yang ringan dan terstruktur dengan modul data terpisah.</p>
+            <ul class="project-stack"><li>Vanilla JS</li><li>CSS Variables</li><li>Vercel</li></ul>
+          </div>
+        </a></div>
+        <p class="filter-status" id="filter-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="section section-card card" id="christy" aria-labelledby="christy-heading" data-sc-act="flow" data-ground="#dde9e1 #0d150f">
+        <div class="christy-header" data-sc-in="">
+          <div>
+            <p class="script-label">WhatsApp Multi-Device Bot</p>
+            <h2 class="feature-title" id="christy-heading" data-sc-cue="0.04" data-sc-kinetic="chars">CHRISTY MD</h2>
+          </div>
+          <div class="christy-links"><a class="button button-dark" href="https://github.com/aksariki541-sketch/christy-md" target="_blank" rel="noopener noreferrer" data-sc-magnet="0.14">Repositori GitHub ↗</a><a class="button button-light" href="https://whatsapp.com/channel/0029VbClbR4AInPdUfdBQ53I" target="_blank" rel="noopener noreferrer">Saluran WhatsApp ↗</a></div>
+        </div>
+        <div class="christy-grid" data-sc-in="" data-sc-stagger="70">
+          <div>
+            <p class="christy-desc">Bot WhatsApp multi-device berbasis Node.js ESM dan Baileys yang dikembangkan oleh Riki. Dirancang untuk utilitas harian, unduhan media otomatis, pembuatan stiker, manajemen grup, serta integrasi AI dengan sistem plugin hot-reload.</p>
+            <div class="spec-grid"><div class="spec-cell"><span class="spec-val"><span data-sc-count="0 806" data-sc-count-at="0.06 0.44">806</span>+</span><span class="spec-lbl">Plugin &amp; Command</span></div><div class="spec-cell"><span class="spec-val">Node.js ESM</span><span class="spec-lbl">Runtime &amp; Baileys MD</span></div><div class="spec-cell"><span class="spec-val">Hot-Reload</span><span class="spec-lbl">Modular Handler</span></div><div class="spec-cell"><span class="spec-val">Pairing Code</span><span class="spec-lbl">Autentikasi Nomor</span></div></div>
+          </div>
+          <div class="cmd-box">
+            <div class="cmd-head">Contoh Command &amp; Modul</div>
+            <ul class="cmd-list" data-sc-in="" data-sc-stagger="42"><li class="cmd-row"><span class="cmd-key">.menu</span><span class="cmd-val">Menampilkan daftar seluruh kategori &amp; command</span></li><li class="cmd-row"><span class="cmd-key">.sticker</span><span class="cmd-val">Konversi gambar/video menjadi stiker + watermark</span></li><li class="cmd-row"><span class="cmd-key">.tiktok / .ig</span><span class="cmd-val">Unduh video TikTok &amp; Instagram tanpa watermark</span></li><li class="cmd-row"><span class="cmd-key">.play &lt;judul&gt;</span><span class="cmd-val">Cari dan kirim audio lagu langsung ke ruang chat</span></li><li class="cmd-row"><span class="cmd-key">.ai &lt;prompt&gt;</span><span class="cmd-val">Tanya jawab asisten AI &amp; generator teks</span></li><li class="cmd-row"><span class="cmd-key">.tebakgambar</span><span class="cmd-val">Game interaktif grup dengan sistem XP &amp; level</span></li></ul>
+          </div>
+        </div>
+      </section>
+
+      <div class="two-col" data-sc-act="flow" data-ground="#e2e6d6 #13150d">
+        <section class="feature-card card section" id="interests" aria-labelledby="interest-heading" data-sc-in="">
+          <div>
+            <p class="script-label">Eksplorasi Digital</p>
+            <h2 class="feature-title" id="interest-heading" data-sc-cue="0.04" data-sc-kinetic="words">MINAT &amp; FOKUS</h2>
+            <ul class="focus-list" data-sc-in="" data-sc-stagger="50">
+        <li class="focus-item">
+          <span class="focus-no">01</span>
+          <div>
+            <strong>Pemrograman Web &amp; JavaScript</strong>
+            <span>Membangun aplikasi web statis yang cepat, struktur DOM modular, dan skrip Node.js.</span>
+          </div>
+        </li>
+        <li class="focus-item">
+          <span class="focus-no">02</span>
+          <div>
+            <strong>Otomasi &amp; Sistem Bot</strong>
+            <span>Merancang arsitektur plugin WhatsApp multi-device, manajemen sesi, dan pengolahan media.</span>
+          </div>
+        </li>
+        <li class="focus-item">
+          <span class="focus-no">03</span>
+          <div>
+            <strong>Eksplorasi AI &amp; API Publik</strong>
+            <span>Mengintegrasikan layanan AI dan REST API ke dalam proyek web maupun bot.</span>
+          </div>
+        </li>
+        <li class="focus-item">
+          <span class="focus-no">04</span>
+          <div>
+            <strong>Desain Antarmuka Bersih</strong>
+            <span>Fokus pada tata letak tipografi yang rapi, kontras jelas, dan ringan di semua perangkat.</span>
+          </div>
+        </li></ul>
+          </div>
+        </section>
+
+        <section class="feature-card card section" id="hiking" aria-labelledby="hiking-heading" data-sc-in="">
+          <div>
+            <p class="script-label">Catatan Lapangan</p>
+            <h2 class="feature-title" id="hiking-heading" data-sc-cue="0.04" data-sc-kinetic="chars">MENDAKI GUNUNG</h2>
+            <div class="ridge-wrap" aria-hidden="true"><svg class="ridge-svg" viewBox="0 0 320 88" focusable="false"><line class="ridge-base" x1="0" y1="82" x2="320" y2="82"></line><path class="ridge-area" d="M 8 82 C 12.3 78.3 18.8 64 34 59.7 C 49.2 55.4 77.3 56.9 99 56 C 120.7 55.1 142.3 57.5 164 54.1 C 185.7 50.7 207.3 41.5 229 35.5 C 250.7 29.5 280.2 10.3 294 18 C 307.8 25.8 309 71.3 312 82 L 312 86 L 8 86 Z"></path><path class="ridge-line" pathLength="1" d="M 8 82 C 12.3 78.3 18.8 64 34 59.7 C 49.2 55.4 77.3 56.9 99 56 C 120.7 55.1 142.3 57.5 164 54.1 C 185.7 50.7 207.3 41.5 229 35.5 C 250.7 29.5 280.2 10.3 294 18 C 307.8 25.8 309 71.3 312 82"></path><line class="ridge-drop" x1="34" y1="59.7" x2="34" y2="82"></line><g class="ridge-pt" data-peak-index="0" transform="translate(34 59.7)"><circle r="3.4"></circle></g><line class="ridge-drop" x1="99" y1="56" x2="99" y2="82"></line><g class="ridge-pt" data-peak-index="1" transform="translate(99 56)"><circle r="3.4"></circle></g><line class="ridge-drop" x1="164" y1="54.1" x2="164" y2="82"></line><g class="ridge-pt" data-peak-index="2" transform="translate(164 54.1)"><circle r="3.4"></circle></g><line class="ridge-drop" x1="229" y1="35.5" x2="229" y2="82"></line><g class="ridge-pt" data-peak-index="3" transform="translate(229 35.5)"><circle r="3.4"></circle></g><line class="ridge-drop" x1="294" y1="18" x2="294" y2="82"></line><g class="ridge-pt" data-peak-index="4" transform="translate(294 18)"><circle r="3.4"></circle></g><g class="ridge-hiker" transform="translate(8 82)"><circle class="ridge-hiker-ring" r="6.5"></circle><circle class="ridge-hiker-dot" r="2.8"></circle></g></svg></div>
+            <ol class="peak-list" data-sc-in="" data-sc-stagger="45"><li class="peak-row"><span class="peak-name">Pokura</span><span class="peak-height">517 mdpl</span><div class="peak-bar"><span style="--w:25.5%"></span></div></li><li class="peak-row"><span class="peak-name">Buu Oge</span><span class="peak-height">650 mdpl</span><div class="peak-bar"><span style="--w:32.1%"></span></div></li><li class="peak-row"><span class="peak-name">Bulu Lolo</span><span class="peak-height">720 mdpl</span><div class="peak-bar"><span style="--w:35.6%"></span></div></li><li class="peak-row"><span class="peak-name">Toro Ngkilo Koloi</span><span class="peak-height">1.390 mdpl</span><div class="peak-bar"><span style="--w:68.7%"></span></div></li><li class="peak-row"><span class="peak-name">Telaga Angin</span><span class="peak-height">2.023 mdpl</span><div class="peak-bar"><span style="--w:100%"></span></div></li></ol>
+          </div>
+          <p class="hiking-foot">Perbandingan ketinggian puncak yang pernah didaki (meter di atas permukaan laut).</p>
+        </section>
+      </div>
+
+      <section class="section section-card card" id="timeline" aria-labelledby="timeline-heading" data-sc-act="flow" data-ground="#ece3d3 #18130c">
+        <div class="section-top" data-sc-in="">
+          <div>
+            <p class="script-label">Jejak Langkah</p>
+            <h2 class="feature-title" id="timeline-heading" data-sc-reveal="up" data-sc-reveal-at="0.02 0.22">PERJALANAN BELAJAR</h2>
+          </div>
+          <p class="section-subtext">Tonggak penting dari akun GitHub pertama hingga bot WhatsApp yang berjalan hari ini.</p>
+        </div>
+        <div class="timeline-layout">
+          <ol class="timeline" data-sc-in="" data-sc-stagger="55">
+          <li class="tl-item" data-tl-index="0">
+            <span class="tl-date">Jan 2026</span>
+            <div class="tl-body">
+              <strong>Mulai serius di GitHub</strong>
+              <p>Membuat akun GitHub dan mulai mempublikasikan kode serta belajar alur kerja Git.</p>
+            </div>
+          </li>
+          <li class="tl-item" data-tl-index="1">
+            <span class="tl-date">Jun 2026</span>
+            <div class="tl-body">
+              <strong>Proyek web pertama terpublikasi</strong>
+              <p>Merilis landing page Nakano Miku MD dan portal informasi sekolah.</p>
+            </div>
+          </li>
+          <li class="tl-item" data-tl-index="2">
+            <span class="tl-date">Jul 2026</span>
+            <div class="tl-body">
+              <strong>Portfolio pribadi online</strong>
+              <p>Membangun protofolioriki.my.id dengan arsitektur data modular dan desain editorial.</p>
+            </div>
+          </li>
+          <li class="tl-item" data-tl-index="3">
+            <span class="tl-date">Agu 2026</span>
+            <div class="tl-body">
+              <strong>Eksplorasi media &amp; audio web</strong>
+              <p>Meluncurkan MusicfyRik, pemutar musik web dengan pengelompokan kategori suasana.</p>
+            </div>
+          </li>
+          <li class="tl-item" data-tl-index="4">
+            <span class="tl-date">Sep 2026</span>
+            <div class="tl-body">
+              <strong>Christy MD dirilis</strong>
+              <p>Mengembangkan bot WhatsApp multi-device berbasis Node.js ESM dengan sistem plugin hot-reload.</p>
+            </div>
+          </li></ol>
+          <aside class="tl-companion" aria-label="Catatan perjalanan yang sedang dibaca">
+          <div class="tl-companion-inner">
+            <div class="tl-comp-head">
+              <span class="tl-comp-label">Catatan Perjalanan</span>
+              <span class="tl-comp-stamp">Jan 2026</span>
+            </div>
+            <strong class="tl-comp-title">Mulai serius di GitHub</strong>
+            <p class="tl-comp-detail">Membuat akun GitHub dan mulai mempublikasikan kode serta belajar alur kerja Git.</p>
+            <div class="tl-comp-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="tl-comp-foot">
+              <span class="tl-comp-range">Jan 2026 · Sep 2026</span>
+              <a class="tl-comp-link" href="#projects">Lihat karya <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </aside>
+        </div>
+      </section>
+
+      
+      <section class="section ascent" id="ascent" aria-labelledby="ascent-heading" data-sc-verify-state="0" data-sc-act="pin" data-sc-span="2.8" data-sc-dwell="0.12" data-ground="#0b0f16 #0b0f16">
+        <div class="ascent__stage card" data-sc-stage="" data-sc-spotlight="">
+          <div class="ascent__sky" aria-hidden="true">
+            <img class="ascent__sky-img" src="assets/ascent/sky-plate.webp" srcset="assets/ascent/sky-plate-mobile.webp 900w, assets/ascent/sky-plate.webp 1920w" sizes="100vw" alt="" width="1920" height="1080" loading="lazy" decoding="async">
+          </div>
+          <div class="ascent__ridge-far" data-sc-parallax="-0.05" aria-hidden="true">
+            <svg viewBox="0 0 1200 260" preserveAspectRatio="none" focusable="false">
+              <path d="M0 260 L0 170 C120 130 210 185 330 142 C460 96 560 162 690 118 C830 70 940 138 1060 96 C1120 76 1170 84 1200 72 L1200 260 Z"></path>
+            </svg>
+          </div>
+          <div class="ascent__sunbreak" aria-hidden="true"></div>
+          <div class="ascent__scrim" aria-hidden="true"></div>
+          <div class="ascent__mist ascent__mist--a" aria-hidden="true"></div>
+          <div class="ascent__mist ascent__mist--b" aria-hidden="true"></div>
+
+          <div class="ascent__copy">
+            <p class="script-label ascent__label">Catatan Lapangan · Pendakian</p>
+            <h2 class="ascent__title" id="ascent-heading" data-sc-cue="0 1 0 0" data-sc-kinetic="lines">Naik sampai 2.023 mdpl.</h2>
+            <p class="ascent__lede" data-sc-cue="0 1 0.03 0">Lima puncak yang pernah didaki, dari Pokura di 517 mdpl sampai Telaga Angin di 2.023 mdpl. Gulir untuk mendaki dari basecamp sampai puncak.</p>
+          </div>
+
+          <div class="ascent__hud" data-sc-cue="0 1 0 0">
+            <span class="ascent__hud-label">Ketinggian pendakian</span>
+            <div class="ascent__alt"><strong class="ascent__alt-num">2.023</strong><span class="ascent__alt-unit">mdpl</span></div>
+            <span class="ascent__camp">Puncak Telaga Angin</span>
+          </div>
+
+          <div class="ascent__route-wrap" aria-hidden="true">
+            <svg class="ascent__svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax meet" focusable="false">
+              <defs>
+                <linearGradient id="ascentFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#d6b98c" stop-opacity="0.20"></stop>
+                  <stop offset="100%" stop-color="#0c1017" stop-opacity="0.02"></stop>
+                </linearGradient>
+              </defs>
+              <path class="ascent-route-area" d="M 36 356 C 56.2 353.4 109 352 157.1 340.2 C 205.2 328.4 289.6 294.7 324.3 285 C 359 275.3 352.8 284.9 365.1 281.9 C 377.5 278.8 386.3 270.8 398.4 266.7 C 410.5 262.6 413.6 259 437.5 257.1 C 461.4 255.2 503.5 266.8 542.1 255.3 C 580.7 243.8 635.5 198.9 669.1 188 C 702.7 177.1 720.1 193.4 743.8 189.6 C 767.4 185.8 782.1 170.4 811 165 C 839.9 159.6 876.9 168.4 916.9 156.9 C 956.9 145.4 1009.8 109 1051 95.8 C 1092.2 82.6 1145.2 81 1164 78 L 1164 356 L 36 356 Z" fill="url(#ascentFill)"></path>
+              <path class="ascent-route-base" d="M 36 356 C 56.2 353.4 109 352 157.1 340.2 C 205.2 328.4 289.6 294.7 324.3 285 C 359 275.3 352.8 284.9 365.1 281.9 C 377.5 278.8 386.3 270.8 398.4 266.7 C 410.5 262.6 413.6 259 437.5 257.1 C 461.4 255.2 503.5 266.8 542.1 255.3 C 580.7 243.8 635.5 198.9 669.1 188 C 702.7 177.1 720.1 193.4 743.8 189.6 C 767.4 185.8 782.1 170.4 811 165 C 839.9 159.6 876.9 168.4 916.9 156.9 C 956.9 145.4 1009.8 109 1051 95.8 C 1092.2 82.6 1145.2 81 1164 78"></path>
+              <path class="ascent-route-line" pathLength="1" d="M 36 356 C 56.2 353.4 109 352 157.1 340.2 C 205.2 328.4 289.6 294.7 324.3 285 C 359 275.3 352.8 284.9 365.1 281.9 C 377.5 278.8 386.3 270.8 398.4 266.7 C 410.5 262.6 413.6 259 437.5 257.1 C 461.4 255.2 503.5 266.8 542.1 255.3 C 580.7 243.8 635.5 198.9 669.1 188 C 702.7 177.1 720.1 193.4 743.8 189.6 C 767.4 185.8 782.1 170.4 811 165 C 839.9 159.6 876.9 168.4 916.9 156.9 C 956.9 145.4 1009.8 109 1051 95.8 C 1092.2 82.6 1145.2 81 1164 78"></path>
+              <g class="ascent-pt" data-mdpl="517" data-peak-index="0" transform="translate(324.3 285)">
+            <line class="ascent-pt-drop" x1="0" y1="0" x2="0" y2="71"></line>
+            <circle class="ascent-pt-hit" r="22"></circle>
+            <circle class="ascent-pt-halo" r="11"></circle>
+            <circle class="ascent-pt-dot" r="4.2"></circle>
+            <text class="ascent-pt-name" x="-12" y="28" text-anchor="end">Pokura</text>
+            <text class="ascent-pt-mdpl" x="-12" y="42" text-anchor="end">517 mdpl</text>
+            
+          </g><g class="ascent-pt" data-mdpl="650" data-peak-index="1" transform="translate(398.4 266.7)">
+            <line class="ascent-pt-drop" x1="0" y1="0" x2="0" y2="89.30000000000001"></line>
+            <circle class="ascent-pt-hit" r="22"></circle>
+            <circle class="ascent-pt-halo" r="11"></circle>
+            <circle class="ascent-pt-dot" r="4.2"></circle>
+            <text class="ascent-pt-name" x="-14" y="-22" text-anchor="end">Buu Oge</text>
+            <text class="ascent-pt-mdpl" x="-14" y="-8" text-anchor="end">650 mdpl</text>
+            
+          </g><g class="ascent-pt" data-mdpl="720" data-peak-index="2" transform="translate(437.5 257.1)">
+            <line class="ascent-pt-drop" x1="0" y1="0" x2="0" y2="98.89999999999998"></line>
+            <circle class="ascent-pt-hit" r="22"></circle>
+            <circle class="ascent-pt-halo" r="11"></circle>
+            <circle class="ascent-pt-dot" r="4.2"></circle>
+            <text class="ascent-pt-name" x="16" y="-18" text-anchor="start">Bulu Lolo</text>
+            <text class="ascent-pt-mdpl" x="16" y="-4" text-anchor="start">720 mdpl</text>
+            
+          </g><g class="ascent-pt" data-mdpl="1390" data-peak-index="3" transform="translate(811 165)">
+            <line class="ascent-pt-drop" x1="0" y1="0" x2="0" y2="191"></line>
+            <circle class="ascent-pt-hit" r="22"></circle>
+            <circle class="ascent-pt-halo" r="11"></circle>
+            <circle class="ascent-pt-dot" r="4.2"></circle>
+            <text class="ascent-pt-name" x="0" y="-26" text-anchor="middle">Toro Ngkilo Koloi</text>
+            <text class="ascent-pt-mdpl" x="0" y="-12" text-anchor="middle">1.390 mdpl</text>
+            
+          </g><g class="ascent-pt" data-mdpl="2023" data-peak-index="4" transform="translate(1164 78)">
+            <line class="ascent-pt-drop" x1="0" y1="0" x2="0" y2="278"></line>
+            <circle class="ascent-pt-hit" r="22"></circle>
+            <circle class="ascent-pt-halo" r="11"></circle>
+            <circle class="ascent-pt-dot" r="4.2"></circle>
+            <text class="ascent-pt-name" x="-24" y="-22" text-anchor="end">Telaga Angin</text>
+            <text class="ascent-pt-mdpl" x="-24" y="-8" text-anchor="end">2.023 mdpl</text>
+            <g class="ascent-flag" transform="translate(0 -2)"><line x1="0" y1="0" x2="0" y2="-28"></line><path d="M0 -28 L16 -23 L0 -18 Z"></path></g>
+          </g>
+              <g class="ascent-climber" transform="translate(1164 78)">
+                <circle class="ascent-climber-pulse" r="18"></circle>
+                <circle class="ascent-climber-glow" r="16"></circle>
+                <circle class="ascent-climber-ring" r="7"></circle>
+                <circle class="ascent-climber-dot" r="3.2"></circle>
+              </g>
+            </svg>
+          </div>
+
+          <div class="ascent__controls" data-sc-cue="0 1 0.05 0">
+            <div class="ascent__rail" id="ascent-rail" role="slider" tabindex="0" aria-label="Geser ketinggian pendakian" aria-valuemin="0" aria-valuemax="2023" aria-valuenow="2023" aria-valuetext="2.023 mdpl, Puncak Telaga Angin">
+              <span class="ascent__rail-track" aria-hidden="true">
+                <span class="ascent__rail-fill"></span>
+                <i class="ascent-tick" data-mdpl="517" style="left:25.56%" title="Pokura (517 mdpl)"></i><i class="ascent-tick" data-mdpl="650" style="left:32.13%" title="Buu Oge (650 mdpl)"></i><i class="ascent-tick" data-mdpl="720" style="left:35.59%" title="Bulu Lolo (720 mdpl)"></i><i class="ascent-tick" data-mdpl="1390" style="left:68.71%" title="Toro Ngkilo Koloi (1.390 mdpl)"></i><i class="ascent-tick" data-mdpl="2023" style="left:100.00%" title="Telaga Angin (2.023 mdpl)"></i>
+              </span>
+            </div>
+            <div class="ascent__controls-meta">
+              <span>5 puncak · 2.023 mdpl</span>
+              <span class="ascent__hint">Tarik bilah atau tekan panah untuk berpindah puncak</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="contact" aria-labelledby="contact-heading" data-sc-act="flow" data-ground="#e5e5eb #141318">
+        <div class="contact-card card" data-sc-in="" data-sc-spotlight="">
+          <div class="contact-layout">
+            <div class="contact-main">
+              <p class="script-label">Kolaborasi</p>
+              <h2 class="feature-title" id="contact-heading" data-sc-cue="0.05" data-sc-kinetic="words">HUBUNGI SAYA</h2>
+              <p class="contact-desc">Terbuka untuk kolaborasi proyek website, pembuatan bot WhatsApp, atau sekadar berdiskusi soal teknologi dan coding.</p>
+              <a class="contact-cta" href="https://wa.me/6282320532450?text=Halo%20Riki%2C%20saya%20melihat%20portfolio%20kamu%20di%20protofolioriki.my.id" target="_blank" rel="noopener noreferrer" data-sc-magnet="0.16">
+                <span class="contact-cta-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 11.8a8.1 8.1 0 0 1-11.9 7L4 20l1.2-4.1a8.1 8.1 0 1 1 15-4.1Z"></path><path d="M9 8.6c.2-.5.5-.6.8-.6h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.2.6l-.5.6c-.1.2-.1.4 0 .6.5.8 1.1 1.4 1.9 1.9.2.1.4.1.6-.1l.6-.6c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.3.5 0 .4-.3.9-.7 1.1-.4.3-.9.4-1.4.2-1.6-.5-3-1.4-4.2-2.6-1.1-1.1-2-2.5-2.4-4-.1-.3 0-.7.2-1Z"></path></svg></span>
+                <span class="contact-cta-text">
+                  <strong>Chat WhatsApp</strong>
+                  <small>Nomor aktif · balasan paling cepat</small>
+                </span>
+                <span class="contact-cta-arrow" aria-hidden="true">↗</span>
+              </a>
+              <div class="contact-alt">
+                <span class="contact-alt-label">Kanal &amp; kode terbuka</span>
+                <div class="contact-chips"><a class="contact-chip" href="https://github.com/aksariki541-sketch" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a class="contact-chip" href="https://www.instagram.com/rik1_4ksa" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a class="contact-chip" href="https://www.tiktok.com/@_r1zz4you" target="_blank" rel="noopener noreferrer">TikTok ↗</a></div>
+              </div>
+            </div>
+            <aside class="contact-summit" aria-label="Puncak pendakian tertinggi Riki">
+          <div class="cs-top">
+            <span class="cs-dot" aria-hidden="true"></span>
+            <span>Basecamp Terakhir · Terbuka Kolaborasi</span>
+          </div>
+          <div class="cs-altitude">
+            <strong>2.023</strong>
+            <span>mdpl</span>
+          </div>
+          <p class="cs-peak">Telaga Angin · 5 puncak tercatat</p>
+          <svg class="cs-ridge" viewBox="0 0 240 48" aria-hidden="true" focusable="false">
+            <path class="cs-ridge-fill" d="M4 42 L48 32 L86 35 L128 22 L168 24 L214 8 L236 42 Z"></path>
+            <path class="cs-ridge-line" pathLength="1" d="M4 42 L48 32 L86 35 L128 22 L168 24 L214 8"></path>
+            <g class="cs-flag" transform="translate(214 8)">
+              <line x1="0" y1="0" x2="0" y2="-13"></line>
+              <path d="M0 -13 L10 -10 L0 -7 Z"></path>
+            </g>
+          </svg>
+          <p class="cs-note">Vibe Coder · Web &amp; Bot Developer</p>
+        </aside>
+          </div>
+        </div>
+      </section>
+    </main>
+  <footer class="footer" id="site-footer"><span>© 2026 Riki Aksa</span><span>Vibe Coder · Web &amp; Bot Developer</span></footer>
+  <a class="back-top" id="back-top" href="#home" aria-label="Kembali ke atas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></a>
+
+  <script src="teks.js?v=1e7417bc7a"></script>
+  <script src="script.js?v=1e7417bc7a"></script>
+  <script src="scrollcraft.js?v=1e7417bc7a"></script>
+  <script src="scrollcraft-init.js?v=1e7417bc7a"></script>
+  <script src="lanyard.js?v=1e7417bc7a"></script>
+  <script src="altimeter.js?v=1e7417bc7a"></script>
+  <script src="scrollcraft-living.js?v=1e7417bc7a"></script>
+
+</body></html>

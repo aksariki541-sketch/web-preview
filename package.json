@@ -1,0 +1,19 @@
+{
+  "name": "portfolio-riki-aksa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portfolio Riki Aksa — situs statis (protofolioriki.my.id) dengan prerender SEO.",
+  "type": "module",
+  "scripts": {
+    "seo:setup": "cd tools && npm install",
+    "build:seo": "node tools/prerender.mjs",
+    "check:seo": "node tools/audit.mjs",
+    "test:motion": "node tools/verify-motion.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,10 @@
+node_modules/
+.DS_Store
+*.zip
+test-results/
+.vercel
+test-results/
+test-results/
+test-results/
+test-results/
+test-results/
