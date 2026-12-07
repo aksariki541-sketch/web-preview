@@ -87,6 +87,7 @@
     let lastScrollY = window.scrollY || 0;
     let lastDir = 0;
     let dirTimer = 0;
+    let lastPaintTime = 0;
 
     const maxScroll = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
@@ -137,10 +138,17 @@
       syncDirection(dy);
     };
 
-    const paint = () => {
+    const paint = (now) => {
       raf = 0;
-      shown = motion.matches || dragging ? target : shown + (target - shown) * 0.16;
-      if (Math.abs(target - shown) < 0.0004) shown = target;
+      // Lerp berbasis waktu, bukan jumlah frame: alpha 0.16 setara 60 fps,
+      // sehingga layar 120 Hz tidak 2x lebih cepat dan HP 30 fps tidak
+      // tertinggal jauh di bawah angka #ascent saat pembaca tiba di dasar.
+      const t = typeof now === "number" ? now : performance.now();
+      const dt = lastPaintTime ? Math.min(250, Math.max(1, t - lastPaintTime)) : 16.667;
+      lastPaintTime = t;
+      const alpha = 1 - Math.pow(0.84, dt / 16.667);
+      shown = motion.matches || dragging ? target : shown + (target - shown) * alpha;
+      if ((target >= 0.9999 && target - shown < 0.2) || Math.abs(target - shown) < 0.0004) shown = target;
       const h = Math.round(shown * summit);
       currentH = h;
       mdplEl.textContent = `${fmt(h)} mdpl`;
@@ -165,11 +173,15 @@
       }
       window.dispatchEvent(new CustomEvent("altimeter:change", { detail: { mdpl: h, progress: shown, camp: c } }));
       if (shown !== target) raf = requestAnimationFrame(paint);
+      else lastPaintTime = 0;
     };
 
     const kick = () => {
       measure();
-      if (!raf) raf = requestAnimationFrame(paint);
+      if (!raf) {
+        lastPaintTime = 0;
+        raf = requestAnimationFrame(paint);
+      }
     };
 
     const seekRatio = (ratio) => {
@@ -180,6 +192,7 @@
       window.scrollTo({ top, behavior: "instant" });
       target = clamped;
       shown = clamped;
+      lastPaintTime = 0;
       el.classList.toggle("is-live", top > 60 || clamped > 0.02);
       syncDirection(dy);
       paint();

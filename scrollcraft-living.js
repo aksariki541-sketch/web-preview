@@ -101,6 +101,19 @@
   let raf = 0;
   let idleFrames = 0;
   let lastSignature = "";
+  let flowValue = 0;
+  let leanValue = 0;
+  let selectedPeakIdx = -1;
+  let previewPeakIdx = -1;
+  let pillEl = null;
+  let pillBar = null;
+  let pillAnim = null;
+  let navEl = null;
+  let navGliderEl = null;
+  let navGliderAnim = null;
+  let activeNavHash = "";
+  let musicDemoBox = null;
+  let musicDemoAudio = null;
 
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
   const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
@@ -531,7 +544,7 @@
     app: "https://musicfyrik.web.id",
     title: "Contoh lagu · MusicfyRik",
     sub: "Streaming dari server MusicfyRik",
-    subFallback: "Cuplikan lokal · streaming belum aktif",
+    subFallback: "Cuplikan lokal · MusicfyRik",
     subError: "Audio tidak bisa diputar di perangkat ini",
   };
 
@@ -583,6 +596,8 @@
     audio.dataset.source = "stream";
     box.append(audio);
     anchor.insertAdjacentElement("afterend", box);
+    musicDemoBox = box;
+    musicDemoAudio = audio;
 
     box.querySelector(".md-title").textContent = MUSIC_DEMO.title;
     box.querySelector(".md-sub").textContent = labelSumber(MUSIC_DEMO.streams[0]);
@@ -708,6 +723,31 @@
         paintProgress();
       }
     });
+
+    // Muat metadata malas saat pemutar mendekati viewport: durasi asli langsung
+    // tampil tanpa autoplay, dan bila endpoint streaming menolak (403/CORS)
+    // handler error di atas otomatis beralih ke berkas lokal lalu memperbarui
+    // durasi serta label sumber secara jujur sebelum tombol play ditekan.
+    if ("IntersectionObserver" in window) {
+      const metaObserver = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        metaObserver.disconnect();
+        if (failed || audio.preload !== "none") return;
+        audio.preload = "metadata";
+        try { audio.load(); } catch (_) {}
+      }, { rootMargin: "500px 0px" });
+      metaObserver.observe(box);
+    } else {
+      audio.preload = "metadata";
+    }
+
+    // Kilau lembut mengikuti kursor (mouse saja, bukan touch/reduced-motion).
+    box.addEventListener("pointermove", (event) => {
+      if (reduceQuery.matches || event.pointerType === "touch") return;
+      const r = box.getBoundingClientRect();
+      if (r.width > 0) box.style.setProperty("--md-mx", ((event.clientX - r.left) / r.width).toFixed(3));
+    }, { passive: true });
+    box.addEventListener("pointerleave", () => box.style.setProperty("--md-mx", "0.5"), { passive: true });
 
     paintProgress();
   }
@@ -959,6 +999,214 @@
     }
   }
 
+  /* --------------------------------------------------------- momentum -- */
+  function paintFlow() {
+    const still = reduceQuery.matches || !root.classList.contains("sc-ready") || document.hidden;
+    const targetFlow = still ? 0 : clamp(Math.abs(bandVelo) / 55, 0, 1);
+    const targetLean = still ? 0 : clamp(bandVelo / 55, -1, 1);
+    flowValue += (targetFlow - flowValue) * (targetFlow > flowValue ? 0.55 : 0.3);
+    leanValue += (targetLean - leanValue) * (Math.abs(targetLean) > Math.abs(leanValue) ? 0.5 : 0.28);
+    if (flowValue < 0.004) flowValue = 0;
+    if (Math.abs(leanValue) < 0.004) leanValue = 0;
+    if (flowValue === 0 && leanValue === 0) {
+      root.style.removeProperty("--ra-flow");
+      root.style.removeProperty("--ra-lean");
+    } else {
+      root.style.setProperty("--ra-flow", flowValue.toFixed(3));
+      root.style.setProperty("--ra-lean", leanValue.toFixed(3));
+    }
+  }
+
+  /* -------------------------------------------------- penjelajah puncak -- */
+  function selectPeak(idx, toggle) {
+    const next = toggle && selectedPeakIdx === idx ? -1 : idx;
+    selectedPeakIdx = next;
+    peaks.forEach((pk, i) => {
+      const on = i === next;
+      if (pk.row) {
+        pk.row.classList.toggle("is-selected", on);
+        pk.row.setAttribute("aria-pressed", String(on));
+      }
+    });
+    if (next >= 0 && window.PortfolioAltimeter) window.PortfolioAltimeter.pulse();
+    kick();
+  }
+
+  function setPeakPreview(idx) {
+    if (previewPeakIdx === idx) return;
+    previewPeakIdx = idx;
+    kick();
+  }
+
+  function setupRidgeInteraction() {
+    const fmtMdpl = (v) => fmt.format(v);
+    ridgePts.forEach((pt, idx) => {
+      if (pt.dataset.livingBound) return;
+      pt.dataset.livingBound = "1";
+      const hit = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      hit.setAttribute("class", "ridge-hit");
+      hit.setAttribute("r", "11");
+      pt.prepend(hit);
+      pt.addEventListener("click", () => selectPeak(idx, true));
+      pt.addEventListener("pointerenter", () => setPeakPreview(idx));
+      pt.addEventListener("pointerleave", () => setPeakPreview(-1));
+      const name = peaks[idx]?.row?.querySelector(".peak-name")?.textContent.trim() || "";
+      const mdpl = peaks[idx]?.target;
+      if (name && mdpl && !pt.querySelector("title")) {
+        const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+        title.textContent = `${name} (${fmtMdpl(mdpl)} mdpl)`;
+        pt.appendChild(title);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------ pil filter -- */
+  function moveFilterPill(animate) {
+    if (!pillEl || !pillBar) return;
+    const active = pillBar.querySelector(".filter-btn.is-active");
+    if (!active || !pillBar.getClientRects().length) {
+      pillEl.style.opacity = "0";
+      pillBar.classList.remove("pill-visible");
+      return;
+    }
+    const bRect = pillBar.getBoundingClientRect();
+    const r = active.getBoundingClientRect();
+    const x = r.left - bRect.left + pillBar.scrollLeft;
+    const y = r.top - bRect.top + pillBar.scrollTop;
+    let prevX = pillEl._x ?? x;
+    let prevY = pillEl._y ?? y;
+    let prevW = pillEl._w || r.width;
+    let prevH = pillEl._h || r.height;
+    if (pillAnim) {
+      // Interupsi mulus saat pengguna mengklik filter berulang dengan cepat:
+      // baca posisi visual saat ini sebelum membatalkan animasi lama.
+      const live = pillEl.getBoundingClientRect();
+      prevX = live.left - bRect.left + pillBar.scrollLeft;
+      prevY = live.top - bRect.top + pillBar.scrollTop;
+      prevW = live.width;
+      prevH = live.height;
+      pillAnim.cancel();
+      pillAnim = null;
+    }
+    pillEl.style.opacity = "1";
+    pillBar.classList.add("pill-visible");
+    pillEl.style.width = `${r.width}px`;
+    pillEl.style.height = `${r.height}px`;
+    pillEl.style.transform = `translate3d(${x}px,${y}px,0)`;
+    const moved = Math.abs(prevX - x) > 0.5 || Math.abs(prevY - y) > 0.5 || Math.abs(prevW - r.width) > 0.5;
+    if (animate && moved && pillEl.dataset.ready === "1" && !reduceQuery.matches && typeof pillEl.animate === "function") {
+      const sx = prevW / Math.max(r.width, 1);
+      const sy = prevH / Math.max(r.height, 1);
+      pillAnim = pillEl.animate(
+        [
+          { transform: `translate3d(${prevX}px,${prevY}px,0) scale(${sx},${sy})` },
+          { transform: `translate3d(${x}px,${y}px,0) scale(1,1)` },
+        ],
+        { duration: 340, easing: "cubic-bezier(.22,1,.36,1)" }
+      );
+      pillAnim.onfinish = () => { pillAnim = null; };
+      pillAnim.oncancel = () => {};
+    }
+    pillEl._x = x;
+    pillEl._y = y;
+    pillEl._w = r.width;
+    pillEl._h = r.height;
+    pillEl.dataset.ready = "1";
+  }
+
+  function setupFilterPill() {
+    const bar = document.querySelector("#projects .filter-buttons");
+    if (!bar) return;
+    if (pillBar !== bar || !pillEl || !bar.contains(pillEl)) {
+      if (pillAnim) { pillAnim.cancel(); pillAnim = null; }
+      pillBar = bar;
+      pillEl = document.createElement("span");
+      pillEl.className = "filter-pill";
+      pillEl.setAttribute("aria-hidden", "true");
+      bar.prepend(pillEl);
+      bar.classList.add("has-filter-pill");
+      if (!bar.dataset.pillBound) {
+        bar.dataset.pillBound = "1";
+        bar.addEventListener("click", (event) => {
+          if (event.target.closest(".filter-btn")) {
+            requestAnimationFrame(() => moveFilterPill(true));
+          }
+        });
+      }
+    }
+    if (pillEl.dataset.ready !== "1") moveFilterPill(false);
+  }
+
+  /* ---------------------------------------------------- garis nav aktif -- */
+  function moveNavGlider(animate) {
+    if (!navEl || !navGliderEl) return;
+    const active = window.innerWidth > 600 ? navEl.querySelector("a.active") : null;
+    if (!active || !navEl.getClientRects().length) {
+      if (navGliderAnim) { navGliderAnim.cancel(); navGliderAnim = null; }
+      navEl.classList.remove("nav-glider-on");
+      activeNavHash = "";
+      return;
+    }
+    const bRect = navEl.getBoundingClientRect();
+    const r = active.getBoundingClientRect();
+    const x = r.left - bRect.left;
+    // ::after pada link aktif memakai bottom:-2px & height:2px -> tepat di r.bottom.
+    const y = r.bottom - bRect.top;
+    const prevX = navGliderEl._x ?? x;
+    const prevY = navGliderEl._y ?? y;
+    const prevW = navGliderEl._w || r.width;
+    if (navGliderAnim) { navGliderAnim.cancel(); navGliderAnim = null; }
+    navEl.classList.add("nav-glider-on");
+    navGliderEl.style.width = `${r.width}px`;
+    navGliderEl.style.transform = `translate3d(${x}px,${y}px,0)`;
+    const moved = Math.abs(prevX - x) > 0.5 || Math.abs(prevW - r.width) > 0.5;
+    if (animate && moved && navGliderEl.dataset.ready === "1" && !reduceQuery.matches && typeof navGliderEl.animate === "function") {
+      const sx = prevW / Math.max(r.width, 1);
+      navGliderAnim = navGliderEl.animate(
+        [
+          { transform: `translate3d(${prevX}px,${prevY}px,0) scaleX(${sx})` },
+          { transform: `translate3d(${x}px,${y}px,0) scaleX(1)` },
+        ],
+        { duration: 320, easing: "cubic-bezier(.22,1,.36,1)" }
+      );
+      navGliderAnim.onfinish = () => { navGliderAnim = null; };
+      navGliderAnim.oncancel = () => {};
+    }
+    navGliderEl._x = x;
+    navGliderEl._y = y;
+    navGliderEl._w = r.width;
+    navGliderEl.dataset.ready = "1";
+    activeNavHash = active.getAttribute("href") || "";
+  }
+
+  function syncNavGlider() {
+    if (!navEl || !navGliderEl) return;
+    const active = window.innerWidth > 600 ? navEl.querySelector("a.active") : null;
+    const hash = active ? active.getAttribute("href") || "" : "";
+    if (hash !== activeNavHash) moveNavGlider(true);
+  }
+
+  function setupNavGlider() {
+    const nav = document.getElementById("nav");
+    if (!nav) return;
+    if (navEl !== nav || !navGliderEl || !nav.contains(navGliderEl)) {
+      if (navGliderAnim) { navGliderAnim.cancel(); navGliderAnim = null; }
+      navEl = nav;
+      navGliderEl = document.createElement("span");
+      navGliderEl.className = "nav-glider";
+      navGliderEl.setAttribute("aria-hidden", "true");
+      nav.appendChild(navGliderEl);
+      nav.classList.add("has-nav-glider");
+      if (!nav.dataset.gliderBound) {
+        nav.dataset.gliderBound = "1";
+        nav.addEventListener("click", (event) => {
+          if (event.target.closest("a")) requestAnimationFrame(() => moveNavGlider(true));
+        });
+      }
+    }
+    moveNavGlider(false);
+  }
+
   /* ------------------------------------------------------------ collect -- */
   function measureHeroGradient() {
     const inner = document.querySelector("#hero-title .hero-title-inner");
@@ -1060,14 +1308,6 @@
         label.dataset.living = "1";
 
         const row = label.closest(".peak-row");
-        if (row && !row.dataset.livingRow) {
-          row.dataset.livingRow = "1";
-          row.addEventListener("click", () => {
-            peaks.forEach((pk) => pk.row?.classList.toggle("is-selected", pk.row === row));
-            if (window.PortfolioAltimeter) window.PortfolioAltimeter.pulse();
-          });
-        }
-
         const entry = {
           row,
           num,
@@ -1079,6 +1319,32 @@
         return entry;
       })
       .filter(Boolean);
+
+    peaks.forEach((peak, idx) => {
+      const row = peak.row;
+      if (!row) return;
+      if (row.classList.contains("is-selected")) selectedPeakIdx = idx;
+      if (row.dataset.livingRow) return;
+      row.dataset.livingRow = "1";
+      row.setAttribute("role", "button");
+      row.setAttribute("tabindex", "0");
+      row.setAttribute("aria-pressed", String(row.classList.contains("is-selected")));
+      const name = row.querySelector(".peak-name")?.textContent.trim() || "puncak";
+      row.setAttribute("aria-label", `Sorot ${name} (${fmt.format(peak.target)} mdpl)`);
+      row.addEventListener("click", () => selectPeak(idx, true));
+      row.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
+          event.preventDefault();
+          selectPeak(idx, true);
+        }
+      });
+      row.addEventListener("pointerenter", () => setPeakPreview(idx));
+      row.addEventListener("pointerleave", () => setPeakPreview(-1));
+      row.addEventListener("focus", () => setPeakPreview(idx));
+      row.addEventListener("blur", () => setPeakPreview(-1));
+    });
+    setupRidgeInteraction();
+    setupFilterPill();
 
     setupCommandTerminal();
     setupBands();
@@ -1205,14 +1471,17 @@
     });
 
     peaks.forEach((peak, idx) => {
-      const selected = !!peak.row?.classList.contains("is-selected");
+      const selected = idx === selectedPeakIdx || !!peak.row?.classList.contains("is-selected");
+      const previewed = idx === previewPeakIdx;
       if (peak.row) {
         peak.row.classList.toggle("is-current-peak", idx === highestClimbed);
+        peak.row.classList.toggle("is-preview", previewed);
       }
       const pt = ridgePts[idx];
       if (pt) {
-        pt.classList.toggle("is-lit", idx <= highestClimbed || selected);
+        pt.classList.toggle("is-lit", idx <= highestClimbed || selected || previewed);
         pt.classList.toggle("is-current", idx === highestClimbed || selected);
+        pt.classList.toggle("is-preview", previewed);
       }
     });
 
@@ -1373,6 +1642,10 @@
     if (twoColAct) s += "|" + twoColAct.style.getPropertyValue("--sc-p");
     if (ascentSection) s += "|" + ascentSection.style.getPropertyValue("--sc-p");
     if (ascentGust > 0.02) s += "|g" + ascentGust.toFixed(2);
+    // Lanjutkan loop sampai kecepatan benar-benar 0 walau pita di luar layar,
+    // supaya tidak ada sisa kecepatan basi saat pengguna mulai menggulir lagi.
+    if (bandVelo !== 0) s += "|v" + bandVelo.toFixed(1);
+    s += `|f${flowValue.toFixed(2)}:${leanValue.toFixed(2)}:${selectedPeakIdx}:${previewPeakIdx}`;
     return s;
   }
 
@@ -1389,12 +1662,14 @@
       bandVelo *= 0.85;
       if (Math.abs(bandVelo) < 0.05) bandVelo = 0;
     }
+    paintFlow();
     paintGround();
     paintTrail();
     paintPeaks();
     paintAscent();
     paintDepth();
     paintChrome();
+    syncNavGlider();
     const sig = signature();
     idleFrames = sig === lastSignature ? idleFrames + 1 : 0;
     lastSignature = sig;
@@ -1408,14 +1683,17 @@
 
   function refresh() {
     collect();
+    moveFilterPill(true);
     kick();
   }
 
   function boot() {
     syncViewportWidth();
     collect();
+    setupNavGlider();
     bandLastScroll = window.scrollY || window.pageYOffset || 0;
     // Warna pertama dipasang sinkron supaya tidak ada kedip warna.
+    paintFlow();
     paintGround();
     paintTrail();
     paintPeaks();
@@ -1424,12 +1702,27 @@
     paintChrome();
     window.addEventListener("scroll", kick, { passive: true });
     window.addEventListener("scroll", trackVelocity, { passive: true });
-    window.addEventListener("resize", () => { syncViewportWidth(); measureHeroGradient(); measureBands(); sampleAscentPath(); kick(); });
-    window.addEventListener("load", () => { measureHeroGradient(); kick(); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measureHeroGradient(); kick(); });
+    window.addEventListener("resize", () => {
+      syncViewportWidth();
+      measureHeroGradient();
+      measureBands();
+      sampleAscentPath();
+      if (!pillAnim) moveFilterPill(false);
+      if (!navGliderAnim) moveNavGlider(false);
+      kick();
+    });
+    window.addEventListener("load", () => { measureHeroGradient(); moveFilterPill(false); moveNavGlider(false); kick(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measureHeroGradient(); moveFilterPill(false); moveNavGlider(false); kick(); });
     window.addEventListener("portfolio:layout", refresh);
     window.addEventListener("altimeter:change", kick);
     reduceQuery.addEventListener("change", () => {
+      if (reduceQuery.matches) {
+        bandVelo = 0;
+        if (pillAnim) { pillAnim.cancel(); pillAnim = null; }
+        if (navGliderAnim) { navGliderAnim.cancel(); navGliderAnim = null; }
+        moveFilterPill(false);
+        moveNavGlider(false);
+      }
       if (reduceQuery.matches && typingVisualEl && previewBodyEl) {
         clearInterval(typeTimer);
         typeTimer = 0;
@@ -1488,6 +1781,29 @@
       viewportWidthVar: root.style.getPropertyValue("--ra-vw"),
       bands: bands.length,
       bandVelocity: Math.round(bandVelo),
+      flow: Number(flowValue.toFixed(3)),
+      lean: Number(leanValue.toFixed(3)),
+      selectedPeak: selectedPeakIdx,
+      previewPeak: previewPeakIdx,
+      filterPill: {
+        ready: pillEl?.dataset.ready === "1",
+        x: Math.round(pillEl?._x ?? 0),
+        width: Math.round(pillEl?._w ?? 0),
+        animating: !!pillAnim,
+      },
+      navGlider: {
+        ready: navGliderEl?.dataset.ready === "1",
+        visible: !!navEl?.classList.contains("nav-glider-on"),
+        hash: activeNavHash,
+        x: Math.round(navGliderEl?._x ?? 0),
+        width: Math.round(navGliderEl?._w ?? 0),
+        animating: !!navGliderAnim,
+      },
+      musicDemo: {
+        source: musicDemoAudio?.dataset.source || "",
+        duration: musicDemoAudio && Number.isFinite(musicDemoAudio.duration) ? Number(musicDemoAudio.duration.toFixed(2)) : 0,
+        label: musicDemoBox?.querySelector(".md-sub")?.textContent || "",
+      },
     }),
   };
 

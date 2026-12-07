@@ -345,7 +345,7 @@
             `<line class="ridge-drop" x1="${pt.x}" y1="${pt.y}" x2="${pt.x}" y2="${floorY}" /><g class="ridge-pt" data-peak-index="${i}" transform="translate(${pt.x} ${pt.y})"><circle r="3.4"></circle></g>`
         )
         .join("");
-      hikingRidgeHtml = `<div class="ridge-wrap" aria-hidden="true"><svg class="ridge-svg" viewBox="0 0 320 88" focusable="false"><line class="ridge-base" x1="0" y1="${floorY}" x2="320" y2="${floorY}" /><path class="ridge-area" d="${d} L 312 86 L 8 86 Z" /><path class="ridge-line" pathLength="1" d="${d}" />${markers}<g class="ridge-hiker" transform="translate(8 ${floorY})"><circle class="ridge-hiker-ring" r="6.5"></circle><circle class="ridge-hiker-dot" r="2.8"></circle></g></svg></div>`;
+      hikingRidgeHtml = `<div class="ridge-wrap" aria-hidden="true"><svg class="ridge-svg" viewBox="0 0 320 88" focusable="false"><line class="ridge-base" x1="0" y1="${floorY}" x2="320" y2="${floorY}" /><path class="ridge-area" d="${d} L 312 86 L 8 86 Z" /><path class="ridge-line" pathLength="1" d="${d}" />${markers}<g class="ridge-hiker" transform="translate(8 ${floorY})"><path class="ridge-hiker-pole" d="M 0 -10.5 L 0 -6.5"></path><circle class="ridge-hiker-ring" r="6.5"></circle><circle class="ridge-hiker-dot" r="2.8"></circle></g></svg></div>`;
     }
 
     const timelineItems = (T.timeline && T.timeline.items) || [];

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0912">
+<title>rikimusicfy · ruang untuk musikmu</title>
+<meta name="description" content="Pengalaman scroll rikimusicfy: piringan berputar, jarum turun, dan halaman yang bergerak mengikuti lagu. Cari lagu, lirik tersinkron, chart, dan pustaka offline.">
+<link rel="icon" type="image/svg+xml" href="assets/rikimusicfy.svg">
+<link rel="stylesheet" href="scrollcraft.css">
+<link rel="stylesheet" href="theme.css?v=31530">
+</head>
+<body>
+
+<span data-sc-progress></span>
+<div class="sc-grain" aria-hidden="true"></div>
+
+<header class="site-bar">
+  <a class="brand" href="https://musicfyrik.web.id/">
+    <img src="assets/rikimusicfy.svg" width="34" height="34" alt="">
+    <span>rikimusicfy</span>
+  </a>
+  <span class="site-bar__side">ruang untuk musikmu</span>
+  <a class="site-bar__cta" href="https://musicfyrik.web.id/">Buka pemutar</a>
+</header>
+
+<main id="top">
+
+  <!-- 1 · RECOGNITION — pin. Four independent planes: far plate, floating
+       photographic panel, pointer-lit atmosphere, foreground record. Two
+       choreographed scroll beats keep the entire span alive with no dark tail. -->
+  <section class="act act--hero" data-sc-act="pin" data-sc-span="2.15" data-sc-drift="#0c0912">
+    <div class="sc-stage hero" data-sc-stage data-sc-spotlight>
+      <img class="hero__plate" src="assets/hero-plate.webp" alt="" data-sc-parallax="-0.12">
+      <div class="hero__glow" aria-hidden="true"></div>
+      <div class="hero__beam" aria-hidden="true"></div>
+      <div class="hero__subject-wrap" data-sc-parallax="0.07">
+        <img class="hero__subject" src="assets/hero-room.webp" data-sc-tilt="4"
+             alt="Piringan hitam di atas meja putar, disinari lampu hangat di ruang yang gelap">
+      </div>
+      <div class="hero__disc" aria-hidden="true"></div>
+      <div class="hero__chip" data-sc-cue="0.47 0.94 0.18 0.12" data-sc-parallax="0.12" aria-hidden="true">
+        <span class="hero__chip-disc"><i></i></span>
+        <span class="hero__chip-copy">
+          <span class="hero__chip-state">SEDANG BERPUTAR</span>
+          <strong>Sisi A · 33⅓ rpm</strong>
+        </span>
+        <span class="hero__chip-eq"><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="sc-scrim sc-scrim--lead" aria-hidden="true"></div>
+
+      <div class="sc-copy sc-copy--lead hero__copy" data-sc-cue="0 0.42 0 0.22" data-sc-rise="-1.1">
+        <p class="sc-label hero__eyebrow">RUANG UNTUK MUSIKMU</p>
+        <h1 class="sc-display sc-display--xl">Tekan putar. Temukan rasa.</h1>
+        <p class="sc-lede hero__lede">Lagu favorit, lirik yang dekat, dan cerita yang terus berputar.</p>
+        <p class="hero__note">Akun dilindungi Firebase &amp; Cloudflare</p>
+        <span class="hero__groove" aria-hidden="true"><i></i></span>
+      </div>
+
+      <div class="sc-copy sc-copy--lead hero__copy hero__beat2" data-sc-cue="0.42 0.97 0.16 0.08" data-sc-rise="1.1">
+        <p class="sc-label hero__eyebrow">SATU PUTARAN · EMPAT RITME</p>
+        <h2 class="sc-display sc-display--lg" data-sc-cue="0.43 0.95 0.16 0.09" data-sc-kinetic="lines">Dari lirik dekat sampai pustaka offline.</h2>
+        <p class="sc-lede hero__lede">Setiap sisi bergerak mengikuti guliran tanganmu, atau seret bilah putar di bawah untuk melompat ke babak mana pun.</p>
+        <span class="hero__groove" aria-hidden="true"><i></i></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · TENSION — flow. The only act that reads like a document. -->
+  <section class="sc-section act act--flow" data-sc-act="flow" data-sc-drift="#120e1a">
+    <div class="sc-wrap flow-grid" data-sc-in data-sc-stagger="90">
+      <div class="sc-stack flow-copy">
+        <p class="sc-label">SISI A</p>
+        <h2 class="sc-display sc-display--lg">Musik nggak cuma diputar. Ia ditemani.</h2>
+        <p class="sc-body">Cari lagu, ikuti lirik yang bergerak bareng nada, simpan ke pustaka, lalu bawa pergi saat sinyal hilang. Semuanya tetap di satu tempat, tanpa lompat-lompat.</p>
+        <ul class="flow-beats" aria-label="Pencarian, lirik, chart, offline">
+          <li class="flow-beat"><span class="flow-beat__dot" aria-hidden="true"></span><span>Pencarian judul, artis, atau potongan lirik</span></li>
+          <li class="flow-beat"><span class="flow-beat__dot" aria-hidden="true"></span><span>Lirik yang bergerak mengikuti nada</span></li>
+          <li class="flow-beat"><span class="flow-beat__dot" aria-hidden="true"></span><span>Chart dan halaman artis untuk lagu berikutnya</span></li>
+          <li class="flow-beat"><span class="flow-beat__dot" aria-hidden="true"></span><span>Pustaka offline saat sinyal hilang</span></li>
+        </ul>
+      </div>
+      <figure class="flow-figure" data-sc-reveal="up" data-sc-reveal-at="0.04 0.36">
+        <img src="assets/hero-room.webp" width="960" height="540"
+             alt="Jarum tonearm menyentuh alur piringan hitam di cahaya lampu">
+        <figcaption>
+          <span>Satu alur, banyak cerita</span>
+          <span class="flow-figure__side">
+            <span class="flow-figure__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="flow-figure__meter" id="flowMeter">Empat alur</span>
+          </span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 3 · RANGE — pan. A tracklist, not a feature-card grid. A1/A2/B1/B2 are
+       vinyl side positions, not a 01/06 UI counter. -->
+  <section class="act act--rail" data-sc-act="pan" data-sc-span="3.3" data-sc-drift="#0f0b16">
+    <div class="sc-stage" data-sc-stage data-sc-spotlight>
+      <div class="rail__aura" aria-hidden="true"></div>
+      <div class="rail" data-sc-pan="0.14">
+        <div class="rail__lead sc-stack">
+          <p class="sc-label">DAFTAR LAGU</p>
+          <h2 class="sc-display sc-display--md">Satu putaran, empat kebiasaan.</h2>
+          <p class="sc-body">Halaman ini bergeser menyamping. Ketuk kartu mana pun untuk memusatkan sorotan.</p>
+        </div>
+
+        <article class="track" data-track-index="0" tabindex="0">
+          <div data-sc-tilt="4">
+            <p class="track__side">A1 · CARI</p>
+            <h3>Ketahuilah apa yang kamu cari.</h3>
+            <p>Judul, artis, atau potongan lirik. Hasilnya datang tanpa meninggalkan halaman.</p>
+            <div class="track__wave" aria-hidden="true">
+              <i style="--h:30%"></i><i style="--h:62%"></i><i style="--h:44%"></i><i style="--h:88%"></i>
+              <i style="--h:52%"></i><i style="--h:70%"></i><i style="--h:36%"></i><i style="--h:96%"></i>
+              <i style="--h:58%"></i><i style="--h:42%"></i><i style="--h:76%"></i><i style="--h:34%"></i>
+            </div>
+          </div>
+        </article>
+
+        <article class="track" data-track-index="1" tabindex="0">
+          <div data-sc-tilt="4">
+            <p class="track__side">A2 · LIRIK</p>
+            <h3>Baca sambil ikut bernyanyi.</h3>
+            <p>Baris bergerak mengikuti nada, jadi kamu nggak pernah ketinggalan satu kata.</p>
+            <div class="track__wave" aria-hidden="true">
+              <i style="--h:44%"></i><i style="--h:80%"></i><i style="--h:56%"></i><i style="--h:34%"></i>
+              <i style="--h:92%"></i><i style="--h:48%"></i><i style="--h:68%"></i><i style="--h:40%"></i>
+              <i style="--h:84%"></i><i style="--h:52%"></i><i style="--h:30%"></i><i style="--h:64%"></i>
+            </div>
+          </div>
+        </article>
+
+        <article class="track" data-track-index="2" tabindex="0">
+          <div data-sc-tilt="4">
+            <p class="track__side">B1 · CHART</p>
+            <h3>Dengar apa yang sedang ramai.</h3>
+            <p>Tangga lagu dan halaman artis buat nemu lagu berikutnya sebelum kamu bosan.</p>
+            <div class="track__wave" aria-hidden="true">
+              <i style="--h:26%"></i><i style="--h:54%"></i><i style="--h:90%"></i><i style="--h:60%"></i>
+              <i style="--h:38%"></i><i style="--h:74%"></i><i style="--h:50%"></i><i style="--h:98%"></i>
+              <i style="--h:46%"></i><i style="--h:66%"></i><i style="--h:32%"></i><i style="--h:78%"></i>
+            </div>
+          </div>
+        </article>
+
+        <article class="track" data-track-index="3" tabindex="0">
+          <div data-sc-tilt="4">
+            <p class="track__side">B2 · OFFLINE</p>
+            <h3>Bawa pergi koleksimu.</h3>
+            <p>Unduhan tetap ada di perangkat. Pustaka, riwayat, dan playlist nggak hilang.</p>
+            <div class="track__wave" aria-hidden="true">
+              <i style="--h:70%"></i><i style="--h:36%"></i><i style="--h:58%"></i><i style="--h:86%"></i>
+              <i style="--h:42%"></i><i style="--h:64%"></i><i style="--h:94%"></i><i style="--h:48%"></i>
+              <i style="--h:30%"></i><i style="--h:76%"></i><i style="--h:54%"></i><i style="--h:40%"></i>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="rail__meter" id="railMeter" role="group" aria-label="Pilih sisi dan lagu">
+        <span class="rail__side is-active" data-side="A">Sisi A</span>
+        <span class="rail__dots">
+          <button type="button" class="rail__dot is-active" data-track-jump="0" aria-label="Fokus A1 Cari" aria-pressed="true"></button>
+          <button type="button" class="rail__dot" data-track-jump="1" aria-label="Fokus A2 Lirik" aria-pressed="false"></button>
+          <button type="button" class="rail__dot" data-track-jump="2" aria-label="Fokus B1 Chart" aria-pressed="false"></button>
+          <button type="button" class="rail__dot" data-track-jump="3" aria-label="Fokus B2 Offline" aria-pressed="false"></button>
+        </span>
+        <span class="rail__side" data-side="B">Sisi B</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · PEAK — scrub. 32 generated frames: the record turns, the tonearm
+       lowers, the waveform assembles, and the gold arc fills. This is the one
+       moment the page spends its asset budget on. -->
+  <section class="act act--peak" data-sc-act="scrub" data-sc-span="2.8" data-sc-dwell="0.30" data-sc-drift="#0a0710" data-sc-verify-state="0">
+    <div class="sc-stage" data-sc-stage data-sc-spotlight>
+      <div class="peak__aura" aria-hidden="true"></div>
+      <canvas class="peak__backdrop" width="180" height="320" aria-hidden="true"></canvas>
+      <div class="peak__halo" aria-hidden="true"></div>
+      <canvas class="peak__canvas" data-sc-sequence="assets/frames/{ii}.webp:32:1"
+              width="960" height="540" role="img"
+              aria-label="Animasi piringan hitam berputar, jarum turun, dan gelombang suara tersusun mengikuti posisi scroll"></canvas>
+      <div class="sc-scrim sc-scrim--band" aria-hidden="true"></div>
+      <div class="sc-copy sc-copy--trail peak__copy" data-sc-cue="0 0.97 0 0.08">
+        <p class="sc-label">JARUM TURUN</p>
+        <h2 class="sc-display sc-display--lg">Scroll jadi tempo.</h2>
+        <p class="sc-body">Tiap langkah menggerakkan piringan dan menyusun gelombang. Bilah di bawah ini benar-benar bisa digeser: tarik untuk loncat ke bagian mana pun dari halaman.</p>
+      </div>
+      <p class="peak__stamp"><i class="peak__led" aria-hidden="true"></i>rikimusicfy · <span class="peak__rpm" id="peakRpm">33⅓ rpm</span><span class="peak__frame" id="peakFrame">FRAME 01/32</span><span class="peak__meter" aria-hidden="true"><i></i></span></p>
+    </div>
+  </section>
+
+  <!-- 5 · COMMITMENT — pin. Staggered reveal on arrival so the close resolves
+       and holds cleanly at 100% legibility (never blank before the end). -->
+  <section id="mulai" class="act act--close" data-sc-act="pin" data-sc-span="1.5" data-sc-drift="#0c0912">
+    <div class="sc-stage close" data-sc-stage data-sc-spotlight>
+      <div class="close__inner" data-sc-in data-sc-stagger="55">
+        <div class="close__vinyl-wrap">
+          <span class="close__rings" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="close__pulse" aria-hidden="true"></span>
+          <button type="button" class="close__vinyl" id="closeVinylBtn" aria-label="Putar atau jeda pratinjau halaman" aria-pressed="false"><span class="close__vinyl-label" aria-hidden="true"></span></button>
+        </div>
+        <p class="sc-label">SIAP DIPUTAR</p>
+        <h2 class="sc-display sc-display--lg">Pustakamu sudah menunggu.</h2>
+        <a class="cta" href="https://musicfyrik.web.id/" data-sc-magnet="0.24">Buka pemutar</a>
+      </div>
+      <footer class="foot">
+        <span>rikimusicfy · musik, lirik, dan pustakamu</span>
+        <span>scrollcraft engine · MIT</span>
+      </footer>
+    </div>
+  </section>
+
+</main>
+
+<!-- SIGNATURE MOVE: a real transport bar. The page is the track: the playhead
+     follows scroll, dragging scrubs the page, cue pins drop the needle onto
+     any act, and "play" walks the whole timeline. -->
+<div class="transport" id="transport">
+  <button class="transport__toggle" id="transportToggle" type="button" aria-label="Putar jelajah halaman" aria-pressed="false">▶</button>
+  <button class="transport__cue" id="tCue" type="button" title="Lompat ke babak berikutnya" aria-label="Babak Intro. Lompat ke babak berikutnya">Intro</button>
+  <span class="transport__time" id="tCur">00:00</span>
+  <div class="transport__track" id="transportTrack" role="slider" tabindex="0"
+       aria-label="Geser posisi halaman" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="transport__ticks" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <div class="transport__fill" id="tFill"></div>
+    <div class="transport__head" id="tHead"></div>
+  </div>
+  <span class="transport__time" id="tDur">03:48</span>
+  <div class="transport__cues" id="tCues" role="group" aria-label="Lompat ke babak">
+    <button type="button" class="transport__cue-btn is-current" data-cue-index="0" title="Intro">I</button>
+    <button type="button" class="transport__cue-btn" data-cue-index="1" title="Sisi A">A</button>
+    <button type="button" class="transport__cue-btn" data-cue-index="2" title="Daftar Lagu">L</button>
+    <button type="button" class="transport__cue-btn" data-cue-index="3" title="Jarum Turun">J</button>
+    <button type="button" class="transport__cue-btn" data-cue-index="4" title="Pustaka">P</button>
+  </div>
+  <a class="transport__link" href="https://musicfyrik.web.id/">Buka pemutar</a>
+</div>
+
+<script src="scrollcraft.js"></script>
+<script src="experience.js"></script>
+</body>
+</html>

@@ -1,0 +1,621 @@
+/* ============================================================================
+   rikimusicfy · scroll experience — bespoke layer
+   ----------------------------------------------------------------------------
+   The scrollcraft engine is mounted, never edited. This file drives:
+     1. Transport bar (03:48 track): playhead follows scroll, drag/keyboard
+        seeks, cue buttons drop the needle onto any act, and "play" walks the
+        whole timeline.
+     2. Vinyl platter rotation in Act 1 driven off the act's --sc-p.
+     3. Active track-card & waveform illumination in Act 3 as cards cross center
+        stage.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  var craft = null;
+  if (!reduceQuery.matches && window.ScrollCraft && window.ScrollCraft.mount) {
+    craft = window.ScrollCraft.mount(document.body);
+  }
+
+  var DURATION = 228; // 03:48
+  var CHAPTERS = ['Intro', 'Sisi A', 'Daftar Lagu', 'Jarum Turun', 'Pustaka'];
+  var FLOW_PHASES = ['Cari', 'Lirik', 'Chart', 'Offline'];
+
+  var bar = document.getElementById('transport');
+  var toggle = document.getElementById('transportToggle');
+  var track = document.getElementById('transportTrack');
+  var fill = document.getElementById('tFill');
+  var head = document.getElementById('tHead');
+  var cur = document.getElementById('tCur');
+  var dur = document.getElementById('tDur');
+  var cueLabel = document.getElementById('tCue');
+  var cueBtns = Array.from(document.querySelectorAll('.transport__cue-btn'));
+  var acts = Array.from(document.querySelectorAll('main > section.act'));
+  var heroAct = document.querySelector('.act--hero');
+  var heroDisc = document.querySelector('.hero__disc');
+  var peakCanvas = document.querySelector('.peak__canvas');
+  var peakBackdrop = document.querySelector('.peak__backdrop');
+  var frameImages = [];
+  var backdropDrawn = 0;
+  var railTracks = Array.from(document.querySelectorAll('.act--rail .track'));
+  var railAct = document.querySelector('.act--rail');
+  var railDots = Array.from(document.querySelectorAll('.rail__dot'));
+  var railSides = Array.from(document.querySelectorAll('.rail__side'));
+  var flowAct = document.querySelector('.act--flow');
+  var flowBeats = Array.from(document.querySelectorAll('.flow-beat'));
+  var flowMeter = document.getElementById('flowMeter');
+  var peakAct = document.querySelector('.act--peak');
+  var peakRpm = document.getElementById('peakRpm');
+  var peakFrame = document.getElementById('peakFrame');
+  var peakFrameNum = 1;
+  var closeAct = document.querySelector('.act--close');
+  var closeVinyl = document.querySelector('.close__vinyl');
+  var closeVinylBtn = document.getElementById('closeVinylBtn');
+  if (!bar || !toggle || !track || !fill || !head || !cur || !dur) return;
+
+  // Pre-warm the 32 local WebP frames (~290 KB total) and nudge ScrollCraft's
+  // public read() hook as frames decode so instant transport seeks / cue jumps
+  // paint the turntable immediately instead of waiting for another wheel tick.
+  var prewarmed = false;
+  function prewarmFrames() {
+    if (prewarmed) return;
+    prewarmed = true;
+    for (var i = 1; i <= 32; i++) {
+      (function (n) {
+        var img = new Image();
+        img.decoding = 'async';
+        img.src = 'assets/frames/' + String(n).padStart(2, '0') + '.webp';
+        img.onload = function () {
+          frameImages[n] = img;
+          if (craft && typeof craft.read === 'function') craft.read();
+          if (reduceQuery.matches && n === 18) {
+            drawStaticPeakFrame(img);
+            drawPeakBackdrop(18, img);
+          } else if (!reduceQuery.matches && (n === peakFrameNum || !backdropDrawn)) {
+            drawPeakBackdrop(n, img);
+          }
+        };
+      })(i);
+    }
+  }
+  function drawStaticPeakFrame(img) {
+    if (!peakCanvas || !img || !img.naturalWidth) return;
+    var ctx = peakCanvas.getContext('2d', { alpha: false });
+    if (!ctx) return;
+    var cw = peakCanvas.width || 960;
+    var ch = peakCanvas.height || 540;
+    var scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+    var w = img.naturalWidth * scale;
+    var h = img.naturalHeight * scale;
+    ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+  }
+
+  // Distant plane for Act 4: reuse an already-decoded sequence frame on a
+  // deliberately small canvas (CSS blurs it). Redraws at most once per frame
+  // number or viewport resize, adds zero network requests, and falls back to
+  // the nearest decoded frame during a fast transport seek.
+  function drawPeakBackdrop(frameNum, exactImg) {
+    if (!peakBackdrop) return;
+    var vw = window.innerWidth || 390;
+    var vh = window.innerHeight || 844;
+    var bw = Math.max(160, Math.min(420, Math.round(vw * 0.45)));
+    var bh = Math.max(220, Math.min(640, Math.round(vh * 0.55)));
+    if (peakBackdrop.width !== bw || peakBackdrop.height !== bh) {
+      peakBackdrop.width = bw;
+      peakBackdrop.height = bh;
+      backdropDrawn = 0;
+    }
+    var target = Math.min(32, Math.max(1, frameNum || 1));
+    var chosen = target;
+    var img = exactImg || frameImages[target];
+    if (!img || !img.naturalWidth) {
+      img = null;
+      for (var d = 1; d < 32 && !img; d++) {
+        var lo = target - d;
+        var hi = target + d;
+        if (lo >= 1 && frameImages[lo] && frameImages[lo].naturalWidth) { chosen = lo; img = frameImages[lo]; }
+        else if (hi <= 32 && frameImages[hi] && frameImages[hi].naturalWidth) { chosen = hi; img = frameImages[hi]; }
+      }
+    }
+    if (!img || (backdropDrawn === chosen && !exactImg)) return;
+    var ctx = peakBackdrop.getContext('2d', { alpha: false });
+    if (!ctx) return;
+    var scale = Math.max(bw / img.naturalWidth, bh / img.naturalHeight);
+    var w = img.naturalWidth * scale;
+    var h = img.naturalHeight * scale;
+    ctx.drawImage(img, (bw - w) / 2, (bh - h) / 2, w, h);
+    backdropDrawn = chosen;
+    peakBackdrop.setAttribute('data-frame', String(chosen));
+  }
+  if ('requestIdleCallback' in window) window.requestIdleCallback(prewarmFrames);
+  else setTimeout(prewarmFrames, 120);
+
+  // CSS in the engine sets html{scroll-behavior:smooth}. Seeking has to be
+  // immediate or the playhead fights the animation.
+  document.documentElement.style.scrollBehavior = 'auto';
+
+  var activeChapter = 0;
+  var activeTrackIndex = -1;
+  var centerSettle = 1;
+  var flowLitCount = 0;
+  var flowProgress = 1;
+  var peakProgress = 0;
+  var closeRotation = 0;
+  var playRotation = 0;
+  var currentRpm = 33.33;
+  var lastStageY = window.scrollY || 0;
+  var scrollBoost = 0;
+  var rpmRaf = 0;
+  var rpmLast = 0;
+
+  function actProgress(act, spanFallback) {
+    if (!act) return 0;
+    var raw = parseFloat(act.style.getPropertyValue('--sc-p'));
+    if (Number.isFinite(raw)) return Math.min(1, Math.max(0, raw));
+    var r = act.getBoundingClientRect();
+    var travel = Math.max(1, r.height - window.innerHeight * (spanFallback || 0.5));
+    return Math.min(1, Math.max(0, -r.top / travel));
+  }
+
+  function formatRpm(value) {
+    var rounded = Math.round(value);
+    if (rounded >= 33 && rounded <= 34) return '33⅓ rpm';
+    return String(Math.max(0, Math.min(99, rounded))).padStart(2, '0') + ' rpm';
+  }
+
+  function paintRpm() {
+    if (peakRpm) peakRpm.textContent = formatRpm(currentRpm);
+    if (peakAct) {
+      var boost = reduceQuery.matches ? 0 : Math.min(1, scrollBoost);
+      peakAct.style.setProperty('--exp-peak-boost', boost.toFixed(3));
+    }
+  }
+
+  // Loop pendek yang berhenti sendiri begitu RPM sudah settle (tanpa kerja idle).
+  function rpmTick(now) {
+    rpmRaf = 0;
+    if (reduceQuery.matches) {
+      currentRpm = 33.33;
+      scrollBoost = 0;
+      paintRpm();
+      return;
+    }
+    if (!rpmLast) rpmLast = now;
+    var dt = Math.min(64, now - rpmLast);
+    rpmLast = now;
+    scrollBoost *= Math.pow(0.86, dt / 16.67);
+    if (scrollBoost < 0.01) scrollBoost = 0;
+    var needleDown = peakProgress >= 0.12;
+    var target = needleDown ? 33.33 + Math.min(11.67, scrollBoost * 12) : 0;
+    currentRpm += (target - currentRpm) * Math.min(1, dt / 140);
+    if (Math.abs(target - currentRpm) < 0.15 && scrollBoost < 0.02) {
+      currentRpm = target;
+      scrollBoost = 0;
+      rpmLast = 0;
+      paintRpm();
+      return;
+    }
+    paintRpm();
+    rpmRaf = requestAnimationFrame(rpmTick);
+  }
+
+  function kickRpm() {
+    if (reduceQuery.matches) {
+      currentRpm = 33.33;
+      paintRpm();
+      return;
+    }
+    var dy = Math.abs((window.scrollY || 0) - lastStageY);
+    lastStageY = window.scrollY || 0;
+    scrollBoost = Math.min(1, scrollBoost + Math.min(0.45, dy / 90));
+    if (!rpmRaf && !document.hidden) rpmRaf = requestAnimationFrame(rpmTick);
+  }
+
+  function mmss(seconds) {
+    var s = Math.max(0, Math.round(seconds));
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function maxScroll() {
+    return Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  }
+  function progress() {
+    return Math.min(1, Math.max(0, window.scrollY / maxScroll()));
+  }
+
+  function currentActIndex() {
+    var probe = (window.innerHeight || 1) * 0.45;
+    var idx = 0;
+    for (var i = 0; i < acts.length; i++) {
+      if (acts[i].getBoundingClientRect().top <= probe) idx = i;
+      else break;
+    }
+    return idx;
+  }
+
+  function paintBespokeStage() {
+    var reduced = reduceQuery.matches;
+
+    // 1. Hero vinyl platter turns & room photo pushes in with Act 1 progress.
+    if (heroAct) {
+      if (reduced) {
+        if (heroDisc) heroDisc.style.removeProperty('--exp-disc-rot');
+        heroAct.style.removeProperty('--exp-hero-p');
+      } else {
+        var hp = parseFloat(heroAct.style.getPropertyValue('--sc-p'));
+        if (!Number.isFinite(hp)) hp = Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 1.8));
+        hp = Math.min(1, Math.max(0, hp));
+        if (heroDisc) heroDisc.style.setProperty('--exp-disc-rot', (hp * 320).toFixed(2) + 'deg');
+        heroAct.style.setProperty('--exp-hero-p', hp.toFixed(4));
+      }
+    }
+
+    // 2. Act 3 horizontal rail: highlight whichever track card sits closest to center stage
+    //    and settle each card smoothly as it approaches the reading zone.
+    if (railTracks.length) {
+      if (reduced) {
+        railTracks.forEach(function (card, idx) {
+          card.classList.toggle('is-stage-center', idx === 0);
+          card.style.setProperty('--exp-settle', '1');
+        });
+        activeTrackIndex = 0;
+        centerSettle = 1;
+      } else {
+        var vw = window.innerWidth || 1;
+        var centerX = vw * 0.52;
+        var bestIdx = -1;
+        var bestDist = Infinity;
+        railTracks.forEach(function (card, idx) {
+          var r = card.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > window.innerHeight) {
+            card.style.setProperty('--exp-settle', '1');
+            return;
+          }
+          var d = Math.abs((r.left + r.width * 0.5) - centerX);
+          var s = Math.min(1, Math.max(0, 1 - d / (vw * 0.46)));
+          s = s * s * (3 - 2 * s);
+          card.style.setProperty('--exp-settle', s.toFixed(3));
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = idx;
+          }
+        });
+        activeTrackIndex = bestIdx;
+        railTracks.forEach(function (card, idx) {
+          card.classList.toggle('is-stage-center', idx === bestIdx);
+        });
+        centerSettle = bestIdx >= 0 ? Number(railTracks[bestIdx].style.getPropertyValue('--exp-settle')) || 0 : 1;
+      }
+      var activeDotIdx = activeTrackIndex >= 0 ? activeTrackIndex : 0;
+      var activeSide = activeDotIdx >= 2 ? 'B' : 'A';
+      railDots.forEach(function (dot, idx) {
+        var isCur = idx === activeDotIdx;
+        dot.classList.toggle('is-active', isCur);
+        dot.setAttribute('aria-pressed', String(isCur));
+      });
+      railSides.forEach(function (sideEl) {
+        sideEl.classList.toggle('is-active', sideEl.getAttribute('data-side') === activeSide);
+      });
+    }
+
+    // 3. Act 2 (Sisi A): empat beat kebiasaan menyala berurutan mengikuti --sc-p,
+    //    sementara foto ruang dengar bergeser lembut (--exp-flow-p di theme.css).
+    if (flowAct && flowBeats.length) {
+      flowProgress = reduced ? 1 : actProgress(flowAct, 0.35);
+      flowAct.style.setProperty('--exp-flow-p', flowProgress.toFixed(4));
+      var lit = 0;
+      flowBeats.forEach(function (beat, idx) {
+        var on = reduced || flowProgress >= 0.06 + idx * 0.2;
+        if (on) lit++;
+        beat.classList.toggle('is-lit', on);
+      });
+      flowLitCount = lit;
+      if (flowMeter) {
+        // Nama fase nyata menggantikan counter 01/04 agar tetap patuh pada
+        // refuse list scroll-craft sambil memberi umpan balik yang bermakna.
+        var meterText = reduced ? 'Empat alur' : (lit > 0 ? 'Alur · ' + FLOW_PHASES[Math.min(lit - 1, FLOW_PHASES.length - 1)] : 'Sisi A');
+        if (flowMeter.textContent !== meterText) flowMeter.textContent = meterText;
+      }
+    }
+
+    // 4. Act 4 (Jarum Turun): piringan menunggu di 00 rpm sampai jarum turun,
+    //    lalu berputar di 33⅓ rpm dan sedikit terdorong oleh kecepatan scroll.
+    if (peakAct) {
+      var prevPeak = peakProgress;
+      peakProgress = reduced ? 1 : actProgress(peakAct, 1);
+      peakAct.style.setProperty('--exp-peak-p', peakProgress.toFixed(4));
+      peakAct.classList.toggle('is-needle-down', reduced || peakProgress >= 0.12);
+      peakFrameNum = Math.min(32, Math.max(1, Math.round(peakProgress * 31) + 1));
+      drawPeakBackdrop(reduced ? 18 : peakFrameNum);
+      if (peakFrame) {
+        var frameLabel = 'FRAME ' + String(peakFrameNum).padStart(2, '0') + '/32';
+        if (peakFrame.textContent !== frameLabel) peakFrame.textContent = frameLabel;
+      }
+      var peakVerify = reduced ? 'final' : Math.round(peakProgress * 100) + ':' + peakFrameNum;
+      if (peakAct.getAttribute('data-sc-verify-state') !== peakVerify) {
+        peakAct.setAttribute('data-sc-verify-state', peakVerify);
+      }
+      if (reduced) {
+        if (rpmRaf) cancelAnimationFrame(rpmRaf);
+        rpmRaf = 0;
+        currentRpm = 33.33;
+        paintRpm();
+      } else if (prevPeak !== peakProgress || playing) {
+        kickRpm();
+      }
+    }
+
+    // 5. Act 5 (Pustaka): label vinyl & cincin alur konsentris berputar mengikuti --sc-p.
+    if (closeAct && closeVinyl) {
+      if (reduced) {
+        closeAct.style.removeProperty('--exp-close-rot');
+        closeRotation = 0;
+      } else {
+        var cp = actProgress(closeAct, 1);
+        closeRotation = cp * 160;
+        closeAct.style.setProperty('--exp-close-rot', closeRotation.toFixed(2) + 'deg');
+      }
+    }
+  }
+
+  function paint(p) {
+    // GPU-only playhead: transform scaleX/translate3d instead of width/left.
+    track.style.setProperty('--exp-tp', p.toFixed(4));
+    track.style.setProperty('--exp-tpx', (p * track.clientWidth).toFixed(2) + 'px');
+    cur.textContent = mmss(p * DURATION);
+
+    activeChapter = currentActIndex();
+    if (activeChapter >= 2) prewarmFrames();
+    var chapterName = CHAPTERS[activeChapter] || CHAPTERS[0];
+    if (cueLabel && cueLabel.textContent !== chapterName) {
+      cueLabel.textContent = chapterName;
+    }
+    if (cueLabel) {
+      cueLabel.setAttribute('aria-label', 'Babak ' + chapterName + '. Lompat ke babak berikutnya');
+    }
+    cueBtns.forEach(function (btn, idx) {
+      var isCur = idx === activeChapter;
+      btn.classList.toggle('is-current', isCur);
+      btn.setAttribute('aria-pressed', String(isCur));
+    });
+
+    track.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+    track.setAttribute('aria-valuetext', mmss(p * DURATION) + ' dari ' + mmss(DURATION) + ', ' + chapterName);
+    paintBespokeStage();
+  }
+
+  function seek(p) {
+    prewarmFrames();
+    window.scrollTo({ top: Math.min(1, Math.max(0, p)) * maxScroll(), behavior: 'instant' });
+    if (craft && typeof craft.read === 'function') craft.read();
+    paint(progress());
+  }
+
+  function jumpToAct(index) {
+    var targetAct = acts[index];
+    if (!targetAct) return;
+    prewarmFrames();
+    stopPlay();
+    var actTop = targetAct.getBoundingClientRect().top + window.scrollY;
+    var actTravel = Math.max(0, targetAct.offsetHeight - window.innerHeight);
+    var offset = 0;
+    if (index > 0) {
+      var kind = targetAct.getAttribute('data-sc-act') || 'flow';
+      if (index === acts.length - 1) offset = actTravel * 0.75;
+      else if (kind === 'pin' || kind === 'pan' || kind === 'scrub') offset = actTravel * 0.44;
+      else offset = 24;
+    }
+    var top = index === 0 ? 0 : Math.min(maxScroll(), Math.max(0, actTop + offset));
+    window.scrollTo({ top: top, behavior: 'instant' });
+    if (craft && typeof craft.read === 'function') craft.read();
+    paint(progress());
+  }
+
+  cueBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      jumpToAct(Number(btn.getAttribute('data-cue-index') || 0));
+    });
+  });
+
+  // Klik atau Enter pada kartu A1/A2/B1/B2 memusatkan kartu itu di tengah panggung.
+  function focusRailTrack(idx) {
+    if (!railAct || !railTracks.length) return;
+    stopPlay();
+    var actTop = railAct.getBoundingClientRect().top + window.scrollY;
+    var actTravel = Math.max(1, railAct.offsetHeight - window.innerHeight);
+    var railEl = railAct.querySelector('[data-sc-pan]');
+    var card = railTracks[idx];
+    var frac = railTracks.length > 1 ? 0.18 + (idx / (railTracks.length - 1)) * 0.78 : 0.5;
+    if (railEl && card) {
+      var vw = window.innerWidth || 1;
+      var extra = parseFloat(railEl.getAttribute('data-sc-pan')) || 0;
+      var maxPan = Math.max(1, (railEl.scrollWidth - vw) * (1 + extra));
+      var desiredPan = (card.offsetLeft + card.offsetWidth * 0.5) - vw * 0.52;
+      frac = Math.min(1, Math.max(0, desiredPan / maxPan));
+    }
+    window.scrollTo({ top: Math.min(maxScroll(), Math.max(0, actTop + actTravel * frac)), behavior: 'instant' });
+    if (craft && typeof craft.read === 'function') craft.read();
+    paint(progress());
+  }
+  railTracks.forEach(function (card, idx) {
+    card.addEventListener('click', function () { focusRailTrack(idx); });
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        focusRailTrack(idx);
+      }
+    });
+  });
+  railDots.forEach(function (dot) {
+    dot.addEventListener('click', function () {
+      focusRailTrack(Number(dot.getAttribute('data-track-jump') || 0));
+    });
+  });
+
+  // Di HP tombol pin I/A/L/J/P disembunyikan demi ruang; label babak menjadi
+  // kontrol "babak berikutnya" yang tetap bisa diketuk maupun diakses keyboard.
+  if (cueLabel) {
+    cueLabel.addEventListener('click', function () {
+      jumpToAct((activeChapter + 1) % Math.max(1, acts.length));
+    });
+  }
+
+  dur.textContent = mmss(DURATION);
+
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () { paint(progress()); ticking = false; });
+  }, { passive: true });
+  window.addEventListener('resize', function () { paint(progress()); }, { passive: true });
+
+  /* ---- drag / click / keyboard seek (without pointer lock/capture) ------ */
+  var dragging = false;
+  function fracFromEvent(e) {
+    var r = track.getBoundingClientRect();
+    return Math.min(1, Math.max(0, (e.clientX - r.left) / Math.max(1, r.width)));
+  }
+  track.addEventListener('pointerdown', function (e) {
+    dragging = true;
+    stopPlay();
+    seek(fracFromEvent(e));
+    e.preventDefault();
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (dragging) seek(fracFromEvent(e));
+  }, { passive: true });
+  function endDrag() { dragging = false; }
+  window.addEventListener('pointerup', endDrag, { passive: true });
+  window.addEventListener('pointercancel', endDrag, { passive: true });
+  track.addEventListener('keydown', function (e) {
+    var step = e.shiftKey ? 0.10 : 0.02;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { stopPlay(); seek(progress() + step); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { stopPlay(); seek(progress() - step); e.preventDefault(); }
+    else if (e.key === 'Home') { stopPlay(); seek(0); e.preventDefault(); }
+    else if (e.key === 'End') { stopPlay(); seek(1); e.preventDefault(); }
+  });
+
+  /* ---- "play": walk the whole page as if it were one long track ---------- */
+  var playing = false, raf = 0, last = 0;
+  var PLAY_SECONDS = 58;
+  function frame(now) {
+    if (!playing) return;
+    if (!last) last = now;
+    var dt = Math.min(64, now - last); last = now;
+    playRotation = (playRotation + dt * 0.045) % 360;
+    document.body.style.setProperty('--exp-play-rot', playRotation.toFixed(2) + 'deg');
+    var step = maxScroll() * (dt / (PLAY_SECONDS * 1000));
+    var next = Math.min(maxScroll(), window.scrollY + step);
+    window.scrollTo({ top: next, behavior: 'instant' });
+    paint(progress());
+    if (next >= maxScroll() - 1) { stopPlay(); return; }
+    raf = requestAnimationFrame(frame);
+  }
+  function startPlay() {
+    if (playing || reduceQuery.matches) return;
+    if (window.scrollY >= maxScroll() - 4) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (craft && typeof craft.read === 'function') craft.read();
+    }
+    playing = true; last = 0;
+    bar.classList.add('is-playing');
+    document.body.classList.add('exp-playing');
+    toggle.textContent = '❚❚';
+    toggle.setAttribute('aria-label', 'Jeda jelajah halaman');
+    toggle.setAttribute('aria-pressed', 'true');
+    if (closeVinylBtn) closeVinylBtn.setAttribute('aria-pressed', 'true');
+    raf = requestAnimationFrame(frame);
+  }
+  function stopPlay() {
+    if (!playing) return;
+    playing = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    bar.classList.remove('is-playing');
+    document.body.classList.remove('exp-playing');
+    toggle.textContent = '▶';
+    toggle.setAttribute('aria-label', 'Putar jelajah halaman');
+    toggle.setAttribute('aria-pressed', 'false');
+    if (closeVinylBtn) closeVinylBtn.setAttribute('aria-pressed', 'false');
+  }
+  toggle.addEventListener('click', function () { playing ? stopPlay() : startPlay(); });
+  if (closeVinylBtn) {
+    closeVinylBtn.addEventListener('click', function () {
+      if (reduceQuery.matches) return;
+      playing ? stopPlay() : startPlay();
+    });
+  }
+
+  function syncReducedMotion() {
+    if (reduceQuery.matches) {
+      stopPlay();
+      playRotation = 0;
+      document.body.style.removeProperty('--exp-play-rot');
+      if (craft && craft.destroy) { craft.destroy(); craft = null; }
+      toggle.disabled = true;
+      toggle.title = 'Dinonaktifkan karena prefers-reduced-motion';
+      if (closeVinylBtn) {
+        closeVinylBtn.disabled = true;
+        closeVinylBtn.title = 'Dinonaktifkan karena prefers-reduced-motion';
+      }
+    } else {
+      toggle.disabled = false;
+      toggle.removeAttribute('title');
+      if (closeVinylBtn) {
+        closeVinylBtn.disabled = false;
+        closeVinylBtn.removeAttribute('title');
+      }
+      if (!craft && window.ScrollCraft && window.ScrollCraft.mount) {
+        craft = window.ScrollCraft.mount(document.body);
+      }
+    }
+    paint(progress());
+  }
+  if (reduceQuery.addEventListener) reduceQuery.addEventListener('change', syncReducedMotion);
+  window.addEventListener('pagehide', function () {
+    stopPlay();
+    if (rpmRaf) cancelAnimationFrame(rpmRaf);
+    rpmRaf = 0;
+    if (craft && craft.destroy) craft = null;
+  });
+  syncReducedMotion();
+
+  ['wheel', 'touchstart'].forEach(function (type) {
+    window.addEventListener(type, stopPlay, { passive: true });
+  });
+  window.addEventListener('keydown', function (e) {
+    if (e.target === track) return;
+    if (['PageDown', 'PageUp', ' ', 'ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(e.key) !== -1) stopPlay();
+  });
+
+  window.ExperienceTransport = {
+    seek: seek,
+    jumpToAct: jumpToAct,
+    getState: function () {
+      return {
+        progress: Number(progress().toFixed(4)),
+        chapter: CHAPTERS[activeChapter] || CHAPTERS[0],
+        chapterIndex: activeChapter,
+        playing: playing,
+        activeTrack: activeTrackIndex,
+        centerSettle: Number(centerSettle.toFixed(3)),
+        flowLit: flowLitCount,
+        flowProgress: Number(flowProgress.toFixed(3)),
+        peakProgress: Number(peakProgress.toFixed(3)),
+        peakFrame: peakFrameNum,
+        backdropFrame: backdropDrawn,
+        needleDown: !!(peakAct && peakAct.classList.contains('is-needle-down')),
+        peakBoost: Number(scrollBoost.toFixed(3)),
+        railSide: activeTrackIndex >= 2 ? 'B' : 'A',
+        rpm: Number(currentRpm.toFixed(2)),
+        closeRotation: Number(closeRotation.toFixed(2)),
+        playRotation: Number(playRotation.toFixed(2)),
+        cues: cueBtns.length,
+        instances: window.ScrollCraft ? window.ScrollCraft.instances.length : 0
+      };
+    }
+  };
+
+  paint(progress());
+})();

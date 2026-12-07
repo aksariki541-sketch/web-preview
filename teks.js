@@ -312,7 +312,7 @@ window.TEKS = {
   },
 
   footer: {
-    copyright: "© 2026 Riki Aksa",
+    copyright: "© 2027 Riki Aksa",
     note: "Vibe Coder · Web & Bot Developer",
   },
 };

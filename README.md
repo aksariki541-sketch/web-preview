@@ -1,11 +1,15 @@
 # web-preview
 
-Pratinjau publik portfolio **Riki Aksa** (repo sumber: `aksariki541-sketch/web`).
+Pratinjau publik **Riki Aksa** selama akun Vercel `aksariki541-sketchs-projects`
+terkena blokir batas fair-use (`402 resource_creation_blocked`).
 
-Dipublikasikan ke GitHub Pages selama akun Vercel terkena batas fair-use,
-sehingga `protofolioriki.my.id` belum bisa di-deploy.
+- Portfolio (`web`, branch `feat/scrollcraft-living-refresh`):
+  https://aksariki541-sketch.github.io/web-preview/
+- Pengalaman Scrollcraft MusicfyRik (`rikimusicfy` v3.15.30, `/experience/`):
+  https://aksariki541-sketch.github.io/web-preview/experience/
+- Kanonik portfolio tetap: https://protofolioriki.my.id/
+- Aplikasi penuh MusicfyRik (login + API Express) tetap membutuhkan hosting
+  serverless (Vercel setelah fair-use pulih, atau Netlify sesuai `NETLIFY.md`).
 
-- Situs: https://aksariki541-sketch.github.io/web-preview/
-- Kanonik: https://protofolioriki.my.id/ (tag canonical menunjuk ke domain asli)
-- Mini-player memutar contoh lagu dari `https://musicfyrik.web.id/api/demo`;
-  selama endpoint itu belum tayang, pemutar otomatis memakai cuplikan lokal.
+Catatan: `experience/index.html` di mirror ini hanya mengubah `href="/"` menjadi
+`https://musicfyrik.web.id/` agar tombol "Buka pemutar" menuju aplikasi asli.

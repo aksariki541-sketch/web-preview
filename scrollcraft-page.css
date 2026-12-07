@@ -972,18 +972,18 @@ html.sc-ready main [data-sc-kinetic].is-under-chrome {
   opacity: calc(0.3 + var(--ra-ridge-p, 1) * 0.7);
 }
 
-.ridge-pt circle {
+.ridge-pt circle:not(.ridge-hit) {
   fill: var(--paper);
   stroke: var(--ink);
   stroke-width: 1.4;
   transition: fill 220ms ease, transform 260ms cubic-bezier(.22, 1, .36, 1);
 }
 
-.ridge-pt.is-lit circle {
+.ridge-pt.is-lit circle:not(.ridge-hit) {
   fill: var(--ink);
 }
 
-.ridge-pt.is-current circle {
+.ridge-pt.is-current circle:not(.ridge-hit) {
   fill: var(--ink);
   transform: scale(1.35);
 }
@@ -1624,10 +1624,12 @@ html[data-theme="dark"] .velo-band[data-tone="light"] {
 .md-eq i {
   display: block;
   width: 3px;
-  height: 4px;
+  height: 16px;
   border-radius: 1px;
   background: var(--ink);
   opacity: 0.35;
+  transform: scaleY(0.25);
+  transform-origin: 50% 100%;
 }
 
 .music-demo[data-playing="true"] .md-eq i {
@@ -1638,8 +1640,8 @@ html[data-theme="dark"] .velo-band[data-tone="light"] {
 .music-demo[data-playing="true"] .md-eq i:nth-child(3) { animation-duration: 1.24s; }
 
 @keyframes mdEq {
-  from { height: 4px; }
-  to { height: 16px; }
+  from { transform: scaleY(0.25); }
+  to { transform: scaleY(1); }
 }
 
 .md-seek {
@@ -1704,7 +1706,7 @@ html[data-theme="dark"] .velo-band[data-tone="light"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .music-demo[data-playing="true"] .md-eq i { animation: none !important; height: 10px; }
+  .music-demo[data-playing="true"] .md-eq i { animation: none !important; transform: scaleY(0.625); }
   .md-btn { transition: none; }
 }
 
@@ -2010,6 +2012,11 @@ html.sc-ready .ascent__stage {
 
 .ascent-route-area {
   opacity: calc(0.25 + var(--ra-ascent-p, 1) * 0.75);
+  /* Poligon isian menutup vertikal di x=36 & x=1164; larutkan kedua tepi
+     agar tidak tampak sebagai dinding gelap tepat di bawah bendera puncak.
+     Garis rute & titik puncak adalah elemen terpisah sehingga tetap tajam. */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 83%, transparent 99.2%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 83%, transparent 99.2%);
 }
 
 .ascent-route-base {
@@ -2912,10 +2919,12 @@ html[data-theme="dark"] .velo-band[data-tone="light"] {
 .md-eq i {
   display: block;
   width: 3px;
-  height: 4px;
+  height: 16px;
   border-radius: 1px;
   background: var(--ink);
   opacity: 0.35;
+  transform: scaleY(0.25);
+  transform-origin: 50% 100%;
 }
 
 .music-demo[data-playing="true"] .md-eq i {
@@ -2926,8 +2935,8 @@ html[data-theme="dark"] .velo-band[data-tone="light"] {
 .music-demo[data-playing="true"] .md-eq i:nth-child(3) { animation-duration: 1.24s; }
 
 @keyframes mdEq {
-  from { height: 4px; }
-  to { height: 16px; }
+  from { transform: scaleY(0.25); }
+  to { transform: scaleY(1); }
 }
 
 .md-seek {
@@ -2992,6 +3001,146 @@ html[data-theme="dark"] .velo-band[data-tone="light"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .music-demo[data-playing="true"] .md-eq i { animation: none !important; height: 10px; }
+  .music-demo[data-playing="true"] .md-eq i { animation: none !important; transform: scaleY(0.625); }
   .md-btn { transition: none; }
+}
+
+/* ------------------------------------------------------------------ *
+ * Lapisan hidup 2026-12: momentum baca, pil filter meluncur, dan
+ * penjelajah puncak dua arah (scrollcraft-living.js).
+ * Murni transform/opacity/rotate terkomposit; tata letak & konten tetap.
+ * ------------------------------------------------------------------ */
+
+/* 1. Momentum baca: kontur hero mengikuti arah gulir (engine memiliki
+      transform parallax pada .hero-plane-contour, jadi gerak ini ditaruh
+      pada <svg> anaknya agar keduanya tersusun tanpa saling menimpa). */
+.hero-plane-contour > svg {
+  transform: translate3d(calc(var(--ra-lean, 0) * -14px), calc(var(--ra-flow, 0) * -3px), 0);
+  will-change: transform;
+}
+.hero-horizon-beacon > i {
+  transform: scale(calc(1 + var(--ra-flow, 0) * 0.45));
+}
+/* Properti individual `rotate` diterapkan sebelum atribut SVG transform,
+   sehingga penunjuk arah pendaki miring di titik lokal (0,0) tanpa
+   mengganggu translate(x,y) yang dihitung paintPeaks(). */
+.ridge-hiker {
+  rotate: calc(var(--ra-lean, 0) * 22deg);
+}
+.ridge-hiker-pole {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+/* 2. Pil filter proyek: latar aktif meluncur antar tombol via WAAPI
+      transform. Bila pill tidak siap/JS mati, .filter-btn.is-active asli
+      di style.css tetap memberi latar penuh (fail-open). */
+#projects .filter-buttons.has-filter-pill { position: relative; }
+#projects .filter-buttons.has-filter-pill .filter-btn { position: relative; z-index: 1; }
+#projects .filter-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+#projects .filter-buttons.has-filter-pill.pill-visible .filter-btn.is-active {
+  background: transparent;
+  border-color: transparent;
+}
+
+/* 3. Penjelajah puncak: baris dapat difokus keyboard & saling menyorot
+      dengan titik punggungan SVG saat hover/fokus maupun dipilih. */
+.peak-row[role="button"] {
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+.peak-row[role="button"]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.peak-row.is-preview {
+  background: color-mix(in oklab, var(--ink) 4%, transparent);
+}
+.ridge-pt { cursor: pointer; }
+.ridge-pt .ridge-hit { fill: transparent; stroke: none; pointer-events: all; transform: none; }
+.ridge-pt.is-preview circle:not(.ridge-hit) {
+  fill: var(--ink);
+  transform: scale(1.35);
+}
+.peak-row.is-selected .peak-name,
+.peak-row.is-preview .peak-name { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (hover: none), (pointer: coarse) {
+  .peak-row.is-preview { background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-plane-contour > svg { transform: none !important; will-change: auto; }
+  .hero-horizon-beacon > i { transform: none; }
+  .ridge-hiker { rotate: 0deg !important; }
+  .peak-row[role="button"], .ridge-pt.is-preview circle { transition: none; }
+}
+
+/* ==================================================================== *
+ * 12. Polesan 2027: kilau pointer mini-player & garis nav meluncur.
+ *     Murni transform/opacity (WAAPI untuk glider), fail-open tanpa JS.
+ * ==================================================================== */
+.music-demo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --md-mx: 0.5;
+}
+.music-demo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    220px circle at calc(var(--md-mx, 0.5) * 100%) 50%,
+    color-mix(in oklab, var(--ink) 7%, transparent),
+    transparent 72%
+  );
+  transition: opacity 220ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .music-demo:hover::after,
+  .music-demo:focus-within::after { opacity: 1; }
+}
+
+@media (min-width: 601px) {
+  #nav.has-nav-glider { position: relative; }
+  #nav .nav-glider {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 2px;
+    background: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: 0 50%;
+    transition: opacity 180ms ease-out;
+  }
+  /* Hindari garis ganda: saat glider tampil, ::after link aktif menepi.
+     Begitu glider disembunyikan (hero / menu mobile / JS gagal), ::after
+     asli di style.css langsung berlaku kembali. */
+  #nav.has-nav-glider.nav-glider-on .nav-glider { opacity: 1; }
+  #nav.has-nav-glider.nav-glider-on a.active::after { opacity: 0; }
+}
+@media (max-width: 600px) {
+  #nav .nav-glider { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-demo::after { display: none; }
+  #nav .nav-glider { transition: none; }
 }
