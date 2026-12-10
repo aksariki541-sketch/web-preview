@@ -174,12 +174,18 @@
   var i;
   for (i = 0; i < 16; i++) levels.push(0);
 
+  function notifyRoomAudio() {
+    try { document.dispatchEvent(new CustomEvent('roomaudio:state')); } catch (_) {}
+  }
+
   function ensureAudio() {
     if (audio) return audio;
     audio = new Audio('assets/room-demo.mp3');
     audio.loop = true;
     audio.preload = 'auto';
     audio.volume = 0.72;
+    audio.addEventListener('play', notifyRoomAudio);
+    audio.addEventListener('pause', notifyRoomAudio);
     audio.addEventListener('error', function () {
       soundArmed = false;
       body.classList.remove('room-audio-on');

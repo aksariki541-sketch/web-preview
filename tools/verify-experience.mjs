@@ -120,18 +120,55 @@ try {
   check(peakGreet.op >= 0.95 && peakGreet.bottom <= peakGreet.barTop - 4,
     'experience desktop: Act 4 copy greets fully inside safe zone once locked');
 
-  await desktop.evaluate(() => {
-    const act = document.querySelector('.act--peak');
-    const top = act.getBoundingClientRect().top + scrollY;
-    window.scrollTo({ top: top + (act.offsetHeight - innerHeight) * 0.999, behavior: 'instant' });
-    ScrollCraft.instances[0].read();
-  });
-  await desktop.waitForTimeout(120);
-  check(await desktop.evaluate(() => Number(getComputedStyle(document.querySelector('.peak__copy')).opacity) >= 0.95),
-    'experience desktop: Act 4 copy holds through unpin (no blank dark vinyl tail)');
-
   check(await desktop.locator('.flow-figure[data-sc-spotlight] .flow-figure__groove').count() === 1,
     'experience desktop: Act 2 pointer spotlight and scroll-turned groove plane present');
+
+  // v3.15.34 + v3.15.35 sync from rikimusicfy/public/experience:
+  // live player CTAs, chip free of cue/parallax conflict, Act 4 late-pin hold,
+  // and exact Act 3 rail landing on B2 at 52vw with data-sc-pan="0".
+  const ctaHrefs = await desktop.locator('.site-bar .brand, .site-bar__cta, .act--close .cta, .transport__link').evaluateAll(els => els.map(el => el.href));
+  check(ctaHrefs.length === 4 && ctaHrefs.every(h => h === 'https://rikimusicfy.vercel.app/'),
+    'experience desktop: all player CTAs point to the live rikimusicfy.vercel.app host');
+  check(await desktop.locator('.hero__chip').getAttribute('data-sc-parallax') === null &&
+    await desktop.locator('.rail').getAttribute('data-sc-pan') === '0',
+    'experience desktop: chip has no cue/parallax conflict and rail uses exact overflow pan');
+
+  const lateHold = await desktop.evaluate(async () => {
+    const peak = document.querySelector('.act--peak');
+    const top = peak.getBoundingClientRect().top + scrollY;
+    window.scrollTo({ top: top + (peak.offsetHeight - innerHeight) * 0.98, behavior: 'instant' });
+    ScrollCraft.instances[0].read();
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const peakOp = Number(getComputedStyle(document.querySelector('.peak__copy')).opacity);
+    const rail = document.querySelector('.act--rail');
+    const rTop = rail.getBoundingClientRect().top + scrollY;
+    window.scrollTo({ top: rTop + (rail.offsetHeight - innerHeight), behavior: 'instant' });
+    ScrollCraft.instances[0].read();
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const b2 = document.querySelector('.track[data-track-index="3"]').getBoundingClientRect();
+    return { peakOp, b2Center: b2.left + b2.width / 2, target: innerWidth * 0.52, active: ExperienceTransport.getState().activeTrack };
+  });
+  check(lateHold.peakOp >= 0.95, 'experience desktop: Act 4 copy holds full opacity through late pin (no empty dark unpin tail)');
+  await seekActDesktop();
+  async function seekActDesktop() {
+    await desktop.evaluate(() => {
+      const act = document.querySelector('.act--peak');
+      const top = act.getBoundingClientRect().top + scrollY;
+      window.scrollTo({ top: top + (act.offsetHeight - innerHeight) * 0.5, behavior: 'instant' });
+      ScrollCraft.instances[0].read();
+    });
+    await desktop.waitForFunction(() => ExperienceTransport.getState().peakDwelling === true && Number(getComputedStyle(document.getElementById('peakDwellNote')).opacity) > 0.98);
+  }
+  const peakZones = await desktop.evaluate(() => {
+    const r = (s) => document.querySelector(s).getBoundingClientRect();
+    return { stamp: r('.peak__stamp'), note: r('.peak__dwell-note'), bar: r('#transport') };
+  });
+  check(peakZones.note.left >= peakZones.stamp.right + 16 &&
+    Math.abs(peakZones.note.bottom - peakZones.stamp.bottom) <= 2 &&
+    peakZones.note.bottom <= peakZones.bar.top - 24,
+    'experience desktop: Act 4 dwell liner note shares stamp baseline with >=24px transport clearance');
+  check(Math.abs(lateHold.b2Center - lateHold.target) <= 2.5 && lateHold.active === 3,
+    'experience desktop: Act 3 rail lands final card B2 centered at 52vw at p=1');
   check(failed.length === 0, 'experience desktop: every local asset loads');
   check(errors.length === 0, 'experience desktop: no browser runtime errors');
   await desktopContext.close();

@@ -56,6 +56,8 @@
   var closeAct = document.querySelector('.act--close');
   var closeVinyl = document.querySelector('.close__vinyl');
   var closeVinylBtn = document.getElementById('closeVinylBtn');
+  var peakDwellNote = document.getElementById('peakDwellNote');
+  var closeTrace = document.getElementById('closeTrace');
   if (!bar || !toggle || !track || !fill || !head || !cur || !dur) return;
 
   // Pre-warm the 32 local WebP frames (~290 KB total) and nudge ScrollCraft's
@@ -154,6 +156,15 @@
   var rpmRaf = 0;
   var rpmLast = 0;
 
+  // v3.15.35 · feel.md §4: jejak babak/sisi yang benar-benar dilewati pengunjung
+  // dan catatan liner dwell di Act 4 (tanpa rAF idle, hanya satu setTimeout).
+  var heardActs = [false, false, false, false, false];
+  var heardTracks = {};
+  var closeTraceText = '';
+  var peakDwellTimer = 0;
+  var peakDwellKey = -1;
+  var peakDwelling = false;
+
   function actProgress(act, spanFallback) {
     if (!act) return 0;
     var raw = parseFloat(act.style.getPropertyValue('--sc-p'));
@@ -221,6 +232,114 @@
     var s = Math.max(0, Math.round(seconds));
     return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   }
+
+  /* ---- v3.15.35 · dwell liner note & journey trace ---------------------- */
+  function setPeakDwell(on) {
+    if (!peakAct || !peakDwellNote) return;
+    if (on && !reduceQuery.matches) {
+      var room = window.ExperienceRoom && window.ExperienceRoom.getState ? window.ExperienceRoom.getState() : null;
+      var roomPlaying = !!(room && room.audioPlaying);
+      var armed = document.body.classList.contains('room-audio-on');
+      // Label jujur terhadap status audio nyata: Suara yang di-arm tapi terjeda
+      // (mis. setelah wheel menghentikan jelajah) tidak boleh diklaim "mengalun".
+      var hint = roomPlaying
+        ? 'suara ruang mengalun'
+        : (armed ? 'tekan ▶ untuk memutar lagi' : 'seret piringan untuk menggosok');
+      var text = mmss(peakProgress * DURATION) + ' / ' + mmss(DURATION) + ' · ' + hint;
+      if (peakDwellNote.textContent !== text) peakDwellNote.textContent = text;
+    }
+    var next = !!on && !reduceQuery.matches && !!peakDwellNote.textContent;
+    if (next === peakDwelling) return;
+    peakDwelling = next;
+    peakAct.classList.toggle('is-dwelling', next);
+  }
+
+  function syncPeakDwell(reduced) {
+    if (!peakAct || !peakDwellNote) return;
+    var vh = window.innerHeight || 1;
+    var pr = peakAct.getBoundingClientRect();
+    var inView = pr.top < vh * 0.85 && pr.bottom > vh * 0.85;
+    var canDwell = !reduced && !document.hidden && !playing && inView && peakProgress >= 0.12 && peakProgress <= 0.96;
+    if (!canDwell) {
+      if (peakDwellTimer) { clearTimeout(peakDwellTimer); peakDwellTimer = 0; }
+      peakDwellKey = -1;
+      setPeakDwell(false);
+      return;
+    }
+    // Kunci per nomor frame 32-langkah: jitter subpixel tidak mengulang timer,
+    // tetapi begitu playhead pindah frame, catatan langsung menyingkir.
+    if (peakFrameNum !== peakDwellKey) {
+      peakDwellKey = peakFrameNum;
+      setPeakDwell(false);
+      if (peakDwellTimer) clearTimeout(peakDwellTimer);
+      peakDwellTimer = setTimeout(function () {
+        peakDwellTimer = 0;
+        if (!document.hidden && !playing && !reduceQuery.matches) setPeakDwell(true);
+      }, 900);
+    }
+  }
+
+  function syncJourneyTrace() {
+    var count = 0;
+    var i;
+    for (i = 0; i < heardActs.length; i++) if (heardActs[i]) count++;
+    var sideCount = 0;
+    for (i = 0; i < railTracks.length; i++) if (heardTracks[i]) sideCount++;
+
+    cueBtns.forEach(function (btn, idx) {
+      var heard = !!heardActs[idx];
+      btn.classList.toggle('is-heard', heard && idx !== activeChapter);
+      var baseTitle = CHAPTERS[idx] || 'Babak';
+      var suffix = idx === activeChapter ? ' · sedang dibaca' : (heard ? ' · sudah dilewati' : ' · belum dilewati');
+      if (btn.title !== baseTitle + suffix) btn.title = baseTitle + suffix;
+    });
+
+    if (!closeTrace) return;
+    var text = '';
+    if (acts.length > 0 && count >= acts.length) {
+      text = 'Lima babak telah kamu lewati' +
+        (railTracks.length > 0 && sideCount >= railTracks.length ? ' dan keempat sisi sudah disorot' : '') +
+        '. Sekarang giliran musikmu.';
+    } else if (count >= 3) {
+      text = count + ' dari ' + acts.length + ' babak telah kamu lewati' +
+        (sideCount > 0 ? ' · ' + sideCount + ' dari ' + railTracks.length + ' sisi sudah disorot' : '') + '.';
+    }
+    if (text === closeTraceText) return;
+    closeTraceText = text;
+    closeTrace.hidden = !text;
+    closeTrace.textContent = text;
+  }
+
+  // Pada reduced-motion, engine mengubah panggung rel menjadi overflow-x: auto
+  // native. Sinkronkan sorotan kartu, dot A1..B2, dan jejak sisi saat pengguna
+  // menggeser wilayah itu secara horizontal (bukan scroll vertikal halaman).
+  function syncReducedRail() {
+    if (!reduceQuery.matches || !railStage || !railTracks.length) return;
+    var vw = window.innerWidth || 1;
+    var centerX = vw * 0.52;
+    var bestIdx = 0;
+    var bestDist = Infinity;
+    railTracks.forEach(function (card, idx) {
+      var r = card.getBoundingClientRect();
+      var d = Math.abs((r.left + r.width * 0.5) - centerX);
+      if (d < bestDist) { bestDist = d; bestIdx = idx; }
+    });
+    activeTrackIndex = bestIdx;
+    heardTracks[bestIdx] = true;
+    railTracks.forEach(function (card, idx) {
+      card.classList.toggle('is-stage-center', idx === bestIdx);
+    });
+    railDots.forEach(function (dot, idx) {
+      var isCur = idx === bestIdx;
+      dot.classList.toggle('is-active', isCur);
+      dot.setAttribute('aria-pressed', String(isCur));
+    });
+    railSides.forEach(function (sideEl) {
+      sideEl.classList.toggle('is-active', sideEl.getAttribute('data-side') === (bestIdx >= 2 ? 'B' : 'A'));
+    });
+    syncJourneyTrace();
+  }
+
   function maxScroll() {
     return Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   }
@@ -285,12 +404,12 @@
       railProgress = reduced ? 0 : actProgress(railAct, 1);
       if (railAct) railAct.style.setProperty('--exp-rail-p', railProgress.toFixed(4));
       if (reduced) {
-        railTracks.forEach(function (card, idx) {
-          card.classList.toggle('is-stage-center', idx === 0);
+        railTracks.forEach(function (card) {
           card.style.setProperty('--exp-settle', '1');
           card.style.setProperty('--exp-wave', '0.5');
         });
-        activeTrackIndex = 0;
+        var rr = railAct ? railAct.getBoundingClientRect() : null;
+        if (rr && rr.top < (window.innerHeight || 1) && rr.bottom > 0) syncReducedRail();
         centerSettle = 1;
       } else {
         var vw = window.innerWidth || 1;
@@ -319,6 +438,7 @@
           card.classList.toggle('is-stage-center', idx === bestIdx);
         });
         centerSettle = bestIdx >= 0 ? Number(railTracks[bestIdx].style.getPropertyValue('--exp-settle')) || 0 : 1;
+        if (bestIdx >= 0 && centerSettle >= 0.82) heardTracks[bestIdx] = true;
       }
       var activeDotIdx = activeTrackIndex >= 0 ? activeTrackIndex : 0;
       var activeSide = activeDotIdx >= 2 ? 'B' : 'A';
@@ -371,6 +491,7 @@
       if (peakAct.getAttribute('data-sc-verify-state') !== peakVerify) {
         peakAct.setAttribute('data-sc-verify-state', peakVerify);
       }
+      syncPeakDwell(reduced);
       if (reduced) {
         if (rpmRaf) cancelAnimationFrame(rpmRaf);
         rpmRaf = 0;
@@ -401,6 +522,7 @@
     cur.textContent = mmss(p * DURATION);
 
     activeChapter = currentActIndex();
+    heardActs[activeChapter] = true;
     if (activeChapter >= 2) prewarmFrames();
     var chapterName = CHAPTERS[activeChapter] || CHAPTERS[0];
     if (cueLabel && cueLabel.textContent !== chapterName) {
@@ -418,10 +540,13 @@
     track.setAttribute('aria-valuenow', String(Math.round(p * 100)));
     track.setAttribute('aria-valuetext', mmss(p * DURATION) + ' dari ' + mmss(DURATION) + ', ' + chapterName);
     paintBespokeStage();
+    syncJourneyTrace();
   }
 
   function seek(p) {
     prewarmFrames();
+    setPeakDwell(false);
+    peakDwellKey = -1;
     window.scrollTo({ top: Math.min(1, Math.max(0, p)) * maxScroll(), behavior: 'instant' });
     if (craft && typeof craft.read === 'function') craft.read();
     paint(progress());
@@ -432,6 +557,8 @@
     if (!targetAct) return;
     prewarmFrames();
     stopPlay();
+    setPeakDwell(false);
+    peakDwellKey = -1;
     var actTop = targetAct.getBoundingClientRect().top + window.scrollY;
     var actTravel = Math.max(0, targetAct.offsetHeight - window.innerHeight);
     var offset = 0;
@@ -457,13 +584,23 @@
   function focusRailTrack(idx) {
     if (!railAct || !railTracks.length) return;
     stopPlay();
-    var actTop = railAct.getBoundingClientRect().top + window.scrollY;
-    var actTravel = Math.max(1, railAct.offsetHeight - window.innerHeight);
+    setPeakDwell(false);
     var railEl = railAct.querySelector('[data-sc-pan]');
     var card = railTracks[idx];
+    var vw = window.innerWidth || 1;
+    // Reduced-motion: panggung adalah wilayah overflow-x: auto native (engine
+    // mematikan transform rel). Geser scrollLeft wilayah itu, bukan halaman.
+    if (reduceQuery.matches && railStage && card) {
+      var maxLeft = Math.max(0, railStage.scrollWidth - railStage.clientWidth);
+      var left = (card.offsetLeft + card.offsetWidth * 0.5) - vw * 0.52;
+      railStage.scrollTo({ left: Math.min(maxLeft, Math.max(0, left)), behavior: 'auto' });
+      syncReducedRail();
+      return;
+    }
+    var actTop = railAct.getBoundingClientRect().top + window.scrollY;
+    var actTravel = Math.max(1, railAct.offsetHeight - window.innerHeight);
     var frac = railTracks.length > 1 ? 0.18 + (idx / (railTracks.length - 1)) * 0.78 : 0.5;
     if (railEl && card) {
-      var vw = window.innerWidth || 1;
       var extra = parseFloat(railEl.getAttribute('data-sc-pan')) || 0;
       var maxPan = Math.max(1, (railEl.scrollWidth - vw) * (1 + extra));
       var desiredPan = (card.offsetLeft + card.offsetWidth * 0.5) - vw * 0.52;
@@ -516,11 +653,33 @@
 
   var ticking = false;
   window.addEventListener('scroll', function () {
+    // Sembunyikan catatan dwell seketika pada gerak scroll pertama, sebelum rAF.
+    if (peakDwelling) setPeakDwell(false);
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(function () { paint(progress()); ticking = false; });
   }, { passive: true });
   window.addEventListener('resize', function () { paint(progress()); }, { passive: true });
+  if (railStage) railStage.addEventListener('scroll', syncReducedRail, { passive: true });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      if (peakDwellTimer) { clearTimeout(peakDwellTimer); peakDwellTimer = 0; }
+      peakDwellKey = -1;
+      setPeakDwell(false);
+    } else {
+      paint(progress());
+    }
+  });
+  // Jika status audio ruang berubah saat catatan dwell tampil, perbarui
+  // keterangan liner note agar jujur terhadap status audio yang nyata.
+  document.addEventListener('roomaudio:state', function () {
+    if (peakDwelling) setPeakDwell(true);
+  });
+  if ('MutationObserver' in window) {
+    new MutationObserver(function () {
+      if (peakDwelling) setPeakDwell(true);
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
 
   /* ---- drag / click / keyboard seek (without pointer lock/capture) ------ */
   var dragging = false;
@@ -566,6 +725,8 @@
   }
   function startPlay() {
     if (playing || reduceQuery.matches) return;
+    setPeakDwell(false);
+    peakDwellKey = -1;
     if (window.scrollY >= maxScroll() - 4) {
       window.scrollTo({ top: 0, behavior: 'instant' });
       if (craft && typeof craft.read === 'function') craft.read();
@@ -600,6 +761,9 @@
   }
 
   function syncReducedMotion() {
+    if (peakDwellTimer) { clearTimeout(peakDwellTimer); peakDwellTimer = 0; }
+    peakDwellKey = -1;
+    setPeakDwell(false);
     if (reduceQuery.matches) {
       stopPlay();
       playRotation = 0;
@@ -627,6 +791,9 @@
   if (reduceQuery.addEventListener) reduceQuery.addEventListener('change', syncReducedMotion);
   window.addEventListener('pagehide', function () {
     stopPlay();
+    if (peakDwellTimer) { clearTimeout(peakDwellTimer); peakDwellTimer = 0; }
+    peakDwellKey = -1;
+    setPeakDwell(false);
     if (rpmRaf) cancelAnimationFrame(rpmRaf);
     rpmRaf = 0;
     if (craft && craft.destroy) craft = null;
@@ -665,6 +832,12 @@
         closeRotation: Number(closeRotation.toFixed(2)),
         playRotation: Number(playRotation.toFixed(2)),
         cues: cueBtns.length,
+        heardActs: heardActs.slice(),
+        heardCount: heardActs.filter(Boolean).length,
+        heardTracks: Object.keys(heardTracks).length,
+        peakDwelling: peakDwelling,
+        peakDwellText: peakDwellNote ? peakDwellNote.textContent : '',
+        closeTrace: closeTraceText,
         instances: window.ScrollCraft ? window.ScrollCraft.instances.length : 0
       };
     }

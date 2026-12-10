@@ -126,6 +126,33 @@
   let musicDemoBox = null;
   let musicDemoAudio = null;
 
+  // Jejak kunjungan nyata (approved-collection §5 & feel.md §4): hanya dicatat
+  // dari tindakan pengunjung sendiri (klik/filter/keyboard/audio/gulir #ascent),
+  // tidak pernah dari auto-demo terminal, lalu dibawa ke kartu Basecamp & CTA.
+  let maxClimbedAlt = 0;
+  let userSelectedCommand = "";
+  let userPlayedDemo = false;
+  let activeProjectFilter = "";
+  let activeProjectFilterLabel = "";
+  let traceBoxEl = null;
+  let traceListEl = null;
+  let traceSignature = "";
+  let contactCtaEl = null;
+  let contactCtaNoteEl = null;
+  let baseWaUrl = null;
+  let baseWaText = "";
+  let baseCtaNote = "";
+  let traceBound = false;
+
+  // Catatan lapangan dwell (#ascent): muncul hanya setelah pengunjung berhenti
+  // menggulir di dalam babak pendakian (~850 ms), dihitung dari TEKS.hiking.peaks.
+  let ascentCampCol = null;
+  let ascentFieldNote = null;
+  let ascentDwellTimer = 0;
+  let ascentDwellAlt = -1;
+  let ascentDwellIdx = -2;
+  let ascentDwellOn = false;
+
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
   const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
@@ -280,10 +307,14 @@
       }, stepMs);
     };
 
-    const selectRow = (row) => {
+    const selectRow = (row, byUser) => {
+      const key = row.querySelector(".cmd-key")?.textContent.trim() || "";
+      if (byUser && key && userSelectedCommand !== key) {
+        userSelectedCommand = key;
+        syncVisitorTrace();
+      }
       if (row === currentRowEl) return;
       currentRowEl = row;
-      const key = row.querySelector(".cmd-key")?.textContent.trim() || "";
       const fallback = row.querySelector(".cmd-val")?.textContent.trim() || "";
       rows.forEach((r) => {
         const current = r === row;
@@ -304,12 +335,12 @@
       row.setAttribute("aria-pressed", "false");
       row.addEventListener("click", () => {
         holdForUser();
-        selectRow(row);
+        selectRow(row, true);
       });
       row.addEventListener("pointerenter", (e) => {
         if (e.pointerType === "mouse") {
           holdForUser();
-          selectRow(row);
+          selectRow(row, false);
         }
       });
       row.addEventListener("focus", holdForUser);
@@ -317,7 +348,7 @@
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           holdForUser();
-          selectRow(row);
+          selectRow(row, true);
         }
       });
     });
@@ -475,6 +506,7 @@
     const delta = y - bandLastScroll;
     bandLastScroll = y;
     if (Math.abs(delta) < 0.5) return;
+    setAscentDwell(false);
     bandVelo = clamp(bandVelo + delta, -90, 90);
     ensureBandLoop();
   }
@@ -500,6 +532,175 @@
       thumb.appendChild(pill);
       card.dataset.livePill = "1";
     });
+  }
+
+  /* ------------------------------------------- jejak kunjungan & CTA hidup -- */
+  // approved-collection §5: pilihan pengunjung dibawa sampai ke penutup, bukan
+  // direset menjadi CTA generik. Hanya tindakan nyata pengunjung yang dicatat;
+  // tanpa interaksi, kartu Basecamp & tautan WhatsApp tetap seperti semula.
+  function peakNameAt(idx) {
+    const pk = peaks[idx];
+    return pk?.row?.querySelector(".peak-name")?.textContent.trim() || "";
+  }
+
+  function campNameForAlt(alt) {
+    let idx = -1;
+    peaks.forEach((pk, i) => { if (alt >= pk.target) idx = i; });
+    if (idx < 0) return "Basecamp";
+    const name = peakNameAt(idx) || "Puncak";
+    return idx === peaks.length - 1 && alt >= peaks[idx].target - 8 ? "Puncak " + name : name;
+  }
+
+  function syncVisitorTrace() {
+    const summit = peaks.length ? peaks[peaks.length - 1].target : 2023;
+    const items = [];
+    if (selectedPeakIdx >= 0 && peaks[selectedPeakIdx]) {
+      items.push("Puncak disorot: " + (peakNameAt(selectedPeakIdx) || "Puncak") + " · " + fmt.format(peaks[selectedPeakIdx].target) + " mdpl");
+    } else if (maxClimbedAlt > 0) {
+      items.push("Pendakian: " + campNameForAlt(maxClimbedAlt) + " · " + fmt.format(maxClimbedAlt) + " mdpl");
+    }
+    const filterActive = activeProjectFilter && activeProjectFilter !== "semua";
+    if (filterActive && activeProjectFilterLabel) items.push("Filter karya: " + activeProjectFilterLabel);
+    if (userSelectedCommand) items.push("Command dicoba: " + userSelectedCommand);
+    if (userPlayedDemo) items.push("Audio: contoh MusicfyRik diputar");
+
+    // Maksimal 3 chip ringkas agar kartu Basecamp tetap lapang di layar 320px.
+    const shown = items.slice(0, 3);
+    const sig = JSON.stringify([shown, activeProjectFilter, userSelectedCommand, userPlayedDemo, maxClimbedAlt >= summit - 8]);
+    if (sig === traceSignature) return;
+    traceSignature = sig;
+
+    if (traceBoxEl && traceListEl) {
+      traceBoxEl.hidden = shown.length === 0;
+      traceListEl.replaceChildren();
+      shown.forEach((text) => {
+        const li = document.createElement("li");
+        li.textContent = text;
+        traceListEl.appendChild(li);
+      });
+    }
+
+    if (!contactCtaEl || !baseWaUrl) return;
+    const summitHit = maxClimbedAlt >= summit - 8 || (selectedPeakIdx >= 0 && selectedPeakIdx === peaks.length - 1);
+    let interest = "";
+    let note = "";
+    if (activeProjectFilter === "bot") {
+      interest = " Saya tertarik diskusi soal bot WhatsApp (Christy MD).";
+      note = "Diskusi bot WhatsApp · balasan paling cepat";
+    } else if (activeProjectFilter === "3d") {
+      interest = " Saya tertarik diskusi soal website 3D & interaktif.";
+      note = "Diskusi web 3D & interaktif · balasan paling cepat";
+    } else if (activeProjectFilter === "web") {
+      interest = " Saya tertarik diskusi soal proyek website.";
+      note = "Diskusi proyek website · balasan paling cepat";
+    } else if (userSelectedCommand) {
+      interest = " Saya tertarik diskusi soal bot WhatsApp (Christy MD).";
+      note = "Diskusi bot WhatsApp · balasan paling cepat";
+    } else if (userPlayedDemo) {
+      interest = " Saya tertarik diskusi soal proyek website seperti MusicfyRik.";
+      note = "Diskusi proyek website · balasan paling cepat";
+    }
+
+    if (!interest && !summitHit) {
+      contactCtaEl.href = baseWaUrl.href;
+      if (contactCtaNoteEl) contactCtaNoteEl.textContent = baseCtaNote;
+      return;
+    }
+
+    let msg = baseWaText.trim();
+    if (msg && !/[.!?]$/.test(msg)) msg += ".";
+    msg += interest;
+    if (summitHit) msg += " Pesan setelah mendaki sampai " + fmt.format(summit) + " mdpl di portfolio kamu.";
+    contactCtaEl.href = baseWaUrl.origin + baseWaUrl.pathname + "?text=" + encodeURIComponent(msg);
+    if (contactCtaNoteEl) contactCtaNoteEl.textContent = note || baseCtaNote;
+  }
+
+  function setupVisitorTrace() {
+    if (!traceBoxEl && summitCard) {
+      const ridge = summitCard.querySelector(".cs-ridge");
+      const anchor = summitCard.querySelector(".cs-revisit") || summitCard.querySelector(".cs-foot");
+      if (ridge && ridge.parentElement === summitCard) {
+        traceBoxEl = document.createElement("div");
+        traceBoxEl.className = "cs-trace";
+        traceBoxEl.hidden = true;
+        const label = document.createElement("span");
+        label.className = "cs-trace-label";
+        label.textContent = "Jejakmu di halaman ini";
+        traceListEl = document.createElement("ul");
+        traceListEl.className = "cs-trace-list";
+        traceListEl.setAttribute("aria-label", "Ringkasan interaksi kamu selama menjelajah portfolio");
+        traceBoxEl.append(label, traceListEl);
+        summitCard.insertBefore(traceBoxEl, anchor || null);
+      }
+    }
+
+    if (!contactCtaEl) {
+      contactCtaEl = document.querySelector("#contact .contact-cta");
+      contactCtaNoteEl = contactCtaEl ? contactCtaEl.querySelector(".contact-cta-text small") : null;
+      if (contactCtaEl) {
+        baseWaUrl = new URL(contactCtaEl.getAttribute("href"), window.location.href);
+        baseWaText = baseWaUrl.searchParams.get("text") || "";
+        baseCtaNote = contactCtaNoteEl ? contactCtaNoteEl.textContent : "";
+      }
+    }
+
+    if (!traceBound && projectsSection) {
+      traceBound = true;
+      const bar = projectsSection.querySelector(".filter-buttons");
+      if (bar) {
+        bar.addEventListener("click", (event) => {
+          const btn = event.target.closest(".filter-btn");
+          if (!btn) return;
+          activeProjectFilter = btn.getAttribute("data-filter") || "";
+          activeProjectFilterLabel = btn.textContent.trim();
+          syncVisitorTrace();
+        });
+      }
+    }
+    syncVisitorTrace();
+  }
+
+  /* ------------------------------------- catatan lapangan dwell (#ascent) -- */
+  // feel.md §4 (dwell-triggered detail): berhenti sejenak di punggungan
+  // menampilkan catatan kecil yang dihitung dari selisih ketinggian puncak asli.
+  // Selama pengunjung menggulir, catatan langsung menyingkir agar tidak ramai.
+  function fieldNoteFor(idx) {
+    if (!peaks.length) return "";
+    if (idx < 0) return "Menuju " + peakNameAt(0) + " · " + fmt.format(peaks[0].target) + " mdpl";
+    const cur = peaks[idx];
+    if (idx === peaks.length - 1) return "Puncak tertinggi · " + fmt.format(cur.target) + " mdpl";
+    if (idx === 0) return "Puncak pertama · " + fmt.format(cur.target) + " mdpl";
+    const prev = peaks[idx - 1];
+    return "+" + fmt.format(cur.target - prev.target) + " mdpl dari " + peakNameAt(idx - 1) + " · " + fmt.format(cur.target) + " mdpl";
+  }
+
+  function setAscentDwell(on, idx) {
+    if (!ascentFieldNote || !ascentCampCol) return;
+    if (on && typeof idx === "number") {
+      const text = fieldNoteFor(idx);
+      if (ascentFieldNote.textContent !== text) ascentFieldNote.textContent = text;
+    }
+    const next = !!on && !!ascentFieldNote.textContent;
+    if (next === ascentDwellOn) return;
+    ascentDwellOn = next;
+    ascentCampCol.classList.toggle("is-dwelling", next);
+  }
+
+  function setupAscentDwell() {
+    if (ascentCampCol && ascentCampCol.isConnected) return;
+    if (!ascentStage) return;
+    const camp = ascentStage.querySelector(".ascent__camp");
+    if (!camp || !camp.parentElement) return;
+    const col = document.createElement("span");
+    col.className = "ascent__camp-col";
+    camp.parentElement.insertBefore(col, camp);
+    col.appendChild(camp);
+    const note = document.createElement("span");
+    note.className = "ascent__field-note";
+    note.setAttribute("aria-hidden", "true");
+    col.appendChild(note);
+    ascentCampCol = col;
+    ascentFieldNote = note;
   }
 
   /* --------------------------------------------------------- jam WITA -- */
@@ -594,13 +795,13 @@
   // Contoh audio dari proyek MusicfyRik. Pemutar tidak pernah autoplay:
   // suara hanya keluar setelah tombol ditekan, dan selalu bisa dihentikan.
   const MUSIC_DEMO = {
-    // Streaming contoh langsung dari MusicfyRik produksi (/api/demo di v3.15.34+:
-    // mode bundel Range 200/206 + CORS khusus origin portfolio). Dicoba lebih
-    // dulu; bila gagal jaringan/CORS/non-audio otomatis jatuh ke cuplikan lokal
-    // tanpa autoplay, dan label sumber selalu mengikuti host yang benar-benar
-    // mengalirkan byte.
+    // Streaming langsung dari MusicfyRik >= 3.15.34 (rikimusicfy.vercel.app):
+    // /api/demo melayani bundled m4a dengan HTTP 206 Range + CORS terbatas ke
+    // protofolioriki.my.id, pratinjau GitHub Pages, dan loopback dev lokal.
+    // Bila jaringan/endpoint menolak, handler error otomatis jatuh ke cuplikan
+    // lokal satu-origin di bawah tanpa autoplay dan tanpa memutus pemutaran.
     streams: ["https://rikimusicfy.vercel.app/api/demo"],
-    // Cadangan satu-origin bila endpoint produksi tidak tersedia.
+    // Cadangan satu-origin (aman CORS & Web Audio) bila stream tidak tersedia.
     fallback: "assets/audio/musicfyrik-demo.mp3",
     app: "https://rikimusicfy.vercel.app",
     title: "Contoh lagu · MusicfyRik",
@@ -852,6 +1053,8 @@
     btn.addEventListener("click", () => {
       if (failed) return;
       if (audio.paused) {
+        userPlayedDemo = true;
+        syncVisitorTrace();
         audio.dataset.minta = "1";
         putar();
       } else {
@@ -1102,6 +1305,36 @@
     const inAscent = !settled && aRect.top <= vh * 0.78 && aRect.bottom >= vh * 0.84;
     if (document.body.classList.contains("is-in-ascent") !== inAscent) {
       document.body.classList.toggle("is-in-ascent", inAscent);
+    }
+
+    // Catat ketinggian tertinggi yang benar-benar dicapai pengunjung di babak
+    // pendakian (bukan nilai fallback saat engine belum aktif / reduced-motion).
+    if (inAscent && alt > maxClimbedAlt) {
+      maxClimbedAlt = alt;
+      syncVisitorTrace();
+    }
+
+    // Dwell-triggered field note: di-arm ulang hanya ketika ketinggian berubah,
+    // lalu menyala lewat satu setTimeout tanpa menjaga rAF tetap hidup.
+    if (!inAscent || document.hidden) {
+      if (ascentDwellTimer) { clearTimeout(ascentDwellTimer); ascentDwellTimer = 0; }
+      ascentDwellAlt = -1;
+      setAscentDwell(false);
+    } else {
+      const dwellKey = settled ? summit + 1 : alt;
+      if (dwellKey !== ascentDwellAlt) {
+        ascentDwellAlt = dwellKey;
+        setAscentDwell(false);
+        if (ascentDwellTimer) clearTimeout(ascentDwellTimer);
+        ascentDwellTimer = setTimeout(() => {
+          ascentDwellTimer = 0;
+          if (document.hidden || !document.body.classList.contains("is-in-ascent")) return;
+          const curAlt = reduceQuery.matches || !root.classList.contains("sc-ready") ? summit : ascentAlt;
+          let idx = -1;
+          peaks.forEach((pk, i) => { if (curAlt >= pk.target) idx = i; });
+          setAscentDwell(true, idx);
+        }, 850);
+      }
     }
 
     const summitReached = !settled && alt >= summit - 8;
@@ -1441,6 +1674,7 @@
       }
     });
     if (next >= 0 && window.PortfolioAltimeter) window.PortfolioAltimeter.pulse();
+    syncVisitorTrace();
     kick();
   }
 
@@ -1697,7 +1931,7 @@
       const mainEl = document.querySelector("main");
       if (mainEl) cardResizeObserver.observe(mainEl);
     }
-    musicProjectCard = projectsSection ? projectsSection.querySelector('a.project-card[href*="rikimusicfy.vercel.app"]') : null;
+    musicProjectCard = projectsSection ? projectsSection.querySelector('a.project-card[href*="rikimusicfy.vercel.app"], a.project-card[href*="musicfyrik.web.id"]') : null;
     musicProjectEq = null;
     musicProjectBars = [];
     if (musicProjectCard) {
@@ -1811,7 +2045,8 @@
     setupBands();
     decorateProjects();
     setupSummitClock();
-    setupMusicPlayer();
+    setupVisitorTrace();
+    setupAscentDwell();
     setupMusicPlayer();
     setupAscent();
   }
@@ -2293,7 +2528,10 @@
       const cmdBox = document.querySelector("#christy .cmd-box");
       if (cmdBox && typeof cmdBox._cmdSyncDemo === "function") cmdBox._cmdSyncDemo();
       if (document.hidden && skyRaf) { cancelAnimationFrame(skyRaf); skyRaf = 0; skyRunning = false; }
-      if (!document.hidden) { kick(); ensureBandLoop(); }
+      if (document.hidden) {
+        if (ascentDwellTimer) { clearTimeout(ascentDwellTimer); ascentDwellTimer = 0; }
+        setAscentDwell(false);
+      } else { kick(); ensureBandLoop(); }
     });
     // Tema manual (tombol bulan/matahari) mengganti atribut data-theme.
     new MutationObserver(kick).observe(root, {
@@ -2373,6 +2611,23 @@
         spectrumActive: !!musicDemoBox?.classList.contains("is-spectrum"),
         roomHref: musicDemoBox?.querySelector(".md-link--room")?.getAttribute("href") || "",
         appHref: musicDemoBox?.querySelector(".md-link--app")?.getAttribute("href") || "",
+        musicCardHref: musicProjectCard?.getAttribute("href") || "",
+      },
+      livePills: document.querySelectorAll(".project-card .live-pill").length,
+      visitorTrace: {
+        visible: !!(traceBoxEl && !traceBoxEl.hidden),
+        items: traceListEl ? Array.from(traceListEl.children).map((li) => li.textContent) : [],
+        maxClimbedAlt,
+        userSelectedCommand,
+        userPlayedDemo,
+        activeFilter: activeProjectFilter,
+        ctaHref: contactCtaEl?.getAttribute("href") || "",
+        ctaNote: contactCtaNoteEl?.textContent || "",
+      },
+      ascentDwell: {
+        on: ascentDwellOn,
+        text: ascentFieldNote?.textContent || "",
+        opacity: ascentCampCol ? Number(getComputedStyle(ascentCampCol.querySelector(".ascent__field-note")).opacity) : 0,
       },
     }),
   };

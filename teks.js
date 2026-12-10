@@ -144,7 +144,7 @@ window.TEKS = {
           "Portal informasi resmi SMP Negeri 4 Sigi Dolo berakreditasi A di Kabupaten Sigi, Sulawesi Tengah.",
         preview: "assets/previews/smpn4sigi.webp",
         href: "https://smpnegeri4sigi.my.id",
-        // Diverifikasi HTTP 200 pada 2026-12-10.
+        // Diverifikasi HTTP 200 kembali pada 2026-12-10; lencana LIVE aktif.
         live: true,
         categories: ["web"],
         stack: ["HTML", "CSS", "JavaScript"],
@@ -155,13 +155,11 @@ window.TEKS = {
         tag: "Web Music Player",
         domain: "rikimusicfy.vercel.app",
         description:
-          "Pemutar musik web dengan kategori suasana, lirik tersinkron, chart, dan pustaka offline — dilengkapi ruang dengar scroll.",
+          "Pemutar musik web dengan lirik tersinkron, chart, pustaka offline, dan pengalaman scroll ruang dengar.",
         preview: "assets/previews/musicfyrik.webp",
         href: "https://rikimusicfy.vercel.app",
-        // Diverifikasi HTTP 200 (v3.15.34) pada 2026-12-10.
-        live: true,
         categories: ["web"],
-        stack: ["JavaScript", "Web Audio API", "CSS"],
+        stack: ["JavaScript", "Web Audio API", "Express", "Scrollcraft"],
       },
       {
         no: "05",
@@ -172,7 +170,7 @@ window.TEKS = {
           "Halaman portofolio pribadi berdesain editorial monokrom yang ringan dan terstruktur dengan modul data terpisah.",
         preview: "assets/previews/portfolio.webp",
         href: "https://protofolioriki.my.id",
-        // Vercel READY/PROMOTED, HTTP 200 pada 2026-12-10.
+        // Diverifikasi HTTP 200 pada 2026-12-10; lencana LIVE aktif.
         live: true,
         categories: ["web"],
         stack: ["Vanilla JS", "CSS Variables", "Vercel"],

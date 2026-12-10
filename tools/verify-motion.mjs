@@ -250,7 +250,11 @@ try {
     }));
     check(md.duration > 1 && !md.time.startsWith('0:00 / 0:00'), `${label}: demo player resolves real duration from stream`);
     check(md.paused && md.playing === 'false' && /Streaming dari rikimusicfy\.vercel\.app/.test(md.label), `${label}: demo player labels live stream honestly without autoplay`);
-    check(md.appHref === 'https://rikimusicfy.vercel.app', `${label}: music demo app link points to live MusifyRik deployment`);
+    check(middle.livePills === 5, `${label}: all five verified-live project cards show the Live badge`);
+    check(md.appHref === 'https://rikimusicfy.vercel.app' && md.musicCardHref === 'https://rikimusicfy.vercel.app',
+      `${label}: MusicfyRik card and app link point to the live rikimusicfy.vercel.app host`);
+    check(!(await living.evaluate(() => PortfolioLiving.getState().visitorTrace.visible)),
+      `${label}: visitor trace stays hidden before any deliberate interaction`);
     check(md.roomHref === 'experience', `${label}: music demo links to the portfolio experience`);
 
     // Putar stream contoh setelah interaksi nyata: Web Audio menggerakkan
@@ -603,6 +607,74 @@ try {
     check(await living.evaluate(() => PortfolioLiving.getState().selectedPeak === 2), `${label}: clicking a ridge point selects its peak row`);
     await living.keyboard.press('Escape');
     await living.evaluate(() => document.activeElement && document.activeElement.blur());
+
+
+    // Jejak kunjungan dibawa ke Basecamp & CTA WhatsApp (approved-collection §5).
+    const traceDemo = await living.evaluate(() => PortfolioLiving.getState().visitorTrace);
+    check(traceDemo.visible && traceDemo.userPlayedDemo && traceDemo.items.some(t => /Bulu Lolo · 720 mdpl/.test(t)) && traceDemo.items.some(t => /MusicfyRik/.test(t)),
+      `${label}: visitor trace records the selected peak and real demo play`);
+    check(/MusicfyRik/.test(new URL(traceDemo.ctaHref).searchParams.get('text') || ''),
+      `${label}: WhatsApp CTA carries the played MusicfyRik context instead of resetting`);
+
+    await living.locator('.filter-btn[data-filter="bot"]').click();
+    await living.waitForFunction(() => PortfolioLiving.getState().visitorTrace.activeFilter === 'bot');
+    const traceBot = await living.evaluate(() => PortfolioLiving.getState().visitorTrace);
+    check(traceBot.items.some(t => /Filter karya: Bot WhatsApp/.test(t)) &&
+      /bot WhatsApp \(Christy MD\)/.test(new URL(traceBot.ctaHref).searchParams.get('text') || '') &&
+      /Diskusi bot WhatsApp/.test(traceBot.ctaNote),
+      `${label}: choosing the Bot WhatsApp filter updates trace, CTA sublabel, and prefilled inquiry`);
+
+    await living.locator('#christy .cmd-row').filter({ hasText: '.ai <prompt>' }).click();
+    await living.waitForFunction(() => PortfolioLiving.getState().visitorTrace.userSelectedCommand === '.ai <prompt>');
+    check((await living.evaluate(() => PortfolioLiving.getState().visitorTrace.items)).some(t => t.includes('.ai <prompt>')),
+      `${label}: deliberate command click is recorded in the visitor trace`);
+
+    if (reducedMotion !== 'reduce') {
+      // Dwell field note di #ascent: berhenti di Toro Ngkilo Koloi (1.390 mdpl)
+      // memunculkan catatan selisih ketinggian; menggulir lagi langsung menutupnya;
+      // mencapai 2.023 mdpl membawa konteks puncak ke Basecamp.
+      await living.locator('#ascent-rail').focus();
+      await living.keyboard.press('4');
+      await living.waitForFunction(() => {
+        const s = PortfolioLiving.getState();
+        return s.ascentAlt >= 1385 && s.ascentAlt <= 1395 && s.ascentDwell.on === true;
+      }, null, { timeout: 5000 });
+      await living.waitForFunction(() => PortfolioLiving.getState().ascentDwell.opacity > 0.95, null, { timeout: 3000 });
+      const dwellMid = await living.evaluate(() => PortfolioLiving.getState());
+      check(/Bulu Lolo/.test(dwellMid.ascentDwell.text) && /1\.390 mdpl/.test(dwellMid.ascentDwell.text) && dwellMid.visitorTrace.maxClimbedAlt >= 1385,
+        `${label}: dwelling on #ascent reveals the real elevation-gain field note (+670 mdpl dari Bulu Lolo)`);
+
+      await living.locator('#ascent-rail').focus();
+      await living.keyboard.press('End');
+      await living.waitForFunction(() => {
+        const s = PortfolioLiving.getState();
+        return s.ascentAlt >= 2022 && s.ascentDwell.on === true && /2\.023 mdpl/.test(s.ascentDwell.text);
+      }, null, { timeout: 5000 });
+      check((await living.evaluate(() => PortfolioLiving.getState().visitorTrace.maxClimbedAlt)) >= 2022,
+        `${label}: climbing to Telaga Angin records the 2.023 mdpl summit in the visitor trace`);
+
+      await living.evaluate(() => window.scrollTo({ top: document.querySelector('#contact').getBoundingClientRect().top + scrollY - 80, behavior: 'instant' }));
+      await living.waitForFunction(() => PortfolioLiving.getState().ascentDwell.on === false);
+      const traceSummit = await living.evaluate(() => PortfolioLiving.getState().visitorTrace);
+      check(/2\.023 mdpl/.test(new URL(traceSummit.ctaHref).searchParams.get('text') || ''),
+        `${label}: reaching 2.023 mdpl carries the summit achievement into the Basecamp WhatsApp CTA`);
+      check(await living.evaluate(() => {
+        const card = document.querySelector('#contact .contact-summit').getBoundingClientRect();
+        const trace = document.querySelector('.cs-trace').getBoundingClientRect();
+        return trace.bottom <= card.bottom + 1 && trace.right <= card.right + 1;
+      }), `${label}: visitor trace chips stay inside the Basecamp card`);
+    } else {
+      await living.evaluate(() => window.scrollTo({ top: document.querySelector('#ascent').getBoundingClientRect().top + scrollY + 80, behavior: 'instant' }));
+      await living.waitForTimeout(1000);
+      const reducedAscent = await living.evaluate(() => PortfolioLiving.getState());
+      check(!reducedAscent.ascentDwell.on && reducedAscent.ascentDwell.opacity === 0 && reducedAscent.ascentAlt === 2023,
+        `${label}: reduced-motion #ascent stays static without dwell animation`);
+      await living.evaluate(() => window.scrollTo({ top: document.querySelector('#contact').getBoundingClientRect().top + scrollY - 80, behavior: 'instant' }));
+      const reducedTrace = await living.evaluate(() => PortfolioLiving.getState().visitorTrace);
+      check(reducedTrace.visible && reducedTrace.items.some(t => /Bulu Lolo · 720 mdpl/.test(t)) &&
+        reducedTrace.items.some(t => /Bot WhatsApp/.test(t)) && reducedTrace.items.some(t => /\.ai <prompt>/.test(t)),
+        `${label}: reduced-motion visitor trace still carries real peak, filter, and command selections`);
+    }
 
     check(livingErrors.length === 0, `${label}: no browser runtime errors`);
     await livingContext.close();

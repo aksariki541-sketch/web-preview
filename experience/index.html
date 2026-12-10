@@ -10,8 +10,8 @@
 <meta name="robots" content="noindex, follow">
 <meta name="description" content="Pengalaman scroll rikimusicfy: piringan berputar, jarum turun, dan halaman yang bergerak mengikuti lagu. Cari lagu, lirik tersinkron, chart, dan pustaka offline.">
 <link rel="icon" type="image/svg+xml" href="assets/rikimusicfy.svg">
-<link rel="stylesheet" href="scrollcraft.css?v=20261210b">
-<link rel="stylesheet" href="theme.css?v=20261210b">
+<link rel="stylesheet" href="scrollcraft.css?v=20261210d">
+<link rel="stylesheet" href="theme.css?v=20261210d">
 </head>
 <body>
 
@@ -110,7 +110,11 @@
   <section class="act act--rail" data-sc-act="pan" data-sc-span="3.3" data-sc-drift="#0f0b16">
     <div class="sc-stage" data-sc-stage data-sc-spotlight>
       <div class="rail__aura" aria-hidden="true"></div>
-      <div class="rail" data-sc-pan="0.14">
+      <!-- data-sc-pan="0": engine menempuh TEPAT overflow (scrollWidth - vw).
+           Padding-kanan .rail di theme.css dihitung persis 48vw - 0.5 * lebar kartu
+           sehingga kartu B2 mendarat di jangkar baca 52vw pada p=1 tanpa overshoot
+           keluar tepi kiri di HP (devices.md §3: measure the overflow, jangan asumsikan). -->
+      <div class="rail" data-sc-pan="0">
         <div class="rail__lead sc-stack">
           <p class="sc-label">DAFTAR LAGU</p>
           <h2 class="sc-display sc-display--md">Satu putaran, empat kebiasaan.</h2>
@@ -120,7 +124,7 @@
         <article class="track" data-track-index="0" tabindex="0">
           <div data-sc-tilt="4">
             <p class="track__side">A1 · CARI</p>
-            <h3>Ketahuilah apa yang kamu cari.</h3>
+            <h3>Ketik. Ketemu.</h3>
             <p>Judul, artis, atau potongan lirik. Hasilnya datang tanpa meninggalkan halaman.</p>
             <div class="track__wave" aria-hidden="true">
               <i style="--h:30%"></i><i style="--h:62%"></i><i style="--h:44%"></i><i style="--h:88%"></i>
@@ -133,7 +137,7 @@
         <article class="track" data-track-index="1" tabindex="0">
           <div data-sc-tilt="4">
             <p class="track__side">A2 · LIRIK</p>
-            <h3>Baca sambil ikut bernyanyi.</h3>
+            <h3>Ikut bernyanyi.</h3>
             <p>Baris bergerak mengikuti nada, jadi kamu nggak pernah ketinggalan satu kata.</p>
             <div class="track__wave" aria-hidden="true">
               <i style="--h:44%"></i><i style="--h:80%"></i><i style="--h:56%"></i><i style="--h:34%"></i>
@@ -146,7 +150,7 @@
         <article class="track" data-track-index="2" tabindex="0">
           <div data-sc-tilt="4">
             <p class="track__side">B1 · CHART</p>
-            <h3>Dengar apa yang sedang ramai.</h3>
+            <h3>Sedang ramai.</h3>
             <p>Tangga lagu dan halaman artis buat nemu lagu berikutnya sebelum kamu bosan.</p>
             <div class="track__wave" aria-hidden="true">
               <i style="--h:26%"></i><i style="--h:54%"></i><i style="--h:90%"></i><i style="--h:60%"></i>
@@ -159,7 +163,7 @@
         <article class="track" data-track-index="3" tabindex="0">
           <div data-sc-tilt="4">
             <p class="track__side">B2 · OFFLINE</p>
-            <h3>Bawa pergi koleksimu.</h3>
+            <h3>Bawa pergi.</h3>
             <p>Unduhan tetap ada di perangkat. Pustaka, riwayat, dan playlist nggak hilang.</p>
             <div class="track__wave" aria-hidden="true">
               <i style="--h:70%"></i><i style="--h:36%"></i><i style="--h:58%"></i><i style="--h:86%"></i>
@@ -204,6 +208,10 @@
         <p class="sc-body">Tiap langkah menggerakkan piringan dan menyusun gelombang. Bilah di bawah ini benar-benar bisa digeser: tarik untuk loncat ke bagian mana pun dari halaman.</p>
       </div>
       <p class="peak__stamp"><i class="peak__led" aria-hidden="true"></i>rikimusicfy · <span class="peak__rpm" id="peakRpm">33⅓ rpm</span><span class="peak__frame" id="peakFrame">FRAME 01/32</span><span class="peak__meter" aria-hidden="true"><i></i></span></p>
+      <!-- Dwell-triggered liner note (feel.md §4): muncul hanya setelah pengunjung
+           berhenti menggulir ~900 ms setelah jarum turun; langsung menyingkir saat
+           scroll bergerak lagi. Membaca progres halaman & status Suara yang nyata. -->
+      <p class="peak__dwell-note" id="peakDwellNote" aria-hidden="true"></p>
     </div>
   </section>
 
@@ -219,6 +227,10 @@
         </div>
         <p class="sc-label">SIAP DIPUTAR</p>
         <h2 class="sc-display sc-display--lg">Pustakamu sudah menunggu.</h2>
+        <!-- Jejak perjalanan nyata (feel.md §4): terisi hanya setelah pengunjung
+             melewati minimal 3 babak, sehingga tiba di akhir terasa seperti tiba
+             dengan catatan perjalanan, bukan sekadar footer. -->
+        <p class="close__trace" id="closeTrace" hidden></p>
         <a class="cta" href="https://rikimusicfy.vercel.app/" data-sc-magnet="0.24">Buka pemutar</a>
       </div>
       <footer class="foot">
@@ -266,8 +278,8 @@
   <a class="transport__link" href="https://rikimusicfy.vercel.app/">Buka pemutar</a>
 </div>
 
-<script src="scrollcraft.js?v=20261210b"></script>
-<script src="experience.js?v=20261210b"></script>
-<script src="room-living.js?v=20261210b"></script>
+<script src="scrollcraft.js?v=20261210d"></script>
+<script src="experience.js?v=20261210d"></script>
+<script src="room-living.js?v=20261210d"></script>
 </body>
 </html>

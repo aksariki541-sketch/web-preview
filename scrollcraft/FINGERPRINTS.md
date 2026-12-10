@@ -51,6 +51,15 @@ as a constraint, so writing them down is the whole point.
   sequence and fixed wordmark chrome. Differs from `web` on all 6 dimensions
   (6/6 ≥ 4); future builds must not reuse the page-as-03:48-track transport bar
   as their signature move.
+- **`web` (living refresh 2026-12-10 · v3.15.35)**: dwell-triggered HUD field note in
+  `#ascent` computed from real `TEKS.hiking.peaks` elevation deltas (850 ms
+  stillness, instant hide on scroll), plus a Basecamp visitor-trace block
+  (`.cs-trace`) that carries real visitor selections (climbed altitude / selected
+  peak, project filter, Christy MD command, MusicfyRik demo play) into the
+  prefilled WhatsApp inquiry CTA. Also claims the exact-landing horizontal rail
+  contract (`data-sc-pan="0"` + `padding-right: calc(48vw - 0.5 * card-width)`)
+  shared with `/experience/` so the final track card lands at 52vw at `p=1`
+  without mobile overshoot.
 
 ---
 

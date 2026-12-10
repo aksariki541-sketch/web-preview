@@ -3473,3 +3473,126 @@ html[data-sc-night-chrome="1"] .site-header .theme-knob {
   .contact-summit .cs-flag path { animation: none !important; }
   .cs-revisit, .cs-revisit-arrow { transition: none !important; }
 }
+
+/* ==================================================================== *
+ * 11. Living refresh (2026-12-10)
+ *     a) Catatan lapangan dwell di HUD #ascent: muncul setelah pengunjung
+ *        berhenti menggulir ~850 ms, memakai ruang vertikal yang sudah ada
+ *        di samping angka ketinggian (nol pergeseran layout saat muncul).
+ *     b) Jejak kunjungan (.cs-trace) di kartu Basecamp: chip ringkas berisi
+ *        tindakan nyata pengunjung yang juga terbawa ke pesan CTA WhatsApp.
+ * ==================================================================== */
+
+.ascent__camp-col {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: 3px;
+  min-width: 0;
+  max-width: min(46vw, 24rem);
+}
+
+.ascent__field-note {
+  display: block;
+  max-width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  color: #e8d5b2;
+  text-shadow: 0 1px 8px rgba(7, 10, 16, 0.95), 0 0 3px rgba(7, 10, 16, 0.85);
+  opacity: 0;
+  translate: 0 4px;
+  transition: opacity 340ms ease, translate 420ms cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+
+.ascent__camp-col.is-dwelling .ascent__field-note {
+  opacity: 1;
+  translate: 0 0;
+}
+
+html:not(.sc-ready) .ascent__field-note {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .ascent__hud .ascent__alt {
+    flex: none;
+  }
+
+  .ascent__camp-col {
+    flex: 1 1 auto;
+    max-width: 52vw;
+    gap: 2px;
+  }
+
+  .ascent__field-note {
+    font-size: 9px;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+}
+
+.cs-trace[hidden] {
+  display: none !important;
+}
+
+.cs-trace {
+  margin: 0 0 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(244, 243, 240, 0.12);
+}
+
+.cs-trace-label {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(244, 243, 240, 0.62);
+}
+
+.cs-trace-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.cs-trace-list li {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 196, 160, 0.26);
+  background: rgba(214, 196, 160, 0.07);
+  color: #ece7dd;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cs-trace:not([hidden]) {
+    animation: cs-trace-in 360ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+}
+
+@keyframes cs-trace-in {
+  from { opacity: 0; translate: 0 5px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ascent__field-note {
+    transition: none !important;
+    translate: none !important;
+  }
+  .cs-trace:not([hidden]) {
+    animation: none !important;
+  }
+}

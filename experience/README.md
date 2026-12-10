@@ -1,10 +1,15 @@
-> **Catatan integrasi portfolio (disinkronkan ke v3.15.34 · 10 Desember 2026):**
+> **Catatan integrasi portfolio (disinkronkan ke v3.15.35 · 10 Desember 2026):**
 > folder ini disalin dari `rikimusicfy/public/experience/` dan disajikan di
 > `/experience/` pada `protofolioriki.my.id`. Navigasi merek dan semua CTA
 > pemutar diarahkan ke `https://rikimusicfy.vercel.app/` (menggantikan domain
 > lama `musicfyrik.web.id` yang kini 402 `DEPLOYMENT_DISABLED`); tautan
 > "Portfolio Riki" di footer kembali ke halaman portfolio. Aset lokal memakai
-> `?v=20261210b`. Verifikasi: `npm run test:experience` & `npm run test:sky`.
+> `?v=20261210d`. Sinkron v3.15.35 menambah rel Act 3 `data-sc-pan="0"` dengan
+> pendaratan presisi 52vw sampai kartu B2, judul kartu 2–3 kata, liner note dwell
+> Act 4 (`#peakDwellNote`) yang bebas sentuhan stamp/transport di HP, jejak babak
+> `.is-heard` + resolusi Act 5 (`#closeTrace`), serta dot rel native pada
+> reduced-motion (`experience.js` & `room-living.js` byte-identik dengan sumber).
+> Verifikasi: `npm run test:experience` & `npm run test:sky`.
 
 # rikimusicfy · scroll experience
 

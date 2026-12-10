@@ -176,7 +176,11 @@ html:not(.sc-ready) .hero__beat2{ display:none; }
     radial-gradient(50vw 36vw at 50% 46%, rgba(116,81,221,.08), transparent 72%);
 }
 .rail{ position:relative; z-index:1; display:flex; align-items:center; gap:clamp(1.5rem,3vw,3rem);
-  width:max-content; height:100%; padding:0 clamp(6rem, 24vw, 22rem) 6.4rem var(--sc-gutter); }
+  /* Dengan data-sc-pan="0", engine menempuh tepat overflow (scrollWidth - vw).
+     Padding-kanan = 48vw - 0.5 * lebar kartu (clamp(15rem,25vw,21rem)) membuat
+     pusat kartu B2 berhenti tepat di jangkar baca 52vw saat p=1 (devices.md §3). */
+  width:max-content; height:100%;
+  padding:0 calc(48vw - clamp(7.5rem, 12.5vw, 10.5rem)) 6.4rem var(--sc-gutter); }
 .rail__meter{
   position:absolute; z-index:10; left:50%; translate:-50% 0;
   bottom:calc(clamp(.8rem,2.2vh,1.5rem) + 4.35rem);
@@ -463,9 +467,10 @@ body.exp-playing .close__vinyl{ animation:exp-vinyl-spin 5.5s linear infinite; }
   .hero__lede{ max-width:32ch; }
   .flow-grid{ grid-template-columns:1fr; gap:var(--sc-7); }
   .flow-figure{ order:-1; }
-  /* Act 3 di HP: padding-inline 10vw + kartu 80vw agar setiap kartu mendarat
-     tepat di tengah layar portrait tanpa tepi judul terpotong kiri/kanan. */
-  .rail{ gap:var(--sc-5); align-items:center; padding:0 10vw 4.6rem; }
+  /* Act 3 di HP: kartu min(80vw,20rem). Padding-kanan 48vw - min(40vw,10rem)
+     memastikan kartu B2 mendarat di 52vw pada p=1 tanpa overshoot 14% lama
+     yang sebelumnya mendorong B2 keluar tepi kiri di 390px. */
+  .rail{ gap:var(--sc-5); align-items:center; padding:0 calc(48vw - min(40vw, 10rem)) 4.6rem 10vw; }
   .rail__lead{ width:80vw; padding-right:var(--sc-3); }
   .track{
     width:min(80vw,20rem);
@@ -709,7 +714,9 @@ body.exp-playing .close__vinyl{ animation:exp-vinyl-spin 5.5s linear infinite; }
   .hero__beam{ width:110vw; opacity:.42; }
   .flow-beats{ padding-left:1.2rem; }
   .close__rings{ inset:-48%; }
-  .rail{ padding:0 10vw 6.4rem; }
+  /* Jaga padding-kanan presisi 48vw - 0.5 * lebar kartu agar B2 mendarat di 52vw
+     pada p=1 (blok media ini berada setelah deklarasi .rail utama). */
+  .rail{ padding:0 calc(48vw - min(40vw, 10rem)) 6.4rem 10vw; }
   .rail__meter{ bottom:calc(clamp(.8rem,2.2vh,1.5rem) + 3.95rem); gap:.65rem; padding:.3rem .72rem; }
 }
 
@@ -836,8 +843,9 @@ body.room-audio-on .transport__spectrum{ opacity:.75; }
 @media (prefers-reduced-motion: no-preference){
   html.sc-ready .rail__lead{
     /* Selama slide masuk (p=0) panel tampil penuh; mulai p=0.05 ia larut dan
-       sudah hilang di p=0.17 tepat saat kartu A1 memasuki zona baca tengah. */
-    opacity:clamp(0, calc((0.17 - var(--exp-rail-p, 0)) / 0.12), 1);
+       hilang di p=0.165 tepat saat kartu A1 sudah utuh di paruh kanan layar
+       dan meluncur masuk ke jangkar tengah (p≈0.246 di HP, p≈0.013 di desktop). */
+    opacity:clamp(0, calc((0.165 - var(--exp-rail-p, 0)) / 0.115), 1);
     will-change:opacity;
   }
   html.sc-ready .act--rail .track:not(.is-stage-center) .track__wave i{
@@ -857,4 +865,94 @@ body.room-audio-on .transport__spectrum{ opacity:.75; }
 @media (prefers-reduced-motion: reduce){
   .flow-figure__groove{ rotate:24deg !important; translate:none !important; opacity:.16 !important; transition:none !important; }
   .close__vinyl::after{ opacity:.5; }
+}
+
+/* ============================================================================
+   v3.15.35 · Dwell liner note Act 4, jejak babak pada transport & resolusi Act 5
+   Engine tetap byte-identik; semua gaya membaca state nyata dari experience.js.
+   ============================================================================ */
+
+/* 1. Dwell-triggered liner note (feel.md §4): catatan kecil di pojok kanan-bawah
+   panggung Act 4 (di bawah kanvas, di atas transport) yang hanya muncul setelah
+   pengunjung berhenti menggulir ~900 ms setelah jarum turun. */
+.peak__dwell-note{
+  position:absolute; z-index:20;
+  right:var(--sc-gutter); bottom:calc(var(--sc-6) + 3.2rem);
+  max-width:min(24rem,44vw); margin:0; text-align:right;
+  font-size:var(--sc-t-xs); line-height:1.5; letter-spacing:.04em;
+  color:color-mix(in oklab,var(--sc-ink) 82%,transparent);
+  text-shadow:0 1px 10px rgba(10,7,16,.9);
+  opacity:0; translate:0 5px; pointer-events:none;
+  transition:opacity 360ms ease, translate 440ms cubic-bezier(.22,1,.36,1);
+}
+.act--peak.is-dwelling .peak__dwell-note{ opacity:1; translate:0 0; }
+
+@media (min-width: 761px){
+  /* Sejajarkan baseline liner note dengan .peak__stamp (bottom 4.8rem + margin
+     .82rem pada blok atas) di sisi kanan panggung: keduanya duduk pada satu
+     garis horizontal ~46px di atas transport, bukan 25px lebih rendah sehingga
+     sudutnya nyaris menyentuh tepi kanan pil transport. */
+  .peak__dwell-note{
+    bottom:calc(var(--sc-6) + 4.8rem);
+    margin-bottom:.82rem;
+  }
+}
+
+@media (max-width: 760px){
+  /* Nolkan margin <p> bawaan (10px) agar stamp & liner note duduk dalam satu
+     kontrak jarak yang deterministik di 390x844, 360x640, maupun 320x568:
+     canvas -> +6.4px stamp (16.2px) -> jeda 4.6px -> +27.2px note (13px) -> +40.2px,
+     selalu bebas dari tepi atas transport (>=7px pada layar pendek 360x640/320x568). */
+  .act--peak .peak__stamp{
+    margin:0;
+    top:calc(var(--exp-peak-top) + var(--exp-peak-canvas-h) + .25rem);
+  }
+  .peak__dwell-note{
+    margin:0;
+    left:var(--sc-gutter); right:var(--sc-gutter); bottom:auto;
+    top:calc(var(--exp-peak-top) + var(--exp-peak-canvas-h) + 1.6rem);
+    max-width:none; text-align:left; font-size:10px; line-height:1.3;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+}
+
+/* 2. Jejak babak yang sudah dilewati pada pin cue I/A/L/J/P (desktop):
+   titik emas kecil menandai babak yang pernah dibaca, berbeda dari .is-current. */
+.transport__cue-btn{ position:relative; }
+.transport__cue-btn::after{
+  content:""; position:absolute; top:-2px; right:-2px;
+  width:5px; height:5px; border-radius:50%;
+  background:var(--sc-accent);
+  box-shadow:0 0 0 1.5px var(--sc-surface);
+  opacity:0; scale:.4;
+  transition:opacity 240ms ease, scale 280ms cubic-bezier(.22,1,.36,1);
+}
+.transport__cue-btn.is-heard:not(.is-current){
+  border-color:color-mix(in oklab,var(--sc-accent) 52%,transparent);
+  color:var(--sc-accent);
+}
+.transport__cue-btn.is-heard::after{ opacity:1; scale:1; }
+.transport__cue-btn.is-current::after{ opacity:0; scale:.4; }
+
+/* 3. Resolusi perjalanan di Act 5: satu baris tenang yang merangkum jejak nyata
+   pengunjung (jumlah babak dilewati & sisi rel yang pernah disorot). */
+.close__trace[hidden]{ display:none !important; }
+.close__trace{
+  margin:calc(-1 * var(--sc-3)) auto var(--sc-5);
+  max-width:34ch;
+  font-size:var(--sc-t-sm); line-height:1.55;
+  color:color-mix(in oklab,var(--sc-ink) 76%,transparent);
+}
+@media (prefers-reduced-motion: no-preference){
+  .close__trace:not([hidden]){ animation:exp-trace-in 380ms cubic-bezier(.22,1,.36,1) both; }
+}
+@keyframes exp-trace-in{
+  from{ opacity:0; translate:0 6px; }
+  to{ opacity:1; translate:0 0; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .peak__dwell-note{ display:none !important; transition:none !important; translate:none !important; }
+  .transport__cue-btn::after{ transition:none !important; }
+  .close__trace:not([hidden]){ animation:none !important; }
 }

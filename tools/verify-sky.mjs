@@ -136,8 +136,15 @@ try {
     const tl = document.getElementById('timeline');
     window.scrollTo({ top: tl.getBoundingClientRect().top + scrollY - 120, behavior: 'instant' });
   });
-  await page.waitForFunction(() => !document.documentElement.hasAttribute('data-sc-night-chrome'));
-  await page.waitForTimeout(550);
+  // Tunggu transisi 480ms benar-benar selesai (bukan sleep 550ms yang rapuh
+  // ketika rAF tertunda di mesin 1-core), lalu ukur luminansi header nyata.
+  await page.waitForFunction(() => {
+    if (document.documentElement.hasAttribute('data-sc-night-chrome')) return false;
+    const parts = (getComputedStyle(document.querySelector('.site-header')).backgroundColor.match(/[\d.]+/g) || []).map(Number);
+    if (parts.length < 3) return false;
+    const lin = parts.slice(0, 3).map(v => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); });
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2] > 0.85;
+  }, null, { timeout: 4000 });
   const backHeader = await headerProbe(page);
   check(backHeader.state === false && luminance(parseColor(backHeader.bg)) > 0.85,
     'night header: returns to light tone when leaving #ascent for light chapters');
