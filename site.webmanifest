@@ -1,7 +1,7 @@
 {
   "name": "Riki Aksa — Portfolio",
   "short_name": "Riki Aksa",
-  "id": "/",
+  "id": "./",
   "description": "Riki adalah seorang vibe coder dengan beberapa proyek website & bot WhatsApp hasil vibe coding. Pelajar SMP Negeri 4 Sigi, Sulawesi Tengah.",
   "start_url": "./",
   "scope": "./",
