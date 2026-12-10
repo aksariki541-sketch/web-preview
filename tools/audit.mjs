@@ -118,15 +118,48 @@ check(noDim.length === 0, `Semua <img> punya width & height (${noDim.length} tan
 /* --- 7. Structured data -------------------------------------------------- */
 const ldBlocks = [...doc.querySelectorAll('script[type="application/ld+json"]')];
 check(ldBlocks.length >= 1, `JSON-LD terpasang (${ldBlocks.length} blok)`);
+const parsedLdNodes = [];
 for (const block of ldBlocks) {
   try {
     const data = JSON.parse(block.textContent);
     const types = (data["@graph"] ?? [data]).map((n) => n["@type"]).join(", ");
     check(true, "JSON-LD valid & bisa diparse", types);
+    parsedLdNodes.push(...(data["@graph"] ?? [data]));
   } catch (err) {
     check(false, "JSON-LD valid & bisa diparse", err.message);
   }
 }
+
+// ItemList JSON-LD harus menunjuk URL yang sama dengan tautan proyek hasil
+// prerender (bukan domain lama/mati yang tertinggal di <head> statis).
+const normLd = (s) => String(s ?? "").trim().toLowerCase();
+const ldLinkSources = [
+  ...[...doc.querySelectorAll("#projects a.project-card[href]")].map((c) => ({
+    head: normLd(c.querySelector(".project-title")?.textContent),
+    altHead: normLd((c.querySelector(".project-title")?.textContent || "").split(":")[0]),
+    url: c.getAttribute("href"),
+  })),
+  ...[...doc.querySelectorAll('#christy a[href]')].map((a) => ({
+    head: "christy md",
+    altHead: "christy md",
+    url: a.getAttribute("href"),
+    prefer: /github\.com\/[^/]+\/christy-md$/.test(a.getAttribute("href") || ""),
+  })),
+];
+const ldItems = parsedLdNodes
+  .filter((n) => n?.["@type"] === "ItemList" && Array.isArray(n.itemListElement))
+  .flatMap((n) => n.itemListElement);
+const ldSync = ldItems.map((item) => {
+  const head = normLd(String(item?.name || "").split("—")[0]);
+  const cands = ldLinkSources.filter((l) => l.head === head || l.altHead === head);
+  const chosen = cands.find((l) => l.prefer) ?? cands[0];
+  return { name: item?.name, ok: !!chosen && item?.url === chosen.url, actual: item?.url, expected: chosen?.url };
+});
+check(
+  ldItems.length >= 5 && ldSync.every((x) => x.ok),
+  `JSON-LD ItemList URL sinkron dengan tautan proyek prerender (${ldSync.filter((x) => x.ok).length}/${ldItems.length})`,
+  ldSync.filter((x) => !x.ok).map((x) => `${x.name}: ${x.actual} != ${x.expected}`).join("; ")
+);
 
 /* --- 8. Ikon / manifest -------------------------------------------------- */
 check(existsSync(join(ROOT, "site.webmanifest")), "site.webmanifest ada");

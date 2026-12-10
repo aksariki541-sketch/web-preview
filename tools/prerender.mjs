@@ -9,7 +9,8 @@
  * Cara kerja:
  *   1. index.html dibaca sebagai template.
  *   2. teks.js + script.js dijalankan di dalam DOM virtual (jsdom).
- *   3. DOM hasil render diserialisasi kembali menjadi index.html.
+ *   3. DOM hasil render diserialisasi kembali menjadi index.html, sekaligus
+ *      menyinkronkan URL ItemList JSON-LD dengan TEKS.projects.items.
  *   4. Versi aset (?v=...) diperbarui otomatis dari hash isi file, sehingga
  *      header cache "immutable" di vercel.json tidak pernah menyajikan file basi.
  *
@@ -119,6 +120,46 @@ for (const el of document.querySelectorAll(".motion-pending")) {
 
 // e) Tandai bahwa halaman ini sudah di-prerender.
 document.documentElement.setAttribute("data-prerendered", "true");
+
+// f) Sinkronkan URL ItemList di JSON-LD dari TEKS.projects.items yang sama
+//    dengan kartu proyek. Sebelumnya blok JSON-LD di <head> tidak disentuh
+//    prerender, sehingga mengganti domain di teks.js membuat kartu proyek baru
+//    tetapi structured data ItemList tetap menunjuk domain lama yang mati.
+try {
+  const projectItems = window.TEKS?.projects?.items ?? [];
+  const norm = (s) => String(s ?? "").trim().toLowerCase();
+  const today = new Date().toISOString().slice(0, 10);
+  for (const block of document.querySelectorAll('script[type="application/ld+json"]')) {
+    const data = JSON.parse(block.textContent);
+    const nodes = data["@graph"] ?? [data];
+    let touched = false;
+    for (const node of nodes) {
+      if (node?.["@type"] !== "ItemList" || !Array.isArray(node.itemListElement)) continue;
+      for (const item of node.itemListElement) {
+        const head = norm(String(item?.name || "").split("—")[0]);
+        if (!head) continue;
+        const proj = projectItems.find((p) => {
+          const title = norm(p?.title);
+          const titleHead = norm(String(p?.title || "").split(":")[0]);
+          return title === head || titleHead === head || title.startsWith(head + " ") || head.startsWith(titleHead + " ");
+        });
+        if (proj && typeof proj.href === "string" && proj.href && item.url !== proj.href) {
+          item.url = proj.href;
+          touched = true;
+        }
+      }
+    }
+    if (touched) {
+      for (const node of nodes) {
+        if (node?.["@type"] === "ProfilePage" && "dateModified" in node) node.dateModified = today;
+      }
+      block.textContent = "\n" + JSON.stringify(data, null, 2) + "\n  ";
+    }
+  }
+} catch (err) {
+  console.error("[prerender] GAGAL menyinkronkan JSON-LD ItemList:", err.message);
+  process.exit(1);
+}
 
 
 /* ------------------------------------------------------------------------ *

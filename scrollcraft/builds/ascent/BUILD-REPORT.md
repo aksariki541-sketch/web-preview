@@ -183,7 +183,7 @@ Telaga Angin, before dropping you off at an uncluttered Basecamp to say hello."*
   `← Portfolio Riki`, dan aturan `.foot__portfolio` tetap dipertahankan.
 - **Engine tetap utuh:** `scrollcraft.js` dan `scrollcraft.css` (termasuk salinan di
   `experience/`) byte-identik dengan upstream `75d81f74` (`nateherkai/scroll-craft`).
-- **Verifikasi lokal:** `check:seo` **62/62**; `test:motion` **144/144**; `test:sky`
+- **Verifikasi lokal:** `check:seo` **63/63**; `test:motion` **144/144**; `test:sky`
   **17/17**; `test:experience` **19/19** (14 lama + 5 pemeriksaan sambungan baru:
   non-overlap Beat 2/Act 2, tanpa frame gelap kosong, Act 4 tersembunyi saat slide
   masuk, Act 4 menyapa penuh di atas transport setelah lock, dan bidang Act 2 siap).
@@ -214,7 +214,12 @@ Telaga Angin, before dropping you off at an uncluttered Basecamp to say hello."*
   1. `teks.js`: MusicfyRik `href`/`domain` → `https://rikimusicfy.vercel.app`
      (`live: true`, HTTP 200); `SMP Negeri 4 Sigi` & `Portfolio Riki Aksa`
      `live: true` dipulihkan setelah keduanya HTTP 200; `index.html` + JSON-LD
-     diprerender ulang (`npm run build:seo`, hash aset `?v=b45ba0ea33`).
+     diprerender ulang (`npm run build:seo`, hash aset `?v=b45ba0ea33`). Uji DOM produksi menemukan
+     sisa `"url": "https://musicfyrik.web.id"` di blok `<head>` JSON-LD `ItemList`
+     karena `prerender.mjs` dulu hanya menulis `header/main/footer`; kini
+     `prerender.mjs` menyinkronkan `ItemList.itemListElement[].url` dari
+     `TEKS.projects.items` (+`ProfilePage.dateModified` saat berubah, idempoten)
+     dan `audit.mjs` menolak drift URL ItemList (`62 → 63` cek).
   2. `scrollcraft-living.js`: `MUSIC_DEMO.streams = ["https://rikimusicfy.vercel.app/api/demo"]`,
      `app` ke host hidup, selector gema kartu `href*="rikimusicfy.vercel.app"`
      (sebelumnya selector `musicfyrik.web.id` sudah tidak cocok sehingga kartu
@@ -226,7 +231,7 @@ Telaga Angin, before dropping you off at an uncluttered Basecamp to say hello."*
   4. Registry `FINGERPRINTS.md`: baris `/experience/` ditambahkan (berbeda 6/6
      dimensi dari baris `web`; lolos gate ≥4/6). Tanpa baris baru untuk `web`.
 - **Verifikasi lokal (browser Chromium sungguhan):**
-  - `check:seo` **62/62** (0 peringatan, 0 gagal).
+  - `check:seo` **63/63** (0 peringatan, 0 gagal).
   - `test:motion` **172 → 175/175**: mini-player kini membuktikan permintaan
     `/api/demo` produksi duluan (200/206 CORS-clean mock), label `Streaming dari
     rikimusicfy.vercel.app` tanpa autoplay, `appHref` aktif, spektrum frekuensi
