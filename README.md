@@ -1,7 +1,7 @@
 # web-preview
 
 Mirror pratinjau publik GitHub Pages untuk portfolio **Riki Aksa** dan ruang dengar
-**MusicfyRik**, disinkronkan ke `web` `df4878ad` + `rikimusicfy` **v3.15.34**
+**MusicfyRik**, disinkronkan ke `web` `bd5e76c1` + `rikimusicfy` **v3.15.34**
 (10 Desember 2026).
 
 > **Produksi utama aktif di Vercel** (`mywebriki` → `protofolioriki.my.id` dan

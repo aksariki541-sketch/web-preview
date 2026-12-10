@@ -261,4 +261,55 @@ Telaga Angin, before dropping you off at an uncluttered Basecamp to say hello."*
   dan `dpl_xDK8ER9d6EfsxkcGmTGn4KET17Uh` (`db676f0`) **READY + PROMOTED**; API
   **124/124**, unit **30/30**, lint 202 berkas OK, 75/75 UI spec terkait hijau.
   Konfirmasi `mywebriki` `READY/PROMOTED` + uji produksi `protofolioriki.my.id`
-  dicatat pada entri deployment berikutnya.
+  tercatat di bagian berikut ini.
+
+## Konfirmasi deployment Vercel READY/PROMOTED & verifikasi produksi live (2026-12-10)
+- **Vercel `mywebriki` (`prj_bryLovBOsY3r6slmi5J2Uoxvv8AF`)** — link GitHub
+  `aksariki541-sketch/web` branch `main`:
+  * `12a440d9` → `dpl_GMC4h3pmsHEA3eVKmTrDy4G8H3Kc` **READY + aliasAssigned**.
+  * `df4878ad` (termasuk `12a440d9` + fix sync JSON-LD ItemList) →
+    `dpl_5Zk1eBjZjGNf8f1DmBLqwEPhAKp7` **READY + aliasAssigned (PROMOTED)**.
+  * Alias produksi: `https://protofolioriki.my.id/`,
+    `https://mywebriki-aksariki541-sketchs-projects.vercel.app`,
+    `https://mywebriki-git-main-aksariki541-sketchs-projects.vercel.app`.
+    Build events bebas `error`/`warn`/`fail`/`blocked`; HTML menyajikan hash aset
+    `?v=b45ba0ea33`. Commit author `aksariki541-sketch <aksariki541@gmail.com>`
+    (bukan email eksternal) sehingga tidak memicu `BLOCKED` Hobby seperti `91e90e0`.
+- **Vercel `rikimusicfy` (`prj_L5aWB3ypAkEugfJ8ddY7DdLp4Uwd`, Express)** — alias
+  `https://rikimusicfy.vercel.app`: `dpl_DEHQ9VPj5nR73HjZZbnkgT5ZZjG8` (`b64ca21`),
+  `dpl_xDK8ER9d6EfsxkcGmTGn4KET17Uh` (`db676f0`), dan `dpl_9kbPw9Q3Y7YXDwe8swAh3u5NmSuZ`
+  (`d709b58`) semuanya **READY + aliasAssigned (PROMOTED)**, `app-version 3.15.34`.
+  Proyek lain (`musifyrik.vercel.app` v3.9.1 lama, `rikimusicfy-or9y` yang tertaut
+  ke repo berbeda `rikimusicsfy`, `musicfyrik.web.id` yang `DEPLOYMENT_DISABLED`)
+  tidak diubah karena bukan target repo `rikimusicfy` aktif.
+- **Uji browser Chromium produksi nyata — 30/30 lulus, 0 gagal:**
+  * `protofolioriki.my.id` `/` + `/experience/` (14/14): GET 200, ScrollCraft 1
+    instance, 0 sisa ref `musicfyrik.web.id` di DOM (termasuk JSON-LD), 5/5 kartu
+    proyek terverifikasi HTTP 200 memakai lencana LIVE, `/api/demo` produksi
+    membalas 206 `bundled` + ACAO origin portfolio, durasi 75.79 s tanpa autoplay;
+    klik memutar dengan spektrum Web Audio bervariasi + gema kartu aktif; pause
+    menghentikan spektrum; `/experience/` chip & copy Act 4 opacity 1 di plateau
+    maupun `p=0.999`; 0 console/page error & 0 failed request tak terduga di kedua
+    halaman.
+  * Mirror GitHub Pages `aksariki541-sketch.github.io/web-preview/` +
+    `/web-preview/experience/` (14/14, Pages `built` untuk `8c561b36`): hasil sama
+    — 206 `/api/demo` `bundled` + ACAO `https://aksariki541-sketch.github.io`,
+    putar 75.79 s + spektrum bervariasi + gema kartu, 0 error; seluruh aset
+    `/experience/` subpath termuat; CTA live.
+  * `rikimusicfy.vercel.app/` app penuh (2/2): boot `3.15.34`, host licensed
+    (`__MUSIFYRIK_LICENSED__ === true`, bukan clone), splash selesai ke Home +
+    sambutan kunjungan pertama, canonical `/` & `og:image` `/og.png` live,
+    0 uncaught page error.
+- **Harness resmi `shoot.mjs` ke domain produksi live (5 contact sheet, UA browser):**
+  `protofolioriki.my.id/` desktop `1440×900` (21 frame), `protofolioriki.my.id/experience/`
+  desktop `1440×900` & HP `390×844` (22 frame masing-masing), dan
+  `rikimusicfy.vercel.app/experience/` desktop `1440×900` & HP `390×844`
+  (22 frame masing-masing): kelimanya **no dead scroll, 0 cue never-peaks, semua
+  cue ≥ 4.5:1 pada frame terburuk, 0 console error**; `failed=[]` pada keempat
+  halaman `/experience/`, dan hanya 1 `net::ERR_ABORTED` probe Range awal
+  `/api/demo` pada `/` (perilaku normal media loader Chromium; pemutaran nyata
+  2×206 sudah terbukti di uji klik di atas).
+- **Total verifikasi lokal sebelum push:** `web` 296 cek (SEO 63, motion 175,
+  sky 17, experience 20, living 21) + prerender 2× identik + engine byte-identik
+  upstream; `rikimusicfy` lint 202 berkas, API 124/124, unit node 30/30, 75/75 UI
+  spec terkait `--workers=1`.
