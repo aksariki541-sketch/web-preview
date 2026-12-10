@@ -851,11 +851,14 @@
       const timeline = timelineSection.querySelector(".timeline");
       timeline.setAttribute("data-sc-in", "");
       timeline.setAttribute("data-sc-stagger", "55");
-      // Judul ini memakai wipe (reveal), bukan kinetic, agar device bervariasi.
+      // Per kata (bukan wipe clip-path satu kotak): saat judul membungkus jadi
+      // 2 baris di HP, wipe satu kotak mengiris setengah glif antar-baris.
+      // Mask per kata menjaga tiap baris terbaca bersih di semua posisi gulir.
       const timelineTitle = timelineSection.querySelector("#timeline-heading");
       if (timelineTitle) {
-        timelineTitle.setAttribute("data-sc-reveal", "up");
-        timelineTitle.setAttribute("data-sc-reveal-at", "0.02 0.22");
+        // Satu nilai cue = enter + hold (dua nilai berarti enter..leave!).
+        timelineTitle.setAttribute("data-sc-cue", "0.02");
+        timelineTitle.setAttribute("data-sc-kinetic", "words");
       }
     }
 

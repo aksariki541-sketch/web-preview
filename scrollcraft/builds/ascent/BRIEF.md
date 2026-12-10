@@ -55,3 +55,25 @@ Self-authored, not interviewed (explicit creative delegation: "pakai kan repo gi
 - Penutup Basecamp & footer mendapat zona aman dock `padding-bottom: 78px`; skip-link
   memakai `translateY(calc(-100% - 16px))` agar tidak menyisakan pita hitam di tepi atas.
 - Laporan lengkap & feel-check: `BUILD-REPORT.md`. Bukti visual: `proof/`.
+
+## Iterasi 2026-12-10 (ronde 3) — Self-authored under explicit creative delegation
+
+- **Mandat:** pasang `nateherkai/scroll-craft` agar `web` & `rikimusicfy` makin hidup
+  dan cek hasilnya di Vercel. Kedua situs sudah memakai engine yang sama; ronde
+  ini memilih keputusan penulis berbasis bukti harness `shoot.mjs` dan tes UI
+  yang tersedia tanpa menambah aset, autoplay, atau dependensi runtime baru.
+- **Yang dipulihkan/dipoles (authored decisions dari bukti):**
+  1. Tautan MusicfyRik di kartu proyek + `/experience/` dan stream `/api/demo`
+     kembali ke deployment aktif `https://rikimusicfy.vercel.app/` (domain lama
+     `musicfyrik.web.id` 402 `DEPLOYMENT_DISABLED`; `/api/demo` v3.15.34 bundel
+     200/206 CORS-clean → spektrum Web Audio lintas-origin nyata kembali hidup).
+  2. Lencana LIVE `SMP Negeri 4 Sigi` & `Portfolio Riki Aksa` dipulihkan setelah
+     verifikasi HTTP 200 nyata (honest live readout, bukan dekorasi).
+  3. Sambungan `/experience/` v3.15.34: chip Act 1 tahan plateau tanpa benturan
+     `data-cue`/`data-sc-parallax`; copy Act 4 tahan sampai unpin (hilangnya 3
+     frame piringan gelap kosong); engine tetap byte-identik upstream.
+  4. Gerak aplikasi `rikimusicfy` (snap warna pil kontras ≥ 4.5:1, pil ujung rel
+     tepat 0/max, swipe artwork tanpa flash 1 frame / race task `finish`).
+- **Feeling curve, puncak `#ascent`, signature move mountain traverse, altimeter,
+  walking stickman, dan basecamp:** tidak diubah; fingerprint `web` tetap satu
+  baris. Silence: hush Basecamp & penutup `/experience/` Act 5 tetap tenang.

@@ -1,0 +1,8 @@
+.git
+.vercel
+node_modules
+tools/node_modules
+test-results
+scrollcraft
+*.zip
+.DS_Store

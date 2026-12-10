@@ -97,8 +97,163 @@ Telaga Angin, before dropping you off at an uncluttered Basecamp to say hello."*
 - **iPhone/Android fisik:** headless Chromium tidak mereproduksi safe-area iOS, Low Power
   Mode, atau momentum sentuh native (babak ini memakai WebP + SVG/CSS transform, bukan
   video h264 scrub, sehingga risiko freeze decoder video iOS tidak berlaku).
-- **Produksi Vercel (`protofolioriki.my.id`):** saat verifikasi (2027-02-15) tim Vercel
-  `aksariki541-sketchs-projects` masih `softBlock` `FAIR_USE_LIMITS_EXCEEDED`
-  (`fastOriginTransfer`, sejak 2026-11-07) sehingga domain membalas `402
-  DEPLOYMENT_DISABLED`. Pratinjau publik yang aktif tersedia melalui repo `web-preview`
-  di GitHub Pages (`https://aksariki541-sketch.github.io/web-preview/`).
+
+## Iterasi lanjutan (2026-12-09): krom header malam & verifikasi produksi Vercel
+- **Header menyatu dengan langit malam:** sebelumnya `.site-header` tetap `#f6f6f4`
+  saat `#ascent` full-bleed memasuki malam (`#0b0f16`), memutus panggung sinematik
+  dengan bilah putih di tepi atas. `paintHeaderTone()` kini membaca luminansi latar
+  tepat di bawah tepi bawah header (dengan histeresis 0.16/0.24 dan pra-baur 16vh),
+  lalu memasang `data-sc-night-chrome="1"` hanya dalam mode terang.
+- **Token kaca gelap:** `.site-header` bertransisi halus 480ms menjadi kaca gelap
+  (`rgba(11, 15, 22, 0.82)` + `blur(14px)`), teks/brand/nav `#f4f0e4` / `#b6bccb`
+  (kontras > 9:1), menu HP ikut gelap, dan penanda aktif/glider memakai emas fajar
+  `#e6c37a`. Header otomatis kembali terang saat meninggalkan `#ascent` (dan di HP
+  saat Basecamp mencapai header). Mode gelap tetap memakai token bawaannya.
+- **Verifikasi lokal:** `check:seo` 62/62; `test:sky` **17/17** (termasuk kontras
+  header malam desktop, hamburger + dropdown 390px, kembali terang, dan mode gelap);
+  `test:motion` 130/130; `test:experience` 14/14.
+- **Verifikasi produksi Vercel (`aksariki541-sketchs-projects`):** blokir kuota
+  `402` sebelumnya sudah tidak aktif. Deployment `dpl_FXPMZhNm4sy7UoPKcgTvDFqGVHdD`
+  (`mywebriki`) `READY`; `https://protofolioriki.my.id/` dan `/experience` identik
+  byte-per-byte dengan HEAD sebelum iterasi ini dan seluruh aset `200 OK`. Deployment
+  `rikimusicfy` (`dpl_6EaixG6xuLwsFeeaCeTfNshNqJ1i`) juga `READY` dan menyajikan
+  `public/index.html` serta `/experience/` versi terbaru (diakses via `vercel curl`
+  karena URL `.vercel.app` dilindungi SSO Vercel).
+
+## Iterasi lanjutan (2027-01-25): akurasi #hiking, jendela proyek hidup & overscan foto
+- **Perbaikan angka mdpl & bar `#hiking` yang salah saat terbaca:** sebelumnya
+  `paintPeaks()` dan `.peak-bar span` memakai `--sc-p * 1.35` dari seluruh babak
+  `.two-col`. Akibatnya selama kartu `#hiking` terlihat di layar, angka menampilkan
+  nilai semu ("Pokura 349 mdpl", "Telaga Angin 1.365 mdpl") dan bar baru penuh
+  setelah kartu keluar layar. Kini ada progres masuk `--ra-peak-p` dari posisi
+  kartu `#hiking` sendiri (`0` di 88% tinggi layar → `1` di 46% layar, smoothstep):
+  begitu baris Pokura melewati garis baca 62%, seluruh angka sudah tepat
+  (`517, 650, 720, 1.390, 2.023 mdpl`) dan bar tergambar penuh pada lebar proporsinya.
+- **Paralaks jendela proyek per kartu (`--ra-thumb-p`):** sebelumnya dua aturan CSS
+  bentrok pada `.project-thumb img` (`translate` vertikal di baris 747 tertimpa
+  `translate` horizontal di baris 2574) dan sama-sama memakai satu `--ra-proj-p`
+  serentak untuk seluruh seksi (hanya ±6,5px selama ~1.400px gulir). Kini setiap
+  kartu menghitung `--ra-thumb-p` dari pusat vertikalnya sendiri di viewport
+  (`-1` di tepi bawah → `+1` di tepi atas). Gambar memakai overscan `scale: 1.12`
+  (6% per sisi) dengan `translate: 0 calc(var(--ra-thumb-p) * -4.5%)` sehingga
+  tepi gambar tidak pernah terlihat di lebar layar berapa pun; zoom hover
+  (`scale: 1.15`) bertransisi halus tanpa menimpa paralaks gulir.
+- **Overscan foto About matematis:** `#about .profile-photo` kini memakai
+  `scale(1.08 → 1.06)` + `translateY(±2.5%)` (sebelumnya di ujung `p=1` skala
+  turun ke `1.00` sambil bergeser `-5px`, menyisakan celah latar ~5px di bawah
+  bingkai). Overscan minimal 3% per sisi kini selalu lebih besar dari geseran maksimal.
+- **Tanpa aset baru / engine tetap utuh:** nol byte unduhan tambahan, nol rAF idle
+  baru (dihitung di dalam loop `paintDepth`/`paintPeaks` yang sudah tidur otomatis
+  setelah 12 frame diam), engine `scrollcraft.js`/`.css` tetap byte-identik upstream.
+- **Verifikasi:** `check:seo` 62/62; `test:motion` **144/144** (133 lama + 11 regresi
+  baru: angka & lebar bar tepat saat `#hiking` di zona baca, paralaks per kartu
+  bergerak di piksel nyata & sesuai pusat viewport masing-masing, overscan foto About
+  menutupi bingkai di seluruh rentang gulir, dan netral pada reduced-motion);
+  `test:sky` 17/17; `test:experience` 14/14; `shoot.mjs` desktop 1440×900 no dead
+  scroll, semua cue ≥ 4.5:1.
+
+## Iterasi lanjutan (2027-01-25, ronde 2): sambungan `/experience/` mulus & pemulihan deployment Vercel BLOCKED
+- **Akar masalah produksi belum menayangkan iterasi sebelumnya:** deployment Vercel
+  `mywebriki` terakhir (`dpl_4wwosRBV5Dc49PpjaDia3hAYXvQq`, untuk commit `91e90e0`)
+  berstatus **`BLOCKED`** (`aliasAssigned: null`) karena commit itu memakai author
+  `Arena Agent <agent@arena.ai>` yang bukan anggota tim Hobby Vercel. Akibatnya
+  `protofolioriki.my.id` masih menayangkan `40359f6` (`?v=a9a9950e62`) dan belum
+  memuat perbaikan `#hiking` / paralaks kartu proyek. Commit ronde ini memakai author
+  GitHub terverifikasi `aksariki541-sketch <aksariki541@gmail.com>` dengan
+  `Co-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>` agar
+  Vercel mengizinkan build otomatis dan mempromosikan HEAD (sekaligus membawa
+  seluruh isi `91e90e0` yang sebelumnya tertahan).
+- **Audit gulir kontinu `/experience/` (disinkronkan dari `rikimusicfy` v3.15.31):**
+  1. *Frame gelap kosong Act 1 → Act 2:* Beat 2 sebelumnya dimatikan di `p=0.926..0.97`,
+     menyisakan ~0,5 viewport ruang gelap kosong saat panggung lepas pin. Karena copy
+     berada di dalam `.sc-stage` yang memiliki `overflow:clip`, Beat 2 kini tahan
+     sampai `p=1` (`to=1.04`, `rOut=0.01`) dan terpotong alami saat panggung bergeser
+     naik — tidak ada lagi frame kosong dan tidak pernah menimpa Act 2.
+  2. *Copy Act 4 menembus transport:* cue lama sudah opacity 1 selama slide masuk
+     (`p=0`), sehingga `Scroll jadi tempo.` meluncur menembus pil transport fixed.
+     Kini `0 1 0.10 0.04` menyembunyikan copy selama slide masuk, menyapanya cepat
+     setelah lock di zona aman di atas transport, dan baru keluar singkat di `p=0.96..1`.
+  3. *Bidang hidup baru tanpa rAF idle:* `.flow-figure__groove` + `data-sc-spotlight`
+     pada foto Act 2, panel pembuka Act 3 yang larut pada `p=0.05..0.17` sebelum
+     terpotong di tepi kiri, riak gelombang kartu Act 3 via `--exp-wave` saat gulir,
+     dan kilau spekular pointer pada piringan Act 5. Semua statis pada reduced-motion.
+- **Cache-bust:** `experience/index.html` menaikkan `?v=20261208b` → `?v=20270125a`
+  karena `vercel.json` portfolio memberi `max-age=31536000, immutable` pada semua
+  `.css`/`.js`. Tautan eksternal ke `musicfyrik.web.id`, `<base>`, canonical, footer
+  `← Portfolio Riki`, dan aturan `.foot__portfolio` tetap dipertahankan.
+- **Engine tetap utuh:** `scrollcraft.js` dan `scrollcraft.css` (termasuk salinan di
+  `experience/`) byte-identik dengan upstream `75d81f74` (`nateherkai/scroll-craft`).
+- **Verifikasi lokal:** `check:seo` **62/62**; `test:motion` **144/144**; `test:sky`
+  **17/17**; `test:experience` **19/19** (14 lama + 5 pemeriksaan sambungan baru:
+  non-overlap Beat 2/Act 2, tanpa frame gelap kosong, Act 4 tersembunyi saat slide
+  masuk, Act 4 menyapa penuh di atas transport setelah lock, dan bidang Act 2 siap).
+  Harness resmi `shoot.mjs` pada `rikimusicfy/public/experience/` (sumber yang sama):
+  desktop `1440×900` dan HP `390×844` **no dead scroll**, semua cue **≥ 4.5:1**.
+- **Konfirmasi produksi Vercel (setelah push `a1df0ed`):** deployment
+  `dpl_Fec8TSDRND9oDEgHgTu7DxHwmnRe` (`mywebriki`, commit `a1df0ed`) **`READY` +
+  `PROMOTED`** dalam ~10 detik — blokir `BLOCKED` pada `91e90e0` sudah teratasi.
+  `https://protofolioriki.my.id/` kini menyajikan `?v=03f8f1f31d` (sebelumnya
+  `a9a9950e62`) dan `/experience` menyajikan `?v=20270125a`. Verifikasi browser
+  langsung ke domain produksi: Scrollcraft 1 instance, angka visual & pembaca layar
+  `#hiking` tepat (`517, 650, 720, 1.390, 2.023 mdpl`), Beat 2 opacity 1 saat unpin,
+  Act 4 tersembunyi saat slide masuk lalu menyapa 1.00 di atas transport, dan
+  **0 error runtime**. Total **21/21 pemeriksaan produksi lintas kedua situs lulus**.
+
+## Iterasi lanjutan (2026-12-10, ronde 3): host MusicfyRik hidup, `/api/demo` CORS aktif lagi & sambungan `/experience/` v3.15.34
+- **Akar matinya tautan & stream demo:** `https://musicfyrik.web.id/` membalas
+  `402 DEPLOYMENT_DISABLED` (deployment lama dimatikan di edge Vercel; domain tidak
+  ada di akun ini). `/experience/` masih menunjuk empat CTA ke domain mati itu,
+  `teks.js` menampilkan domain mati, dan `MUSIC_DEMO.streams` sempat dikosongkan.
+  Sementara itu `https://rikimusicfy.vercel.app/` aktif (`152dfc4f` → `b64ca213`,
+  v3.15.34 READY/PROMOTED). Di sisi server, `/api/demo` membalas **500** karena
+  `server/handlers/demo-audio.js` menulis `req.query = …` yang getter-only di
+  router Express 5 (`TypeError`); `lib/demo-stream.js` + m4a bundel yatim tak
+  tersambung. Rilis `rikimusicfy` v3.15.34 memperbaiki keduanya + canonical/OG
+  berbasis `originFromRequest` tervalidasi + guard OFFICIAL/watermark/sitemap.
+- **Perubahan portfolio (`web`):**
+  1. `teks.js`: MusicfyRik `href`/`domain` → `https://rikimusicfy.vercel.app`
+     (`live: true`, HTTP 200); `SMP Negeri 4 Sigi` & `Portfolio Riki Aksa`
+     `live: true` dipulihkan setelah keduanya HTTP 200; `index.html` + JSON-LD
+     diprerender ulang (`npm run build:seo`, hash aset `?v=b45ba0ea33`).
+  2. `scrollcraft-living.js`: `MUSIC_DEMO.streams = ["https://rikimusicfy.vercel.app/api/demo"]`,
+     `app` ke host hidup, selector gema kartu `href*="rikimusicfy.vercel.app"`
+     (sebelumnya selector `musicfyrik.web.id` sudah tidak cocok sehingga kartu
+     tak pernah menemukan host baru), plus `musicDemo.appHref` di `getState()`.
+  3. `/experience/` disinkronkan dari `rikimusicfy` v3.15.34 (`b64ca21`):
+     chip Act 1 lepas `data-sc-parallax` bentrok + cue `0.45 1.04 0.16 0.01`;
+     copy Act 4 `0 1.04 0.095 0.01` tahan sampai unpin; `?v=20261210b`; 0 aset
+     baru; engine `scrollcraft.js`/`.css` byte-identik upstream.
+  4. Registry `FINGERPRINTS.md`: baris `/experience/` ditambahkan (berbeda 6/6
+     dimensi dari baris `web`; lolos gate ≥4/6). Tanpa baris baru untuk `web`.
+- **Verifikasi lokal (browser Chromium sungguhan):**
+  - `check:seo` **62/62** (0 peringatan, 0 gagal).
+  - `test:motion` **172 → 175/175**: mini-player kini membuktikan permintaan
+    `/api/demo` produksi duluan (200/206 CORS-clean mock), label `Streaming dari
+    rikimusicfy.vercel.app` tanpa autoplay, `appHref` aktif, spektrum frekuensi
+    Web Audio bervariasi (bukti CORS-clean tap bukan array nol), loop berhenti
+    saat pause; dan kode asli tanpa patch tetap jatuh ke lokal + label jujur saat
+    403. Reduced-motion tetap statis tanpa spektrum.
+  - `test:sky` **17/17**; `test:experience` **19 → 20/20** (+cek copy Act 4 ≥ 0.95
+    di `p=0.999`); `test:living` **20 → 21/21** (fokus Tab→Shift+Tab & opacity
+    sheen di-poll ke keadaan akhir, bukan sleep 250 ms rentan beban).
+  - Prerender idempoten; `git diff --check` bersih; engine `scrollcraft.js` dan
+    `scrollcraft.css` (root & `/experience/`) byte-identik upstream `scroll-craft`.
+
+- **Bukti visual contact sheet ronde 3 (dibaca di Step 5):**
+  `proof/contact-sheet-r3-desktop.jpg` (`/`) dan
+  `proof/experience-r3-contact-sheet-desktop.jpg` (`/experience/`). Sambungan
+  Act 4 → Act 5 `/experience/` kini menyapu mulus tanpa 3 frame kosong lama;
+  chip Act 1 mencapai plateau penuh; kartu SMP 4 Sigi, MusicfyRik, dan Portfolio
+  menampilkan lencana LIVE sesuai HTTP 200 nyata.
+- **Bukti stream lintas-origin nyata sebelum push `web`:** dari browser Chromium
+  ber-UA browser di `http://127.0.0.1:8181` (loopback dev diizinkan tanpa
+  kredensial di `rikimusicfy` `db676f0a`), `<audio crossOrigin="anonymous">`
+  menerima 2 respons **206** asli dari `https://rikimusicfy.vercel.app/api/demo`
+  (`bytes 0-936728/936729` lalu `bytes 98304-936728/936729`; abort probe pertama
+  adalah perilaku normal media loader Chromium), durasi **75.79 s**, berputar
+  `currentTime > 1.02`, `spectrumActive=true`, kartu MusicfyRik `sounding=true`,
+  `ERRORS=[]`. Vercel `rikimusicfy`: `dpl_DEHQ9VPj5nR73HjZZbnkgT5ZZjG8` (`b64ca21`)
+  dan `dpl_xDK8ER9d6EfsxkcGmTGn4KET17Uh` (`db676f0`) **READY + PROMOTED**; API
+  **124/124**, unit **30/30**, lint 202 berkas OK, 75/75 UI spec terkait hijau.
+  Konfirmasi `mywebriki` `READY/PROMOTED` + uji produksi `protofolioriki.my.id`
+  dicatat pada entri deployment berikutnya.

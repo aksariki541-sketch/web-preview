@@ -1,3 +1,11 @@
+> **Catatan integrasi portfolio (disinkronkan ke v3.15.34 · 10 Desember 2026):**
+> folder ini disalin dari `rikimusicfy/public/experience/` dan disajikan di
+> `/experience/` pada `protofolioriki.my.id`. Navigasi merek dan semua CTA
+> pemutar diarahkan ke `https://rikimusicfy.vercel.app/` (menggantikan domain
+> lama `musicfyrik.web.id` yang kini 402 `DEPLOYMENT_DISABLED`); tautan
+> "Portfolio Riki" di footer kembali ke halaman portfolio. Aset lokal memakai
+> `?v=20261210b`. Verifikasi: `npm run test:experience` & `npm run test:sky`.
+
 # rikimusicfy · scroll experience
 
 A scroll-driven companion page for **rikimusicfy**, built by actually applying
@@ -47,9 +55,9 @@ The source of the web app is in the repo `aksariki541-sketch/rikimusicfy`
 separate private `web` repo. Whichever one is the deploy source:
 
 1. Copy this whole folder to `public/experience/` (Vite serves `public/` as-is).
-   Deployed URL becomes `https://musicfyrik.web.id/experience/` — and because
-   the custom domain 308-redirects to `rikimusicfyv2.vercel.app`, also
-   `https://rikimusicfyv2.vercel.app/experience/`.
+   Deployed URL becomes `https://rikimusicfy.vercel.app/experience/` (canonical
+   Vercel app; `musicfyrik.web.id` returned 402 `DEPLOYMENT_DISABLED` and
+   `rikimusicfyv2.vercel.app` is retired).
 2. Add one link anywhere in the app, e.g. in the profile/settings menu or on
    the boot screen:
 
@@ -76,7 +84,8 @@ This folder uses **only external** CSS/JS files, no inline `<script>`, no
 engine's grain SVG (already allowed by `img-src`). `style="--h:…"` on the
 waveform bars is an inline *style*, which `style-src 'unsafe-inline'` permits.
 Nothing needs a CSP change. The Android WebView wrapper also keeps working,
-because the origin stays `musicfyrik.web.id`.
+because the origin stays on an allowed app host (`rikimusicfy.vercel.app` and
+`rikimusicfy-*` Vercel previews).
 
 ## What actually feels alive
 
@@ -101,3 +110,42 @@ because the origin stays `musicfyrik.web.id`.
 - Hero photograph and 32 frames: generated locally for this build.
 
 See `VERIFIKASI.md` for the browser pass before you deploy.
+
+## Pembaruan ruang dengar hidup (8 Desember 2026)
+
+Disinkronkan dari `rikimusicfy/public/experience/`: kini dilengkapi
+`room-living.js` (debu cahaya ruang, kedalaman pointer hero, piringan Act 4 yang
+bisa di-scratch dengan drag mendatar) serta tombol **Suara** opsional di bilah
+transport yang memutar `assets/room-demo.mp3` dan menyalakan spektrum Web Audio
+nyata tanpa autoplay. Diverifikasi lewat `npm run test:sky` & `npm run test:experience`.
+
+## Sambungan mulus & bidang hidup tambahan (v3.15.31 · 25 Januari 2027)
+
+Disinkronkan dari `rikimusicfy/public/experience/` v3.15.31 (saat itu tautan pemutar
+masih `musicfyrik.web.id` dan `?v=20270125a`; lihat v3.15.34 di bawah): Beat 2 Act 1 kini tahan sampai unpin sehingga tidak ada lagi
+frame gelap kosong pada slide keluar; copy Act 4 disembunyikan selama slide masuk
+lalu menyapa setelah panggung mengunci di atas bilah transport; ditambah alur
+piringan + spotlight pointer pada foto Act 2, panel pembuka Act 3 yang larut
+sebelum terpotong, riak gelombang kartu Act 3 saat digulir, dan kilau pointer pada
+piringan penutup Act 5. Semua bidang baru statis pada `prefers-reduced-motion`.
+Diverifikasi lewat `npm run test:experience`, `npm run test:sky`, dan `test:motion`.
+
+
+## Pembaruan sambungan & host hidup (v3.15.34 · 10 Desember 2026)
+
+Disinkronkan dari `rikimusicfy/public/experience/` v3.15.34 (`b64ca21`):
+- Semua tautan pemutar (merek, CTA header, CTA penutup, tautan transport) kini
+  mengarah ke `https://rikimusicfy.vercel.app/` — domain `musicfyrik.web.id` lama
+  membalas `402 DEPLOYMENT_DISABLED`; cache-bust portofolio `?v=20261210b`.
+- Act 1 `.hero__chip` tidak lagi memadukan `data-sc-cue` + `data-sc-parallax` pada
+  satu elemen; drift memakai individual `translate` di `theme.css` dan cue
+  `0.45 1.04 0.16 0.01` menahan plateau penuh sampai unpin (tanpa peringatan
+  `CUES THAT NEVER PEAK` di `shoot.mjs`).
+- Act 4 `.peak__copy` menjadi `0 1.04 0.095 0.01` (menggantikan `0 1 0.10 0.04` di
+  catatan v3.15.31): tetap tersembunyi saat slide masuk, menyapa penuh setelah
+  lock di atas transport, dan tahan 1 sampai unpin sehingga tidak ada 3 frame
+  piringan gelap kosong sebelum disapu opaque stage Act 5.
+- `scrollcraft.js`, `scrollcraft.css`, `experience.js`, `room-living.js`, `SCORE.md`,
+  `BRIEF.md`, dan `assets/` identik byte dengan `rikimusicfy/public/experience/`;
+  hanya `index.html` (`<base>`, canonical, tautan live, `?v=`) dan `theme.css`
+  (`.foot__portfolio`) memiliki delta integrasi portfolio.

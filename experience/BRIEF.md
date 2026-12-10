@@ -8,8 +8,10 @@
 
 ## Evidence, not assumptions
 
-Read from the live app at `https://musicfyrik.web.id/` (redirects to
-`https://rikimusicfyv2.vercel.app/`) and its own stylesheet / boot script:
+Read from the live app at `https://rikimusicfy.vercel.app/` (canonical Vercel app;
+the legacy `musicfyrik.web.id` custom domain was disabled at the Vercel edge with
+HTTP 402 `DEPLOYMENT_DISABLED`, and `rikimusicfyv2.vercel.app` is retired) and
+its own stylesheet / boot script:
 
 - Name: **rikimusicfy**. Tagline on the boot screen: "RUANG UNTUK MUSIKMU".
 - Headline: "Tekan putar. Temukan rasa."
@@ -83,6 +85,30 @@ ada lagi crossfade tumpang-tindih antar-copy:
   reveal singkat (`320ms`, stagger `55ms`), bukan pada panggung kosong. Menekan
   ▶ transport juga memutar piringan Act 1 lewat `--exp-play-rot`.
 
+### Pembaruan sambungan v3.15.31 (2027-01-25)
+
+Audit gulir kontinu 17 posisi (desktop `1440×900` dan HP `390×844`) menemukan dua
+cacat sambungan yang lolos dari pengujian di dalam pin:
+1. **Act 1 → Act 2:** Beat 2 sebelumnya dimatikan di `p=0.926..0.97` sehingga
+   tersisa ~0,5 viewport ruang gelap kosong saat panggung lepas pin sebelum
+   `.flow-grid` Act 2 masuk viewport. Karena `.sc-copy` berada **di dalam**
+   `.sc-stage` yang memiliki `overflow:clip`, Beat 2 kini tahan sampai `p=1`
+   (`to=1.04`, `rOut=0.01`) dan ikut terpotong bersih saat panggung bergeser naik:
+   tidak ada lagi frame kosong dan tetap mustahil menimpa Act 2 (dibuktikan tes
+   non-overlap + cakupan copy ≥ 0.5 di setiap titik sambungan).
+2. **Act 3 → Act 4:** cue lama `0 0.97 0 0.08` sudah beropacity 1 selama slide
+   masuk (`p=0`), sehingga copy `Scroll jadi tempo.` meluncur menembus pil
+   transport fixed. Kini `0 1 0.10 0.04` menyembunyikan copy selama slide masuk,
+   menyapanya cepat (~120px) setelah panggung mengunci di zona amannya, dan
+   mempertahankan opacity 1 hingga `p=0.96` (tetap ≥ 0.95 pada pin akhir).
+
+Bidang hidup yang ditambahkan (semua berbasis `--sc-p`, `--sc-mx/--sc-my`, atau
+jam gulir nyata tanpa loop idle baru): `.flow-figure__groove` berputar mengikuti
+`--exp-flow-p` + spotlight pointer pada foto Act 2, panel pembuka Act 3 larut
+pada `p=0.05..0.17` sebelum hurufnya terpotong di tepi kiri, gelombang kartu Act
+3 non-pusat beriak lewat `--exp-wave` hanya saat gulir bergerak, serta kilau
+spekular pointer pada piringan penutup Act 5. Semuanya statis pada reduced-motion.
+
 ### Arsip 3.15.25
 
 Tidak ada lagi ekor gelap kosong yang disengaja di Act 1 maupun Act 4: Act 1
@@ -92,3 +118,25 @@ WebP yang sama selama slide masuk/keluar di HP. Keheningan emosional (*hush*)
 berada pada komposisi Act 5 yang sengaja lapang setelah reveal singkat (460ms),
 bukan pada panggung kosong. Setiap posisi scroll lain tetap mengubah drift,
 parallax, rail, frame, fase alur, RPM, atau playhead.
+
+## Iterasi 2026-12-10 (v3.15.34) — Self-authored under explicit creative delegation
+
+- **Mandat pengguna:** "pakai kan repo github [nateherkai/scroll-craft] di atas
+  supaya web di atas makin hidup … cek hasilnya di [Vercel]". Dua situs sudah
+  memakai engine yang sama; keputusan polesan di bawah **keputusan penulis**
+  berbasis bukti contact sheet & harness resmi, tanpa menambah aset, autoplay,
+  atau dependensi baru.
+- **Feeling curve & puncak (dipertahankan):** recognition → tension → range →
+  needle-drop peak → hush; puncak tetap Act 4 (piringan, jarum turun, gelombang
+  tersusun + transport seek nyata). *Tell-someone:* "situs tempat guliranmu
+  menurunkan jarum dan bilah putar bawah benar-benar memindah halaman".
+- **Yang diperbaiki dari bukti:** (1) chip Act 1 tidak pernah mencapai puncak di
+  grid sampling & kehilangan transform cue karena berbagi elemen dengan paralaks;
+  (2) tiga frame ekor Act 4 kosong karena copy mati di `p=0.96..1` sebelum unpin;
+  (3) dua regresi gerak Home/Full Player (`v3.15.33`: kontras teks pil & posisi
+  ujung rel pil pertama, sisa inline swipe yang bergantung task `finish`);
+  (4) `/api/demo` 500 di Express 5 dan tautan/canonical/OG mengarah ke domain
+  `musicfyrik.web.id` yang mati (402 `DEPLOYMENT_DISABLED`).
+- **Silence yang disengaja:** Act 5 hush (satu kalimat, satu CTA, vinyl kecil)
+  tetap tenang; tidak ada rAF idle baru; reduced-motion/live-toggle lite tetap
+  statis dan final.

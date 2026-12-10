@@ -29,6 +29,7 @@ changes only grammar and world will fail it.
 | Build | Grammar | Nav treatment | Hero device | Act-sequence shape | Close pattern | Signature move | World | Port |
 |---|---|---|---|---|---|---|---|---|
 | `web` · Pendakian 2.023 mdpl | Chaptered editorial (card-stack chapters + pinned peak) | Sticky opaque top bar + walking theme-toggle stickman + bottom-left altimeter | 3D WebGL lanyard over topographic contour planes + ghost display type | 7 flow chapters → pinned cinematic ascent peak (`#ascent`, span 2.8) → contact basecamp | Split contact card + live summit basecamp readout (2.023 mdpl, WITA clock) | Scroll-scrubbed mountain traverse built from 5 real summits (`TEKS.hiking.peaks`) with altitude-mapped climber + draggable elevation rail | Generated dawn sea-of-clouds sky plate + SVG ridgeline + drifting mist | `/` (`index.html`) |
+| `/experience/` · Ruang dengar 33⅓ rpm | Rhythmic cutlist | Fixed wordmark + CTA header + fixed draggable 03:48 audio-transport bar + cue pins | Layered photographic listening-room planes with headline between them + floating now-playing chip | 5 cuts: quiet pin → document flow → sideways tracklist pan → 32-frame needle-drop scrub peak (dwell 0.30) → hush pin | Pinned single sentence + one CTA + small vinyl play/preview button + inline footer | Fixed audio-transport seek bar mapping page scroll to 03:48 track (drag, arrows, opt-in play walk) + scratchable Act 4 platter + opt-in Web Audio room spectrum | Dark warm-lamp turntable room plate, hero room photo, blurred decoded-frame echo canvas, conic groove rings | `/experience/` (portfolio mirror; source `rikimusicfy/public/experience/`) |
 
 ---
 
@@ -44,6 +45,12 @@ as a constraint, so writing them down is the whole point.
   with a bottom-left page altimeter and a walking stickman theme toggle. Future
   builds in this workspace must not reuse the mountain-ascent scrubber or the
   altimeter rail as their signature move.
+- **`/experience/`**: fixed bottom audio-transport bar that maps whole-document
+  scroll onto a 03:48 track (real drag/keyboard seek + opt-in 58 s walk + chapter
+  cue pins), paired with a 5-cut `pin → flow → pan → scrub → pin` needle-drop
+  sequence and fixed wordmark chrome. Differs from `web` on all 6 dimensions
+  (6/6 ≥ 4); future builds must not reuse the page-as-03:48-track transport bar
+  as their signature move.
 
 ---
 

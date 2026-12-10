@@ -2,26 +2,30 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<base href="/web-preview/experience/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0912">
 <title>rikimusicfy · ruang untuk musikmu</title>
+<link rel="canonical" href="https://protofolioriki.my.id/experience">
+<meta name="robots" content="noindex, follow">
 <meta name="description" content="Pengalaman scroll rikimusicfy: piringan berputar, jarum turun, dan halaman yang bergerak mengikuti lagu. Cari lagu, lirik tersinkron, chart, dan pustaka offline.">
 <link rel="icon" type="image/svg+xml" href="assets/rikimusicfy.svg">
-<link rel="stylesheet" href="scrollcraft.css">
-<link rel="stylesheet" href="theme.css?v=31530">
+<link rel="stylesheet" href="scrollcraft.css?v=20261210b">
+<link rel="stylesheet" href="theme.css?v=20261210b">
 </head>
 <body>
 
 <span data-sc-progress></span>
 <div class="sc-grain" aria-hidden="true"></div>
+<canvas class="room-motes" id="roomMotes" aria-hidden="true"></canvas>
 
 <header class="site-bar">
-  <a class="brand" href="https://musicfyrik.web.id/">
+  <a class="brand" href="https://rikimusicfy.vercel.app/">
     <img src="assets/rikimusicfy.svg" width="34" height="34" alt="">
     <span>rikimusicfy</span>
   </a>
   <span class="site-bar__side">ruang untuk musikmu</span>
-  <a class="site-bar__cta" href="https://musicfyrik.web.id/">Buka pemutar</a>
+  <a class="site-bar__cta" href="https://rikimusicfy.vercel.app/">Buka pemutar</a>
 </header>
 
 <main id="top">
@@ -39,7 +43,10 @@
              alt="Piringan hitam di atas meja putar, disinari lampu hangat di ruang yang gelap">
       </div>
       <div class="hero__disc" aria-hidden="true"></div>
-      <div class="hero__chip" data-sc-cue="0.47 0.94 0.18 0.12" data-sc-parallax="0.12" aria-hidden="true">
+      <!-- Cue memiliki opacity+transform elemen ini; bidang paralaks pointer/gulir
+           memakai properti individual `translate` di theme.css agar tidak saling
+           menimpa `style.transform`. Tahan penuh sampai unpin bersama Beat 2. -->
+      <div class="hero__chip" data-sc-cue="0.45 1.04 0.16 0.01" aria-hidden="true">
         <span class="hero__chip-disc"><i></i></span>
         <span class="hero__chip-copy">
           <span class="hero__chip-state">SEDANG BERPUTAR</span>
@@ -57,9 +64,12 @@
         <span class="hero__groove" aria-hidden="true"><i></i></span>
       </div>
 
-      <div class="sc-copy sc-copy--lead hero__copy hero__beat2" data-sc-cue="0.42 0.97 0.16 0.08" data-sc-rise="1.1">
+      <!-- to=1.04 + rOut=0.01 menaruh ramp keluar di p=1.0338 (di luar p yang di-clamp 0..1),
+           sehingga Beat 2 tetap tampil sampai panggung lepas pin dan terpotong bersih oleh
+           overflow:clip milik .sc-stage — bukan menghilang lebih awal dan menyisakan ruang gelap kosong. -->
+      <div class="sc-copy sc-copy--lead hero__copy hero__beat2" data-sc-cue="0.42 1.04 0.13 0.01" data-sc-rise="1.1">
         <p class="sc-label hero__eyebrow">SATU PUTARAN · EMPAT RITME</p>
-        <h2 class="sc-display sc-display--lg" data-sc-cue="0.43 0.95 0.16 0.09" data-sc-kinetic="lines">Dari lirik dekat sampai pustaka offline.</h2>
+        <h2 class="sc-display sc-display--lg" data-sc-cue="0.43 1.04 0.14 0.01" data-sc-kinetic="lines">Dari lirik dekat sampai pustaka offline.</h2>
         <p class="sc-lede hero__lede">Setiap sisi bergerak mengikuti guliran tanganmu, atau seret bilah putar di bawah untuk melompat ke babak mana pun.</p>
         <span class="hero__groove" aria-hidden="true"><i></i></span>
       </div>
@@ -80,9 +90,10 @@
           <li class="flow-beat"><span class="flow-beat__dot" aria-hidden="true"></span><span>Pustaka offline saat sinyal hilang</span></li>
         </ul>
       </div>
-      <figure class="flow-figure" data-sc-reveal="up" data-sc-reveal-at="0.04 0.36">
+      <figure class="flow-figure" data-sc-spotlight="" data-sc-reveal="up" data-sc-reveal-at="0.04 0.36">
         <img src="assets/hero-room.webp" width="960" height="540"
              alt="Jarum tonearm menyentuh alur piringan hitam di cahaya lampu">
+        <span class="flow-figure__groove" aria-hidden="true"></span>
         <figcaption>
           <span>Satu alur, banyak cerita</span>
           <span class="flow-figure__side">
@@ -183,7 +194,11 @@
               width="960" height="540" role="img"
               aria-label="Animasi piringan hitam berputar, jarum turun, dan gelombang suara tersusun mengikuti posisi scroll"></canvas>
       <div class="sc-scrim sc-scrim--band" aria-hidden="true"></div>
-      <div class="sc-copy sc-copy--trail peak__copy" data-sc-cue="0 0.97 0 0.08">
+      <!-- Sembunyi selama slide masuk (p=0), menyapa cepat setelah lock
+           (inEnd ≈ 0.0988) di zona aman di atas transport, lalu TAHAN 1 sampai
+           unpin (outStart = 1.0296 > 1) dan terpotong bersih oleh opaque stage
+           Act 5 — tanpa ekor panggung gelap kosong seperti pada cue to=1 lama. -->
+      <div class="sc-copy sc-copy--trail peak__copy" data-sc-cue="0 1.04 0.095 0.01">
         <p class="sc-label">JARUM TURUN</p>
         <h2 class="sc-display sc-display--lg">Scroll jadi tempo.</h2>
         <p class="sc-body">Tiap langkah menggerakkan piringan dan menyusun gelombang. Bilah di bawah ini benar-benar bisa digeser: tarik untuk loncat ke bagian mana pun dari halaman.</p>
@@ -204,10 +219,10 @@
         </div>
         <p class="sc-label">SIAP DIPUTAR</p>
         <h2 class="sc-display sc-display--lg">Pustakamu sudah menunggu.</h2>
-        <a class="cta" href="https://musicfyrik.web.id/" data-sc-magnet="0.24">Buka pemutar</a>
+        <a class="cta" href="https://rikimusicfy.vercel.app/" data-sc-magnet="0.24">Buka pemutar</a>
       </div>
       <footer class="foot">
-        <span>rikimusicfy · musik, lirik, dan pustakamu</span>
+        <span><a class="foot__portfolio" href="../">← Portfolio Riki</a> · rikimusicfy</span>
         <span>scrollcraft engine · MIT</span>
       </footer>
     </div>
@@ -220,10 +235,20 @@
      any act, and "play" walks the whole timeline. -->
 <div class="transport" id="transport">
   <button class="transport__toggle" id="transportToggle" type="button" aria-label="Putar jelajah halaman" aria-pressed="false">▶</button>
+  <button class="transport__sound" id="roomSoundBtn" type="button" aria-pressed="false" aria-label="Nyalakan musik ruang dengar" title="Musik ruang: mati">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M11 5 6 9H2v6h4l5 4V5z"/>
+      <path class="sound-wave" d="M15.5 8.5a5 5 0 0 1 0 7"/>
+      <path class="sound-wave sound-wave--wide" d="M18.5 5.5a9 9 0 0 1 0 13"/>
+      <path class="sound-off" d="m16 9 5 6m0-6-5 6"/>
+    </svg>
+    <span class="transport__sound-label">Suara</span>
+  </button>
   <button class="transport__cue" id="tCue" type="button" title="Lompat ke babak berikutnya" aria-label="Babak Intro. Lompat ke babak berikutnya">Intro</button>
   <span class="transport__time" id="tCur">00:00</span>
   <div class="transport__track" id="transportTrack" role="slider" tabindex="0"
        aria-label="Geser posisi halaman" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="transport__spectrum" id="transportSpectrum" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="transport__ticks" aria-hidden="true">
       <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
     </div>
@@ -238,10 +263,11 @@
     <button type="button" class="transport__cue-btn" data-cue-index="3" title="Jarum Turun">J</button>
     <button type="button" class="transport__cue-btn" data-cue-index="4" title="Pustaka">P</button>
   </div>
-  <a class="transport__link" href="https://musicfyrik.web.id/">Buka pemutar</a>
+  <a class="transport__link" href="https://rikimusicfy.vercel.app/">Buka pemutar</a>
 </div>
 
-<script src="scrollcraft.js"></script>
-<script src="experience.js"></script>
+<script src="scrollcraft.js?v=20261210b"></script>
+<script src="experience.js?v=20261210b"></script>
+<script src="room-living.js?v=20261210b"></script>
 </body>
 </html>

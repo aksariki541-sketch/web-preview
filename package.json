@@ -8,7 +8,10 @@
     "seo:setup": "cd tools && npm install",
     "build:seo": "node tools/prerender.mjs",
     "check:seo": "node tools/audit.mjs",
-    "test:motion": "node tools/verify-motion.mjs"
+    "test:motion": "node tools/verify-motion.mjs",
+    "test:experience": "node tools/verify-experience.mjs",
+    "test:sky": "node tools/verify-sky.mjs",
+    "test:living": "node tools/verify-living-refresh.mjs"
   },
   "devDependencies": {
     "jsdom": "^29.1.1"

@@ -144,9 +144,8 @@ window.TEKS = {
           "Portal informasi resmi SMP Negeri 4 Sigi Dolo berakreditasi A di Kabupaten Sigi, Sulawesi Tengah.",
         preview: "assets/previews/smpn4sigi.webp",
         href: "https://smpnegeri4sigi.my.id",
-        // Situs sedang 402 (DEPLOYMENT_DISABLED) selama akun Vercel diblokir:
-        // lencana LIVE tidak boleh tampil sampai situsnya benar-benar aktif.
-        live: false,
+        // Diverifikasi HTTP 200 pada 2026-12-10.
+        live: true,
         categories: ["web"],
         stack: ["HTML", "CSS", "JavaScript"],
       },
@@ -154,11 +153,13 @@ window.TEKS = {
         no: "04",
         title: "MusicfyRik",
         tag: "Web Music Player",
-        domain: "musicfyrik.web.id",
+        domain: "rikimusicfy.vercel.app",
         description:
-          "Aplikasi web pemutar musik digital dengan kategori suasana (Chill, Focus, Gaming) dan pemutar audio responsif.",
+          "Pemutar musik web dengan kategori suasana, lirik tersinkron, chart, dan pustaka offline — dilengkapi ruang dengar scroll.",
         preview: "assets/previews/musicfyrik.webp",
-        href: "https://musicfyrik.web.id",
+        href: "https://rikimusicfy.vercel.app",
+        // Diverifikasi HTTP 200 (v3.15.34) pada 2026-12-10.
+        live: true,
         categories: ["web"],
         stack: ["JavaScript", "Web Audio API", "CSS"],
       },
@@ -171,8 +172,8 @@ window.TEKS = {
           "Halaman portofolio pribadi berdesain editorial monokrom yang ringan dan terstruktur dengan modul data terpisah.",
         preview: "assets/previews/portfolio.webp",
         href: "https://protofolioriki.my.id",
-        // Ikut kena 402 DEPLOYMENT_DISABLED; ubah ke true begitu Vercel aktif lagi.
-        live: false,
+        // Vercel READY/PROMOTED, HTTP 200 pada 2026-12-10.
+        live: true,
         categories: ["web"],
         stack: ["Vanilla JS", "CSS Variables", "Vercel"],
         featuredWide: true,

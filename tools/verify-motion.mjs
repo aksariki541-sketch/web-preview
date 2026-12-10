@@ -64,6 +64,60 @@ try {
     check(await page.locator('.project-card:not([hidden])').count() === count, `${width}px: rapid filters restore all cards`);
     await page.screenshot({ path: resolve(output, `portfolio-${width}-projects.png`) });
 
+    // Bar elevasi <=1100px menempel rata di tepi bawah, tidak menabrak tombol
+    // back-to-top, dan menepi penuh saat kartu Basecamp #contact tampil.
+    await page.evaluate(() => {
+      const el = document.querySelector('#christy');
+      window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + 140, behavior: 'instant' });
+    });
+    await page.waitForFunction(() => {
+      const alt = document.getElementById('altimeter');
+      return alt.classList.contains('is-live') && Number(getComputedStyle(alt).opacity) > 0.99;
+    }, null, { timeout: 4000 });
+    const dock = await page.evaluate(() => {
+      const alt = document.getElementById('altimeter');
+      const ar = alt.getBoundingClientRect();
+      const bt = document.getElementById('back-top');
+      const br = bt.getBoundingClientRect();
+      const btShown = bt.classList.contains('visible') && Number(getComputedStyle(bt).opacity) > 0.9;
+      const rail = document.getElementById('alt-rail').getBoundingClientRect();
+      return {
+        ar: { left: ar.left, right: ar.right, top: ar.top, bottom: ar.bottom, h: ar.height },
+        opacity: Number(getComputedStyle(alt).opacity),
+        brBottom: br.bottom, btShown, railW: rail.width, railH: rail.height, vh: innerHeight, vw: innerWidth
+      };
+    });
+    check(dock.opacity > 0.99, `${width}px: altimeter live while reading #christy`);
+    if (width <= 1100) {
+      check(Math.abs(dock.ar.left) <= 1 && Math.abs(dock.ar.right - dock.vw) <= 1 && Math.abs(dock.ar.bottom - dock.vh) <= 1 && dock.ar.h <= 44,
+        `${width}px: altimeter docks as slim bottom bar instead of covering card copy`);
+      check(!dock.btShown || dock.brBottom <= dock.ar.top + 1, `${width}px: back-to-top clears docked altimeter`);
+      check(dock.railW >= 52 && dock.railH >= 26, `${width}px: docked elevation rail has a generous touch target`);
+    } else {
+      check(dock.ar.left >= 16 && dock.ar.bottom <= dock.vh - 14, `${width}px: wide desktop keeps floating altimeter pill`);
+    }
+    await page.evaluate(() => {
+      const el = document.querySelector('#contact .contact-summit');
+      const r = el.getBoundingClientRect();
+      window.scrollTo({ top: r.top + scrollY - (innerHeight - r.height) / 2, behavior: 'instant' });
+    });
+    await page.waitForFunction(() => {
+      const alt = document.getElementById('altimeter');
+      return document.body.classList.contains('is-at-basecamp') &&
+        Number(getComputedStyle(alt).opacity) === 0 &&
+        alt.getBoundingClientRect().top >= innerHeight + 8;
+    }, null, { timeout: 4000 });
+    const basecampDock = await page.evaluate(() => {
+      const alt = document.getElementById('altimeter');
+      const ar = alt.getBoundingClientRect();
+      return {
+        atBasecamp: document.body.classList.contains('is-at-basecamp'),
+        top: ar.top, opacity: Number(getComputedStyle(alt).opacity), vh: innerHeight
+      };
+    });
+    check(basecampDock.atBasecamp && basecampDock.opacity === 0 && basecampDock.top >= basecampDock.vh - 1,
+      `${width}px: altimeter tucks away at Basecamp so it never covers 2.023 MDPL summit card`);
+
     await page.emulateMedia({ reducedMotion: 'reduce' });
     try {
       await page.waitForFunction(() => ScrollCraft.instances.length === 0, null, { timeout: 5000 });
@@ -107,12 +161,33 @@ try {
 
   // Lapisan hidup (scrollcraft-living.js): ground per seksi, jejak timeline,
   // dan angka mdpl yang tumbuh bersama bar elevasinya.
+  const demoMp3 = readFileSync(resolve(root, 'assets/audio/musicfyrik-demo.mp3'));
   for (const reducedMotion of ['no-preference', 'reduce']) {
     const livingContext = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion });
-    // Simulasikan produksi saat ini: /api/demo menolak origin luar (403).
-    await livingContext.route('https://musicfyrik.web.id/api/demo*', route => route.fulfill({
-      status: 403, contentType: 'application/json', body: '{"status":false,"code":"CROSS_ORIGIN_DENIED"}'
-    }));
+    const streamRequests = [];
+    livingContext.on('request', req => { if (req.url().includes('/api/demo')) streamRequests.push(req.url()); });
+    // Simulasikan /api/demo produksi (v3.15.34 bundel, Range + CORS CORS-clean
+    // sehingga createMediaElementSource benar-benar membaca sampel frekuensi).
+    await livingContext.route('https://rikimusicfy.vercel.app/api/demo*', route => {
+      const range = route.request().headers()['range'];
+      const m = range && /^bytes=(\d+)-(\d*)$/.exec(range);
+      const start = m ? Number(m[1]) : 0;
+      const end = m && m[2] ? Math.min(Number(m[2]), demoMp3.length - 1) : demoMp3.length - 1;
+      const headers = {
+        'content-type': 'audio/mpeg',
+        'access-control-allow-origin': '*',
+        'accept-ranges': 'bytes',
+        'x-demo-source': 'bundled'
+      };
+      if (m) {
+        return route.fulfill({
+          status: 206,
+          headers: { ...headers, 'content-range': `bytes ${start}-${end}/${demoMp3.length}` },
+          body: demoMp3.subarray(start, end + 1)
+        });
+      }
+      return route.fulfill({ status: 200, headers, body: demoMp3 });
+    });
     const living = await open(livingContext);
     const label = reducedMotion === 'reduce' ? 'reduced-motion living' : 'living';
     const livingErrors = [];
@@ -120,26 +195,93 @@ try {
     const realHeights = await living.evaluate(() => TEKS.hiking.peaks.map(peak => parseInt(String(peak.height).replace(/\D/g, ''), 10)).join());
     const top = await living.evaluate(() => PortfolioLiving.getState());
     check(top.grounds === 8, `${label}: eight section grounds registered`);
+    const tlHeading = await living.evaluate(async () => {
+      const sec = document.querySelector('#timeline');
+      window.scrollTo({ top: sec.getBoundingClientRect().top + scrollY - innerHeight * 0.62, behavior: 'instant' });
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await new Promise(r => setTimeout(r, 120));
+      const el = document.querySelector('#timeline-heading');
+      return {
+        kinetic: el.getAttribute('data-sc-kinetic'),
+        reveal: el.getAttribute('data-sc-reveal'),
+        clip: getComputedStyle(el).clipPath,
+        masks: Array.from(el.querySelectorAll('.sc-split')).map(w => getComputedStyle(w).overflow),
+        text: el.textContent.replace(/\s+/g, ' ').trim()
+      };
+    });
+    check(tlHeading.kinetic === 'words' && !tlHeading.reveal && tlHeading.text === 'PERJALANAN BELAJAR' && tlHeading.clip === 'none' &&
+      (reducedMotion === 'reduce' || (tlHeading.masks.length === 2 && tlHeading.masks.every(o => o === 'hidden'))),
+      `${label}: wrapped #timeline heading reveals per word mask, never cross-line clip slices`);
+    if (reducedMotion !== 'reduce') {
+      const tlLate = await living.evaluate(async () => {
+        const sec = document.querySelector('#timeline');
+        window.scrollTo({ top: sec.getBoundingClientRect().top + scrollY - innerHeight * 0.15, behavior: 'instant' });
+        await new Promise(r => setTimeout(r, 260));
+        return {
+          p: Number(sec.style.getPropertyValue('--sc-p') || 0),
+          words: Array.from(document.querySelectorAll('#timeline-heading .sc-split__i')).map(w => ({
+            op: Number(getComputedStyle(w).opacity),
+            ty: new DOMMatrixReadOnly(getComputedStyle(w).transform === 'none' ? 'matrix(1,0,0,1,0,0)' : getComputedStyle(w).transform).m42
+          }))
+        };
+      });
+      check(tlLate.p > 0.35 && tlLate.words.length === 2 && tlLate.words.every(w => w.op === 1 && Math.abs(w.ty) < 0.05),
+        `${label}: #timeline heading holds fully visible late in the chapter (enter+hold cue)`);
+    }
     await living.evaluate(() => window.scrollTo({ top: document.querySelector('#projects').getBoundingClientRect().top + scrollY - 40, behavior: 'instant' }));
     await living.waitForTimeout(700);
     const middle = await living.evaluate(() => PortfolioLiving.getState());
     check(middle.ground && middle.ground !== top.ground, `${label}: page ground follows the section being read`);
     check(await living.evaluate(() => getComputedStyle(document.body).backgroundColor === PortfolioLiving.getState().ground), `${label}: body paints the live ground`);
 
-    // Mini-player: metadata malas otomatis jatuh ke MP3 lokal saat stream 403,
-    // menampilkan durasi nyata & label jujur tanpa pernah autoplay.
+    // Mini-player: stream /api/demo MusicfyRik produksi dicoba lebih dulu tanpa
+    // autoplay; durasi nyata, label host sumber jujur, tautan app aktif.
     await living.waitForFunction(() => {
       const m = PortfolioLiving.getState().musicDemo;
-      return m.source === 'fallback' && m.duration > 0;
-    }, null, { timeout: 6000 });
+      return m.source === 'stream' && m.duration > 0;
+    }, null, { timeout: 8000 });
+    check(streamRequests.length > 0 && streamRequests.every(u => u.startsWith('https://rikimusicfy.vercel.app/api/demo')),
+      `${label}: demo player requests live MusicfyRik /api/demo stream first`);
     const md = await living.evaluate(() => ({
       ...PortfolioLiving.getState().musicDemo,
       time: document.querySelector('.music-demo .md-time').textContent,
       paused: document.querySelector('.music-demo audio').paused,
       playing: document.querySelector('.music-demo').getAttribute('data-playing')
     }));
-    check(md.duration > 1 && !md.time.startsWith('0:00 / 0:00'), `${label}: demo player resolves real duration via local fallback`);
-    check(md.paused && md.playing === 'false' && /Cuplikan lokal/.test(md.label), `${label}: demo player labels fallback honestly without autoplay`);
+    check(md.duration > 1 && !md.time.startsWith('0:00 / 0:00'), `${label}: demo player resolves real duration from stream`);
+    check(md.paused && md.playing === 'false' && /Streaming dari rikimusicfy\.vercel\.app/.test(md.label), `${label}: demo player labels live stream honestly without autoplay`);
+    check(md.appHref === 'https://rikimusicfy.vercel.app', `${label}: music demo app link points to live MusifyRik deployment`);
+    check(md.roomHref === 'experience', `${label}: music demo links to the portfolio experience`);
+
+    // Putar stream contoh setelah interaksi nyata: Web Audio menggerakkan
+    // equalizer hanya saat dimainkan, lalu melepas loop saat pause. Pada mode
+    // reduced-motion, audio tetap bisa dipakai tanpa animasi spektrum.
+    await living.locator('.music-demo .md-btn').click();
+    await living.waitForFunction(() => PortfolioLiving.getState().musicDemo.playing === 'true', null, { timeout: 10000 });
+    await living.waitForTimeout(350);
+    const spectrum = await living.evaluate(() => ({
+      state: PortfolioLiving.getState().musicDemo,
+      cardSounding: PortfolioLiving.getState().soundingProject,
+      cardBars: Array.from(document.querySelectorAll('.project-card.is-sounding .ra-card-eq i')).map(bar => bar.style.transform),
+      bars: Array.from(document.querySelectorAll('.music-demo .md-eq i')).map(bar => ({
+        transform: bar.style.transform,
+        animation: getComputedStyle(bar).animationName
+      }))
+    }));
+    if (reducedMotion === 'reduce') {
+      check(!spectrum.state.spectrumActive && spectrum.bars.every(bar => bar.animation === 'none'), `${label}: demo player stays visually still`);
+      check(!spectrum.cardSounding && spectrum.cardBars.length === 0, `${label}: MusicfyRik project card stays still in reduced motion`);
+    } else {
+      check(spectrum.state.spectrumActive && spectrum.bars.every(bar => bar.transform.startsWith('scaleY(')), `${label}: demo player spectrum follows real audio`);
+      check(new Set(spectrum.bars.map(bar => bar.transform)).size > 1, `${label}: demo spectrum has varied frequency heights`);
+      check(spectrum.cardSounding && spectrum.cardBars.length === 6 && new Set(spectrum.cardBars).size > 1,
+        `${label}: MusicfyRik project card echoes real audio spectrum while playing`);
+      await living.screenshot({ path: resolve(output, 'portfolio-music-demo.png') });
+    }
+    await living.locator('.music-demo .md-btn').click();
+    await living.waitForFunction(() => PortfolioLiving.getState().musicDemo.playing === 'false');
+    check(!(await living.evaluate(() => PortfolioLiving.getState().musicDemo.spectrumActive)), `${label}: demo spectrum stops when paused`);
+    check(!(await living.evaluate(() => PortfolioLiving.getState().soundingProject)), `${label}: MusicfyRik project card echo stops when paused`);
 
     // Garis nav aktif: mendarat pas di link seksi tanpa garis ::after ganda.
     await living.waitForFunction(() => {
@@ -181,6 +323,152 @@ try {
     } else {
       check(top.peaks.every(value => value === 0) && top.reached === 0, `${label}: heights and trail wait for the reader`);
     }
+
+    // Regresi #hiking: angka mdpl & bar elevasi harus sudah mencapai nilai asli
+    // saat kartu berada di zona baca (bukan baru penuh setelah keluar layar).
+    await living.evaluate(() => {
+      const el = document.querySelector('#hiking');
+      // Top kartu di 40% layar: baris Pokura sudah melewati garis baca 62%
+      // dan seluruh daftar puncak terbaca di dalam viewport.
+      window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * 0.4, behavior: 'instant' });
+    });
+    await living.waitForTimeout(220);
+    const hikingRead = await living.evaluate(() => ({
+      peaks: PortfolioLiving.getState().peaks,
+      widths: Array.from(document.querySelectorAll('.peak-bar span')).map((bar, i) => {
+        const m = new DOMMatrixReadOnly(getComputedStyle(bar).transform);
+        const ratio = bar.getBoundingClientRect().width / Math.max(bar.parentElement.getBoundingClientRect().width, 1);
+        return {
+          scaleX: m.a,
+          ratio,
+          expected: parseFloat(TEKS.hiking.peaks[i].width) / 100
+        };
+      })
+    }));
+    check(hikingRead.peaks.join() === realHeights, `${label}: centered #hiking reads exact real mdpl values while visible`);
+    check(hikingRead.widths.every(w => Math.abs(w.scaleX - 1) < 0.015 && Math.abs(w.ratio - w.expected) < 0.015),
+      `${label}: centered #hiking bars are fully drawn at their true proportional widths while visible`);
+
+    // Regresi jendela proyek: tiap kartu punya paralaks sendiri berdasarkan
+    // posisi kartu di viewport (bukan satu --ra-proj-p serentak), bergerak saat
+    // digulir, dan kembali netral pada reduced-motion.
+    const thumbSample = () => living.evaluate(() => Array.from(document.querySelectorAll('#projects .project-card:not([hidden])'))
+      .map((card, idx) => ({ card, idx, r: card.getBoundingClientRect() }))
+      .filter(({ r }) => r.height > 0 && r.bottom > innerHeight * 0.18 && r.top < innerHeight * 0.85)
+      .map(({ card, idx, r }) => {
+        const img = card.querySelector('.project-thumb img');
+        const tr = card.querySelector('.project-thumb').getBoundingClientRect();
+        const ir = img.getBoundingClientRect();
+        const center = (r.top + r.height * 0.5) / innerHeight;
+        const rawExpected = Math.max(-1, Math.min(1, (0.5 - center) * 2));
+        return {
+          idx,
+          center,
+          expected: rawExpected,
+          p: Number(card.style.getPropertyValue('--ra-thumb-p') || 0),
+          // Offset pusat gambar di dalam bingkainya (piksel nyata hasil gabungan
+          // scale + translate individual, bukan hanya properti `transform`).
+          offsetY: (ir.top + ir.height / 2) - (tr.top + tr.height / 2),
+          overscan: Math.max(0, (ir.height - tr.height) / 2),
+          scaleY: ir.height / Math.max(tr.height, 1)
+        };
+      }));
+    await living.evaluate(() => {
+      const el = document.querySelector('#projects');
+      window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * 0.05, behavior: 'instant' });
+    });
+    await living.waitForTimeout(220);
+    if (reducedMotion === 'reduce') {
+      const stillThumbs = await thumbSample();
+      check(stillThumbs.every(t => t.p === 0 && Math.abs(t.scaleY - 1) < 0.01 && Math.abs(t.offsetY) < 0.75),
+        `${label}: reduced-motion keeps per-card thumbnail parallax neutral`);
+    } else {
+      // Cari posisi gulir di mana minimal dua baris kartu terlihat bersamaan
+      // dengan pusat vertikal yang berbeda (agar keterpisahan kedalaman terbukti).
+      let beforeThumbs = await thumbSample();
+      for (let step = 0; step < 5; step++) {
+        const cs = beforeThumbs.map(t => t.center);
+        if (cs.length >= 2 && Math.max(...cs) - Math.min(...cs) > 0.18) break;
+        await living.evaluate(() => window.scrollBy({ top: 140, behavior: 'instant' }));
+        await living.waitForTimeout(180);
+        beforeThumbs = await thumbSample();
+      }
+      const ps = beforeThumbs.map(t => t.p);
+      check(beforeThumbs.length >= 2 && Math.abs(Math.max(...ps) - Math.min(...ps)) > 0.15,
+        `${label}: visible project thumbnails have independent per-card parallax`);
+      check(beforeThumbs.every(t => Math.abs(t.p - t.expected) < 0.03),
+        `${label}: each thumbnail parallax follows its own viewport center, not one lockstep act progress`);
+      check(beforeThumbs.every(t => t.scaleY >= 1.10 && Math.abs(t.offsetY) <= t.overscan + 0.5),
+        `${label}: project thumbnails keep overscan so frame edges never show`);
+      await living.evaluate(() => window.scrollBy({ top: 160, behavior: 'instant' }));
+      await living.waitForTimeout(200);
+      const afterThumbs = await thumbSample();
+      check(afterThumbs.some(t => {
+        const prev = beforeThumbs.find(b => b.idx === t.idx);
+        return prev && Math.abs(t.offsetY - prev.offsetY) > 1;
+      }), `${label}: project thumbnail parallax shifts rendered pixels inside the frame on scroll`);
+
+      // Regresi umpan balik transform: saat kartu masih setengah masuk
+      // (0 < --ra-card-in < 1), --ra-thumb-p harus monoton naik dan persis
+      // mengikuti pusat slot layout, bukan rect yang bergeser oleh translate/rotate.
+      let prevP = -Infinity;
+      let sawMidEntrance = false;
+      let entranceExact = true;
+      let entranceMonotonic = true;
+      const projTop = await living.evaluate(() => {
+        let y = 0, n = document.querySelector('#projects');
+        while (n) { y += n.offsetTop || 0; n = n.offsetParent; }
+        return y;
+      });
+      for (let y = projTop - 780; y <= projTop + 120; y += 40) {
+        const sample = await living.evaluate(async (top) => {
+          window.scrollTo({ top, behavior: 'instant' });
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+          const card = document.querySelector('#projects .project-card:not([hidden])');
+          let ly = 0, n = card;
+          while (n) { ly += n.offsetTop || 0; n = n.offsetParent; }
+          const lh = card.offsetHeight;
+          const rTop = ly - scrollY;
+          const center = (rTop + lh * 0.5) / innerHeight;
+          const expected = Math.max(-1, Math.min(1, (0.5 - center) * 2));
+          const p = Number(card.style.getPropertyValue('--ra-thumb-p') || 0);
+          const tin = Number(card.style.getPropertyValue('--ra-card-in') || 1);
+          return { p, expected, tin, rTop, vh: innerHeight };
+        }, y);
+        if (sample.rTop > sample.vh + 140) continue;
+        if (Math.abs(sample.p - sample.expected) > 0.005) entranceExact = false;
+        if (sample.p + 0.002 < prevP) entranceMonotonic = false;
+        prevP = sample.p;
+        if (sample.tin > 0.02 && sample.tin < 0.98) sawMidEntrance = true;
+      }
+      check(sawMidEntrance, `${label}: entrance regression samples mid-flight card (0 < --ra-card-in < 1)`);
+      check(entranceExact, `${label}: mid-entrance thumbnail parallax matches untransformed layout center without feedback`);
+      check(entranceMonotonic, `${label}: mid-entrance thumbnail parallax advances monotonically without oscillation`);
+    }
+
+    // Regresi overscan foto About: di seluruh perjalanan gulir #about, foto
+    // tidak pernah meninggalkan celah warna latar di tepi bingkai .profile-frame.
+    let aboutCovers = true;
+    for (const ratio of [0.82, 0.5, 0.22]) {
+      await living.evaluate(r => {
+        const el = document.querySelector('#about');
+        window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * r, behavior: 'instant' });
+      }, ratio);
+      await living.waitForTimeout(180);
+      const covers = await living.evaluate(() => {
+        const frame = document.querySelector('.profile-frame');
+        const f = frame.getBoundingClientRect();
+        const cs = getComputedStyle(frame);
+        const bw = parseFloat(cs.borderLeftWidth) || 0;
+        const bh = parseFloat(cs.borderTopWidth) || 0;
+        const p = document.querySelector('.profile-photo').getBoundingClientRect();
+        return p.top <= f.top + bh + 0.6 && p.bottom >= f.bottom - bh - 0.6 &&
+          p.left <= f.left + bw + 0.6 && p.right >= f.right - bw - 0.6;
+      });
+      if (!covers) aboutCovers = false;
+    }
+    check(aboutCovers, `${label}: about photo overscan covers its frame across the whole scroll range`);
+
     await living.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
     await living.waitForTimeout(1800);
     const end = await living.evaluate(() => PortfolioLiving.getState());
@@ -319,6 +607,26 @@ try {
     check(livingErrors.length === 0, `${label}: no browser runtime errors`);
     await livingContext.close();
   }
+
+  // Bila endpoint /api/demo produksi menolak (403), kode asli (tanpa patch
+  // berkas) otomatis jatuh ke cuplikan lokal, memperbarui label jujur, dan tetap
+  // bisa diputar normal setelah klik.
+  const streamCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await streamCtx.route('https://rikimusicfy.vercel.app/api/demo*', route => route.fulfill({
+    status: 403, contentType: 'application/json', body: '{"status":false}'
+  }));
+  const streamPage = await open(streamCtx);
+  await streamPage.evaluate(() => window.scrollTo({ top: document.querySelector('#projects').getBoundingClientRect().top + scrollY - 40, behavior: 'instant' }));
+  await streamPage.waitForFunction(() => {
+    const m = PortfolioLiving.getState().musicDemo;
+    return m.source === 'fallback' && m.duration > 1;
+  }, null, { timeout: 8000 });
+  check(/Cuplikan lokal/.test(await streamPage.locator('.music-demo .md-sub').textContent()),
+    'demo player: 403 stream updates label to local fallback honestly');
+  await streamPage.locator('.music-demo .md-btn').click();
+  await streamPage.waitForFunction(() => PortfolioLiving.getState().musicDemo.playing === 'true', null, { timeout: 8000 });
+  check(true, 'demo player: rejected remote stream (403) falls back to local audio and plays on click');
+  await streamCtx.close();
 
   const staticContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const staticPage = await staticContext.newPage();

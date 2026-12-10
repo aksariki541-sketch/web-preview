@@ -10,7 +10,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://protofolioriki.my.id/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -47,6 +47,17 @@
       <image:loc>https://protofolioriki.my.id/assets/previews/portfolio.webp</image:loc>
       <image:title>Portfolio Riki Aksa</image:title>
       <image:caption>Halaman portofolio pribadi berdesain editorial monokrom.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://protofolioriki.my.id/experience</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://protofolioriki.my.id/experienceassets/hero-room.webp</image:loc>
+      <image:title>MusicfyRik — Ruang untuk musikmu</image:title>
+      <image:caption>Pengalaman scroll MusicfyRik dengan piringan, lirik, dan transport interaktif.</image:caption>
     </image:image>
   </url>
 </urlset>

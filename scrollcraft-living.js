@@ -43,6 +43,8 @@
   let focusItems = [];
   let twoColAct = null;
   let aboutSection = null;
+  let hikingCard = null;
+  let peakEntryP = 1;
   let projectsSection = null;
   let activeCommand = "";
   let previewBodyEl = null;
@@ -53,6 +55,13 @@
   let ambientGlowEl = null;
   let heroPointerBound = false;
   let projectCards = [];
+  let cardLayoutDirty = true;
+  let cardHiddenObserver = null;
+  let cardResizeObserver = null;
+  const cardLayoutCache = new Map();
+  let musicProjectCard = null;
+  let musicProjectEq = null;
+  let musicProjectBars = [];
   let cmdDemoTimer = 0;
   let cmdDemoIndex = 0;
   let cmdDemoVisible = false;
@@ -60,6 +69,7 @@
   let cmdDemoObserver = null;
   let cmdDemoActive = false;
   let chromeHeader = null;
+  let headerNight = false;
   let chromeHeads = [];
   let ridgeWrap = null;
   let ridgeLine = null;
@@ -78,6 +88,7 @@
   let contactSection = null;
   let summitCard = null;
   let atSummit = false;
+  let atBasecamp = false;
   let heroSection = null;
   let ascentSection = null;
   let ascentStage = null;
@@ -493,6 +504,7 @@
 
   /* --------------------------------------------------------- jam WITA -- */
   let clockTimer = 0;
+  let summitSkyPhase = "";
 
   function setupSummitClock() {
     const summit = document.querySelector(".contact-summit");
@@ -505,12 +517,34 @@
     el.setAttribute("aria-hidden", "true");
 
     // Catatan kaki basecamp: keterangan di kiri, stempel waktu hidup di kanan.
+    const summitBody = note.parentElement;
     const foot = document.createElement("div");
     foot.className = "cs-foot";
-    note.parentElement.insertBefore(foot, note);
+    summitBody.insertBefore(foot, note);
     foot.append(note, el);
 
+    // Tombol kembali ke puncak: menutup lingkaran perjalanan dari Basecamp
+    // menuju fajar 2.023 mdpl tanpa mengubah HTML statis hasil prerender SEO.
+    if (!summitBody.querySelector(".cs-revisit")) {
+      const revisit = document.createElement("button");
+      revisit.type = "button";
+      revisit.className = "cs-revisit";
+      revisit.innerHTML = '<span class="cs-revisit-arrow" aria-hidden="true">↗</span><span>Kunjungi puncak 2.023 mdpl</span>';
+      revisit.setAttribute("aria-label", "Gulir kembali ke puncak Telaga Angin 2.023 mdpl pada babak pendakian");
+      revisit.addEventListener("click", () => {
+        if (!ascentSection) return;
+        const vh = window.innerHeight || 1;
+        const travel = ascentSection.offsetHeight - vh;
+        const top = ascentSection.getBoundingClientRect().top + window.scrollY;
+        const target = travel > 24 ? top + travel : top;
+        window.scrollTo({ top: target, behavior: reduceQuery.matches ? "auto" : "smooth" });
+        kick();
+      });
+      summitBody.insertBefore(revisit, foot);
+    }
+
     let format;
+    let hourFormat;
     try {
       format = new Intl.DateTimeFormat("id-ID", {
         timeZone: "Asia/Makassar",
@@ -519,12 +553,38 @@
         second: "2-digit",
         hour12: false,
       });
+      hourFormat = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Makassar",
+        hour: "numeric",
+        hour12: false,
+      });
     } catch (_) {
       format = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit" });
+      hourFormat = new Intl.DateTimeFormat("en-US", { hour: "numeric", hour12: false });
     }
 
+    // Fase langit Basecamp mengikuti jam WITA asli dan diperbarui pada tick
+    // jam yang sudah ada (nol rAF / nol interval tambahan).
+    const phaseLabel = { dawn: "fajar", day: "terang", dusk: "senja", night: "malam" };
+    const phaseForHour = (h) => {
+      if (h >= 5 && h < 8) return "dawn";
+      if (h >= 8 && h < 16) return "day";
+      if (h >= 16 && h < 19) return "dusk";
+      return "night";
+    };
+
     const paintClock = () => {
-      el.textContent = "WITA " + format.format(new Date()).replace(/\./g, ":");
+      const now = new Date();
+      el.textContent = "WITA " + format.format(now).replace(/\./g, ":");
+      let hour = now.getHours();
+      try { hour = Number(hourFormat.format(now)); } catch (_) {}
+      if (!Number.isFinite(hour)) hour = now.getHours();
+      const phase = phaseForHour(((Math.floor(hour) % 24) + 24) % 24);
+      if (phase !== summitSkyPhase) {
+        summitSkyPhase = phase;
+        summit.dataset.skyPhase = phase;
+        el.title = "Waktu Indonesia Tengah · langit " + phaseLabel[phase];
+      }
     };
     paintClock();
     if (!clockTimer) clockTimer = window.setInterval(paintClock, 1000);
@@ -534,14 +594,15 @@
   // Contoh audio dari proyek MusicfyRik. Pemutar tidak pernah autoplay:
   // suara hanya keluar setelah tombol ditekan, dan selalu bisa dihentikan.
   const MUSIC_DEMO = {
-    // Sumber streaming contoh lagu (/api/demo di aplikasi MusicfyRik),
-    // dicoba berurutan. Yang pertama hidup akan dipakai.
-    streams: [
-      "https://musicfyrik.web.id/api/demo",
-    ],
-    // Cadangan terakhir: cuplikan lokal di repo ini.
+    // Streaming contoh langsung dari MusicfyRik produksi (/api/demo di v3.15.34+:
+    // mode bundel Range 200/206 + CORS khusus origin portfolio). Dicoba lebih
+    // dulu; bila gagal jaringan/CORS/non-audio otomatis jatuh ke cuplikan lokal
+    // tanpa autoplay, dan label sumber selalu mengikuti host yang benar-benar
+    // mengalirkan byte.
+    streams: ["https://rikimusicfy.vercel.app/api/demo"],
+    // Cadangan satu-origin bila endpoint produksi tidak tersedia.
     fallback: "assets/audio/musicfyrik-demo.mp3",
-    app: "https://musicfyrik.web.id",
+    app: "https://rikimusicfy.vercel.app",
     title: "Contoh lagu · MusicfyRik",
     sub: "Streaming dari server MusicfyRik",
     subFallback: "Cuplikan lokal · MusicfyRik",
@@ -585,36 +646,48 @@
         '<span class="md-icon md-icon-pause">' + svgIcon("M7 5h3.5v14H7zM13.5 5H17v14h-3.5z") + "</span>" +
       "</button>" +
       '<div class="md-meta"><span class="md-title"></span><span class="md-sub"></span></div>' +
-      '<div class="md-eq" aria-hidden="true"><i></i><i></i><i></i></div>' +
+      '<div class="md-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
       '<input class="md-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Posisi audio contoh">' +
       '<span class="md-time" aria-hidden="true">0:00</span>' +
-      '<a class="md-link" target="_blank" rel="noopener noreferrer">Buka app <span aria-hidden="true">↗</span></a>';
+      '<div class="md-links">' +
+        '<a class="md-link md-link--room" href="experience" aria-label="Buka pengalaman scroll MusicfyRik">Ruang dengar <span aria-hidden="true">→</span></a>' +
+        '<a class="md-link md-link--app" target="_blank" rel="noopener noreferrer">Buka app <span aria-hidden="true">↗</span></a>' +
+      '</div>';
 
+    const punyaStream = MUSIC_DEMO.streams.length > 0;
     const audio = document.createElement("audio");
     audio.preload = "none";
-    audio.src = MUSIC_DEMO.streams[0];
-    audio.dataset.source = "stream";
+    audio.crossOrigin = "anonymous";
+    audio.src = punyaStream ? MUSIC_DEMO.streams[0] : MUSIC_DEMO.fallback;
+    audio.dataset.source = punyaStream ? "stream" : "fallback";
     box.append(audio);
     anchor.insertAdjacentElement("afterend", box);
     musicDemoBox = box;
     musicDemoAudio = audio;
 
     box.querySelector(".md-title").textContent = MUSIC_DEMO.title;
-    box.querySelector(".md-sub").textContent = labelSumber(MUSIC_DEMO.streams[0]);
-    const link = box.querySelector(".md-link");
+    box.querySelector(".md-sub").textContent = punyaStream
+      ? labelSumber(MUSIC_DEMO.streams[0])
+      : MUSIC_DEMO.subFallback;
+    const link = box.querySelector(".md-link--app");
     link.href = MUSIC_DEMO.app;
 
     const btn = box.querySelector(".md-btn");
     const seek = box.querySelector(".md-seek");
     const time = box.querySelector(".md-time");
     const subEl = box.querySelector(".md-sub");
+    const eqBars = Array.from(box.querySelectorAll(".md-eq i"));
+    let audioCtx = null;
+    let analyser = null;
+    let freqData = null;
+    let spectrumRaf = 0;
     let failed = false;
 
     // Endpoint streaming bisa gagal (jaringan, blokir, atau belum tayang).
     // Urutannya: sumber streaming berikutnya → berkas lokal. Masing-masing
     // dicoba sekali, supaya pemutar tidak pernah berputar tanpa suara.
     let indeksSumber = 0;
-    let pakaiBerkasLokal = false;
+    let pakaiBerkasLokal = !punyaStream;
 
     const keCadangan = () => {
       if (indeksSumber + 1 < MUSIC_DEMO.streams.length) {
@@ -649,6 +722,95 @@
       paintTime();
     };
 
+    // Visualizer memakai energi frekuensi audio sungguhan. Bila Web Audio
+    // tidak tersedia, equalizer kembali ke animasi CSS dekoratif tanpa suara
+    // atau kontrol yang terpengaruh. Loop berhenti total saat pause/reduced motion.
+    const clearSpectrum = () => {
+      if (spectrumRaf) window.cancelAnimationFrame(spectrumRaf);
+      spectrumRaf = 0;
+      box.classList.remove("is-spectrum");
+      box.style.setProperty("--md-level", "0");
+      eqBars.forEach((bar) => bar.style.removeProperty("transform"));
+      if (musicProjectCard) musicProjectCard.classList.remove("is-sounding");
+      if (musicProjectEq) musicProjectEq.style.setProperty("--ra-md-level", "0");
+      musicProjectBars.forEach((bar) => bar.style.removeProperty("transform"));
+    };
+
+    const bandHeights = (count) => {
+      const out = new Array(count);
+      for (let index = 0; index < count; index += 1) {
+        const start = Math.floor((index * freqData.length) / count);
+        const end = Math.max(start + 1, Math.floor(((index + 1) * freqData.length) / count));
+        let energy = 0;
+        for (let i = start; i < end && i < freqData.length; i += 1) energy += freqData[i];
+        const level = energy / Math.max(1, Math.min(end, freqData.length) - start) / 255;
+        out[index] = { level, height: 0.2 + Math.pow(level, 0.68) * 0.8 };
+      }
+      return out;
+    };
+
+    const paintSpectrum = () => {
+      spectrumRaf = 0;
+      if (!analyser || !freqData || audio.paused || audio.ended || reduceQuery.matches || document.hidden) {
+        clearSpectrum();
+        return;
+      }
+      analyser.getByteFrequencyData(freqData);
+      const heights = bandHeights(eqBars.length);
+      let sum = 0;
+      eqBars.forEach((bar, index) => {
+        sum += heights[index].level;
+        bar.style.transform = `scaleY(${heights[index].height.toFixed(3)})`;
+      });
+      const avg = sum / Math.max(1, eqBars.length);
+      box.style.setProperty("--md-level", avg.toFixed(3));
+      if (musicProjectCard && musicProjectEq && musicProjectBars.length) {
+        musicProjectCard.classList.add("is-sounding");
+        musicProjectEq.style.setProperty("--ra-md-level", avg.toFixed(3));
+        const cardHeights = bandHeights(musicProjectBars.length);
+        musicProjectBars.forEach((bar, index) => {
+          bar.style.transform = `scaleY(${cardHeights[index].height.toFixed(3)})`;
+        });
+      }
+      spectrumRaf = window.requestAnimationFrame(paintSpectrum);
+    };
+
+    const startSpectrum = () => {
+      if (reduceQuery.matches || spectrumRaf || document.hidden) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextCtor) return;
+          audioCtx = new AudioContextCtor();
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 128;
+          analyser.smoothingTimeConstant = 0.76;
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+          audioCtx.createMediaElementSource(audio).connect(analyser);
+          analyser.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === "suspended") {
+          const resumed = audioCtx.resume();
+          if (resumed && typeof resumed.catch === "function") resumed.catch(() => {});
+        }
+        box.classList.add("is-spectrum");
+        spectrumRaf = window.requestAnimationFrame(paintSpectrum);
+      } catch (_) {
+        analyser = null;
+        freqData = null;
+        clearSpectrum();
+      }
+    };
+
+    const onSpectrumMotionChange = () => {
+      if (reduceQuery.matches || document.hidden) clearSpectrum();
+      else if (!audio.paused && !audio.ended) startSpectrum();
+    };
+    if (typeof reduceQuery.addEventListener === "function") {
+      reduceQuery.addEventListener("change", onSpectrumMotionChange);
+    }
+    document.addEventListener("visibilitychange", onSpectrumMotionChange);
+
     const setPlaying = (on) => {
       box.setAttribute("data-playing", on ? "true" : "false");
       btn.setAttribute("aria-pressed", on ? "true" : "false");
@@ -663,6 +825,7 @@
       box.classList.add("is-error");
       subEl.textContent = MUSIC_DEMO.subError;
       setPlaying(false);
+      clearSpectrum();
     };
 
     let playToken = 0;
@@ -697,12 +860,19 @@
       }
     });
 
-    audio.addEventListener("play", () => setPlaying(true));
-    audio.addEventListener("pause", () => setPlaying(false));
+    audio.addEventListener("play", () => {
+      setPlaying(true);
+      startSpectrum();
+    });
+    audio.addEventListener("pause", () => {
+      setPlaying(false);
+      clearSpectrum();
+    });
     audio.addEventListener("timeupdate", paintProgress);
     audio.addEventListener("loadedmetadata", paintProgress);
     audio.addEventListener("ended", () => {
       setPlaying(false);
+      clearSpectrum();
       audio.currentTime = 0;
       paintProgress();
     });
@@ -997,6 +1167,248 @@
     if (ascentSection.getAttribute("data-sc-verify-state") !== verify) {
       ascentSection.setAttribute("data-sc-verify-state", verify);
     }
+
+    if (summitReached && !skySummitCelebrated) {
+      skySummitCelebrated = true;
+      spawnSummitShimmer();
+    } else if (!summitReached && p < 0.85) {
+      skySummitCelebrated = false;
+    }
+    syncSkyLoop();
+  }
+
+  /* -------------------------------------- langit malam, angin & fajar ----- */
+  // Kanvas atmosfer #ascent: bintang & Bima Sakti muncul saat malam pendakian,
+  // meteor sesekali melintas, kristal kabut terbawa kecepatan gulir (ascentGust),
+  // lalu berganti percik hangat keemasan saat fajar & puncak 2.023 mdpl tercapai.
+  let skyCanvas = null;
+  let skyCtx = null;
+  let skyStars = [];
+  let skyMotes = [];
+  let skyW = 0;
+  let skyH = 0;
+  let skyDpr = 1;
+  let skyRaf = 0;
+  let skyRunning = false;
+  let skyVisible = false;
+  let skyLast = 0;
+  let skyMeteor = null;
+  let skyNextMeteor = 0;
+  let skySparks = [];
+  let skySummitCelebrated = false;
+  let skyStaticKey = "";
+
+  function seededRand(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function setupSkyFx() {
+    if (!ascentStage) return;
+    if (!skyCanvas || !skyCanvas.isConnected) {
+      skyCanvas = ascentStage.querySelector(".ascent__sky-fx");
+      if (!skyCanvas) {
+        skyCanvas = document.createElement("canvas");
+        skyCanvas.className = "ascent__sky-fx";
+        skyCanvas.setAttribute("aria-hidden", "true");
+        const skyPlate = ascentStage.querySelector(".ascent__sky");
+        if (skyPlate && skyPlate.nextSibling) ascentStage.insertBefore(skyCanvas, skyPlate.nextSibling);
+        else ascentStage.appendChild(skyCanvas);
+      }
+      skyCtx = skyCanvas.getContext("2d");
+      resizeSkyFx();
+    }
+  }
+
+  function resizeSkyFx() {
+    if (!skyCanvas || !skyCtx || !ascentStage) return;
+    const rect = ascentStage.getBoundingClientRect();
+    skyW = Math.max(1, Math.round(rect.width));
+    skyH = Math.max(1, Math.round(rect.height));
+    skyDpr = Math.min(window.devicePixelRatio || 1, 2);
+    skyCanvas.width = Math.round(skyW * skyDpr);
+    skyCanvas.height = Math.round(skyH * skyDpr);
+    const rand = seededRand(2023);
+    const starCount = skyW < 640 ? 60 : 105;
+    skyStars = [];
+    for (let i = 0; i < starCount; i++) {
+      const band = i % 3 === 0;
+      const bx = rand();
+      const by = band ? 0.58 - bx * 0.42 + (rand() - 0.5) * 0.18 : rand() * 0.72;
+      skyStars.push({
+        x: bx * skyW,
+        y: clamp(by, 0.02, 0.78) * skyH,
+        r: band ? 0.45 + rand() * 0.65 : 0.55 + rand() * 1.15,
+        phase: rand() * Math.PI * 2,
+        speed: 0.6 + rand() * 1.4,
+        alpha: band ? 0.22 + rand() * 0.25 : 0.45 + rand() * 0.5,
+      });
+    }
+    const moteCount = skyW < 640 ? 20 : 34;
+    skyMotes = [];
+    for (let i = 0; i < moteCount; i++) {
+      skyMotes.push({
+        x: rand() * skyW,
+        y: rand() * skyH,
+        r: 0.7 + rand() * 1.5,
+        depth: 0.3 + rand() * 0.7,
+        phase: rand() * Math.PI * 2,
+      });
+    }
+    skyStaticKey = "";
+    paintSky(performance.now(), 16.67, true);
+  }
+
+  function spawnSummitShimmer() {
+    if (reduceQuery.matches || !skyW) return;
+    const rand = seededRand(Math.round(performance.now()));
+    for (let i = 0; i < 20; i++) {
+      skySparks.push({
+        x: skyW * (0.45 + rand() * 0.45),
+        y: skyH * (0.55 + rand() * 0.3),
+        vx: (rand() - 0.5) * 0.9,
+        vy: -0.5 - rand() * 1.1,
+        age: 0,
+        life: 1500 + rand() * 900,
+        r: 1 + rand() * 1.6,
+      });
+    }
+  }
+
+  function paintSky(now, dt, staticOnly) {
+    if (!skyCtx || !skyCanvas) return;
+    const settled = reduceQuery.matches || !root.classList.contains("sc-ready");
+    const p = settled ? 0.34 : ascentP;
+    const night = settled ? 0.55
+      : smooth(clamp((p - 0.04) / 0.18, 0, 1)) * (1 - smooth(clamp((p - 0.46) / 0.34, 0, 1)));
+    const dawn = settled ? 0 : ascentDawn;
+    const gust = staticOnly ? 0 : ascentGust;
+    const t = staticOnly ? 0 : now * 0.001;
+
+    skyCtx.setTransform(skyDpr, 0, 0, skyDpr, 0, 0);
+    skyCtx.clearRect(0, 0, skyW, skyH);
+
+    if (night > 0.01) {
+      for (let i = 0; i < skyStars.length; i++) {
+        const s = skyStars[i];
+        const tw = staticOnly ? 0.85 : 0.62 + 0.38 * Math.sin(t * s.speed + s.phase);
+        skyCtx.beginPath();
+        skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        skyCtx.fillStyle = `rgba(238,242,250,${(s.alpha * tw * night).toFixed(3)})`;
+        skyCtx.fill();
+      }
+      if (skyMeteor) {
+        skyMeteor.age += dt;
+        const m = skyMeteor;
+        const mp = m.age / m.life;
+        if (mp >= 1) skyMeteor = null;
+        else {
+          const mx = m.x + m.vx * m.age * 0.06;
+          const my = m.y + m.vy * m.age * 0.06;
+          const tail = skyCtx.createLinearGradient(mx, my, mx - m.vx * 9, my - m.vy * 9);
+          tail.addColorStop(0, `rgba(246,244,238,${(0.85 * (1 - mp) * night).toFixed(3)})`);
+          tail.addColorStop(1, "rgba(246,244,238,0)");
+          skyCtx.strokeStyle = tail;
+          skyCtx.lineWidth = 1.4;
+          skyCtx.beginPath();
+          skyCtx.moveTo(mx, my);
+          skyCtx.lineTo(mx - m.vx * 9, my - m.vy * 9);
+          skyCtx.stroke();
+        }
+      } else if (!staticOnly && night > 0.72 && now > skyNextMeteor) {
+        skyNextMeteor = now + 7500 + Math.random() * 6500;
+        skyMeteor = { x: skyW * (0.2 + Math.random() * 0.5), y: skyH * (0.08 + Math.random() * 0.18), vx: 5.5, vy: 2.4, age: 0, life: 620 };
+      }
+    }
+
+    // Kristal kabut / serbuk fajar: melintas cepat saat pembaca menggulir.
+    const cr = Math.round(214 + dawn * 32);
+    const cg = Math.round(226 - dawn * 28);
+    const cb = Math.round(240 - dawn * 114);
+    for (let i = 0; i < skyMotes.length; i++) {
+      const m = skyMotes[i];
+      if (!staticOnly) {
+        m.x += (0.14 + gust * 5.2) * m.depth * (dt / 16.67);
+        m.y += (Math.sin(t * 0.6 + m.phase) * 0.12 - dawn * 0.22 * m.depth - gust * 0.18) * (dt / 16.67);
+        if (m.x > skyW + 8) m.x = -8;
+        if (m.y < -8) m.y = skyH + 8;
+        if (m.y > skyH + 8) m.y = -8;
+      }
+      const a = (0.1 + 0.14 * m.depth + gust * 0.18) * (staticOnly ? 0.6 : 1);
+      skyCtx.beginPath();
+      if (gust > 0.12 && !staticOnly) {
+        skyCtx.strokeStyle = `rgba(${cr},${cg},${cb},${(a * 0.8).toFixed(3)})`;
+        skyCtx.lineWidth = m.r * 0.8;
+        skyCtx.moveTo(m.x, m.y);
+        skyCtx.lineTo(m.x - (4 + gust * 16) * m.depth, m.y + gust * 2);
+        skyCtx.stroke();
+      } else {
+        skyCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        skyCtx.fillStyle = `rgba(${cr},${cg},${cb},${a.toFixed(3)})`;
+        skyCtx.fill();
+      }
+    }
+
+    for (let i = skySparks.length - 1; i >= 0; i--) {
+      const sp = skySparks[i];
+      sp.age += dt;
+      if (sp.age >= sp.life || staticOnly) { skySparks.splice(i, 1); continue; }
+      sp.x += sp.vx * (dt / 16.67);
+      sp.y += sp.vy * (dt / 16.67);
+      const spP = sp.age / sp.life;
+      skyCtx.beginPath();
+      skyCtx.arc(sp.x, sp.y, sp.r * (1 - spP * 0.4), 0, Math.PI * 2);
+      skyCtx.fillStyle = `rgba(246,198,126,${((1 - spP) * 0.75).toFixed(3)})`;
+      skyCtx.fill();
+    }
+  }
+
+  function skyTick(now) {
+    skyRaf = 0;
+    if (!skyVisible || document.hidden || reduceQuery.matches || !ascentStage) {
+      skyRunning = false;
+      return;
+    }
+    const dt = skyLast ? clamp(now - skyLast, 8, 64) : 16.67;
+    skyLast = now;
+    // Sesuaikan tinggi kanvas saat tahapan berpindah dari flow ke sticky pin.
+    const r = ascentStage.getBoundingClientRect();
+    if (Math.abs(Math.round(r.height) - skyH) > 2 || Math.abs(Math.round(r.width) - skyW) > 2) {
+      resizeSkyFx();
+    }
+    paintSky(now, dt, false);
+    skyRaf = requestAnimationFrame(skyTick);
+  }
+
+  function syncSkyLoop() {
+    if (!ascentSection || !ascentStage) return;
+    setupSkyFx();
+    if (!skyCtx) return;
+    const vh = window.innerHeight || 1;
+    const r = ascentSection.getBoundingClientRect();
+    skyVisible = r.bottom > 0 && r.top < vh;
+    if (reduceQuery.matches || document.hidden || !skyVisible) {
+      if (skyRaf) cancelAnimationFrame(skyRaf);
+      skyRaf = 0;
+      skyRunning = false;
+      skyMeteor = null;
+      if (reduceQuery.matches && skyVisible) {
+        const key = skyW + "x" + skyH;
+        if (key !== skyStaticKey) {
+          skyStaticKey = key;
+          paintSky(0, 16.67, true);
+        }
+      }
+      return;
+    }
+    if (!skyRunning) {
+      skyRunning = true;
+      skyLast = 0;
+      skyRaf = requestAnimationFrame(skyTick);
+    }
   }
 
   /* --------------------------------------------------------- momentum -- */
@@ -1208,6 +1620,26 @@
   }
 
   /* ------------------------------------------------------------ collect -- */
+  // Koordinat dokumen murni (offsetTop/offsetHeight) tidak terpengaruh oleh
+  // --ra-card-in (translate + rotateX), tilt ScrollCraft, maupun FLIP filter.
+  // Membaca getBoundingClientRect() kartu yang sedang ditransformasi membuat
+  // --ra-thumb-p mengejar posisi yang berubah oleh --ra-card-in (umpan balik /
+  // jitter & hasil uji flaky). Diukur sekali per perubahan layout, bukan tiap frame.
+  function measureCardLayout() {
+    cardLayoutDirty = false;
+    cardLayoutCache.clear();
+    for (const card of projectCards) {
+      if (card.hidden) continue;
+      let top = 0;
+      let node = card;
+      while (node) {
+        top += node.offsetTop || 0;
+        node = node.offsetParent;
+      }
+      cardLayoutCache.set(card, { top, height: card.offsetHeight || 0 });
+    }
+  }
+
   function measureHeroGradient() {
     const inner = document.querySelector("#hero-title .hero-title-inner");
     if (!inner) return;
@@ -1251,8 +1683,37 @@
       heroSection.addEventListener("pointerleave", kick, { passive: true });
     }
     aboutSection = document.getElementById("about");
+    hikingCard = document.getElementById("hiking");
     projectsSection = document.getElementById("projects");
     projectCards = projectsSection ? Array.from(projectsSection.querySelectorAll(".project-card")) : [];
+    cardLayoutDirty = true;
+    if (projectsSection && !cardHiddenObserver && "MutationObserver" in window) {
+      cardHiddenObserver = new MutationObserver(() => { cardLayoutDirty = true; });
+      cardHiddenObserver.observe(projectsSection, { attributes: true, subtree: true, attributeFilter: ["hidden"] });
+    }
+    if (projectsSection && !cardResizeObserver && "ResizeObserver" in window) {
+      cardResizeObserver = new ResizeObserver(() => { cardLayoutDirty = true; kick(); });
+      cardResizeObserver.observe(projectsSection);
+      const mainEl = document.querySelector("main");
+      if (mainEl) cardResizeObserver.observe(mainEl);
+    }
+    musicProjectCard = projectsSection ? projectsSection.querySelector('a.project-card[href*="rikimusicfy.vercel.app"]') : null;
+    musicProjectEq = null;
+    musicProjectBars = [];
+    if (musicProjectCard) {
+      const thumb = musicProjectCard.querySelector(".project-thumb");
+      if (thumb) {
+        musicProjectEq = thumb.querySelector(".ra-card-eq");
+        if (!musicProjectEq) {
+          musicProjectEq = document.createElement("span");
+          musicProjectEq.className = "ra-card-eq";
+          musicProjectEq.setAttribute("aria-hidden", "true");
+          musicProjectEq.innerHTML = "<i></i><i></i><i></i><i></i><i></i><i></i>";
+          thumb.appendChild(musicProjectEq);
+        }
+        musicProjectBars = Array.from(musicProjectEq.querySelectorAll("i"));
+      }
+    }
     twoColAct = document.querySelector(".two-col");
     focusItems = Array.from(document.querySelectorAll("#interests .focus-item"));
 
@@ -1356,8 +1817,57 @@
   }
 
   /* ------------------------------------------------------------- ground -- */
+  function paintHeaderTone() {
+    if (!chromeHeader || !grounds.length) return;
+    // Hanya mode terang yang perlu krom malam; di mode gelap --header-bg
+    // bawaan sudah gelap (#121214) dengan token neumorphic-nya sendiri.
+    if (isDark()) {
+      if (headerNight) {
+        headerNight = false;
+        root.removeAttribute("data-sc-night-chrome");
+      }
+      return;
+    }
+    const line = Math.max(1, chromeHeader.getBoundingClientRect().bottom);
+    const vh = window.innerHeight || 1;
+    // Mulai berbaur sedikit sebelum panggung malam menyentuh header agar
+    // transisi kaca gelap terasa menyatu dengan kabut senja, bukan mendadak.
+    const blend = Math.max(80, vh * 0.16);
+    let index = -1;
+    for (let i = 0; i < grounds.length; i++) {
+      if (grounds[i].el.getBoundingClientRect().top <= line) index = i;
+      else break;
+    }
+    if (index < 0) return;
+    const current = grounds[index];
+    const next = grounds[index + 1];
+    let rgb = current.light;
+    if (next) {
+      const top = next.el.getBoundingClientRect().top;
+      const t = smooth(clamp((line + blend - top) / blend, 0, 1));
+      rgb = [
+        current.light[0] + (next.light[0] - current.light[0]) * t,
+        current.light[1] + (next.light[1] - current.light[1]) * t,
+        current.light[2] + (next.light[2] - current.light[2]) * t,
+      ];
+    }
+    const lin = rgb.map((v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    const lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+    // Histeresis kecil supaya tidak bergetar tepat di ambang saat scroll mikro.
+    const night = headerNight ? lum < 0.24 : lum < 0.16;
+    if (night !== headerNight) {
+      headerNight = night;
+      if (night) root.setAttribute("data-sc-night-chrome", "1");
+      else root.removeAttribute("data-sc-night-chrome");
+    }
+  }
+
   function paintGround() {
     if (!grounds.length) return;
+    paintHeaderTone();
     const tone = isDark() ? "dark" : "light";
     const vh = window.innerHeight || 1;
     const probe = vh * 0.5;
@@ -1443,6 +1953,18 @@
   }
 
   /* -------------------------------------------------------------- peaks -- */
+  // Progres masuk #hiking sendiri: 0 saat kartu baru mengintip di 88% tinggi
+  // layar, dan sudah 1 saat judul kartu mencapai 46% layar (zona baca).
+  // Sebelumnya memakai --sc-p * 1.35 dari seluruh .two-col sehingga angka mdpl
+  // & bar baru mencapai nilai aslinya SETELAH kartu keluar layar — pembaca
+  // sempat melihat "Pokura 349 mdpl" / "Telaga Angin 1.365 mdpl" yang keliru.
+  function readPeakEntry() {
+    if (reduceQuery.matches || !root.classList.contains("sc-ready") || !hikingCard) return 1;
+    const vh = window.innerHeight || 1;
+    const top = hikingCard.getBoundingClientRect().top;
+    return smooth(clamp((vh * 0.88 - top) / (vh * 0.42), 0, 1));
+  }
+
   function paintPeaks() {
     const live = !reduceQuery.matches && root.classList.contains("sc-ready");
     const summit = peaks.length ? peaks[peaks.length - 1].target : 2023;
@@ -1450,14 +1972,17 @@
     const scrollRatio = max > 0 ? clamp(window.scrollY / max, 0, 1) : 0;
     const liveAltitude = reduceQuery.matches ? summit : Math.round(scrollRatio * summit);
 
+    peakEntryP = readPeakEntry();
+    if (hikingCard) {
+      const entryText = peakEntryP.toFixed(4);
+      if (hikingCard.style.getPropertyValue("--ra-peak-p") !== entryText) {
+        hikingCard.style.setProperty("--ra-peak-p", entryText);
+      }
+    }
+
     let highestClimbed = -1;
     peaks.forEach((peak, idx) => {
-      let p = 1;
-      if (live && peak.act) {
-        // Sama persis dengan CSS bar: scaleX(clamp(0, --sc-p * 1.35, 1)).
-        const raw = parseFloat(peak.act.style.getPropertyValue("--sc-p"));
-        if (Number.isFinite(raw)) p = clamp(raw * 1.35, 0, 1);
-      }
+      const p = live ? peakEntryP : 1;
       const value = Math.round(peak.target * p);
       if (value !== peak.value) {
         peak.value = value;
@@ -1573,19 +2098,33 @@
     }
 
     if (projectCards.length) {
+      if (cardLayoutDirty) measureCardLayout();
       const vh = window.innerHeight || 1;
+      const sy = window.scrollY || window.pageYOffset || 0;
       projectCards.forEach((card, idx) => {
         if (reduced || card.hidden) {
           card.style.setProperty("--ra-card-in", "1");
+          card.style.setProperty("--ra-thumb-p", "0");
           return;
         }
-        const r = card.getBoundingClientRect();
-        if (r.bottom < -80 || r.top > vh + 160) return;
+        const box = cardLayoutCache.get(card);
+        if (!box || !box.height) return;
+        const rTop = box.top - sy;
+        const rBottom = rTop + box.height;
+        if (rBottom < -80 || rTop > vh + 160) return;
         // Setiap kartu naik & melandai dari rotateX kecil saat memasuki 88%→48%
         // tinggi viewport, dengan jeda kecil per kolom supaya terasa berlapis.
         const colDelay = (idx % 2) * 0.08;
-        const t = smooth(clamp((vh * 0.9 - r.top) / (vh * 0.42) - colDelay, 0, 1));
+        const t = smooth(clamp((vh * 0.9 - rTop) / (vh * 0.42) - colDelay, 0, 1));
         card.style.setProperty("--ra-card-in", t.toFixed(4));
+        // Paralaks jendela per kartu dari slot layoutnya sendiri: -1 di tepi
+        // bawah layar, +1 di tepi atas, netral (0) di tengah; bebas umpan balik
+        // dari --ra-card-in maupun tilt pointer.
+        const center = (rTop + box.height * 0.5) / vh;
+        const thumbP = clamp((0.5 - center) * 2, -1, 1).toFixed(4);
+        if (card.style.getPropertyValue("--ra-thumb-p") !== thumbP) {
+          card.style.setProperty("--ra-thumb-p", thumbP);
+        }
       });
     }
 
@@ -1619,6 +2158,14 @@
       summitCard.classList.toggle("is-at-summit", arrived);
       const draw = reduced ? 1 : clamp((vh * 0.92 - rect.top) / (vh * 0.45), 0, 1);
       summitCard.style.setProperty("--cs-p", draw.toFixed(4));
+      // Saat kartu Basecamp tampil, bar/pil altimeter menepi agar tidak
+      // menumpuk pembacaan 2.023 MDPL milik kartu itu sendiri.
+      const sRect = summitCard.getBoundingClientRect();
+      const basecamp = sRect.top <= vh * 0.76 && sRect.bottom >= vh * 0.2;
+      if (atBasecamp !== basecamp) {
+        atBasecamp = basecamp;
+        document.body.classList.toggle("is-at-basecamp", basecamp);
+      }
     }
   }
 
@@ -1637,8 +2184,12 @@
     if (aboutSection) s += "|" + aboutSection.style.getPropertyValue("--sc-p");
     if (projectsSection) s += "|" + projectsSection.style.getPropertyValue("--sc-p");
     for (let i = 0; i < projectCards.length; i++) {
-      if (!projectCards[i].hidden) s += "|" + projectCards[i].getBoundingClientRect().top.toFixed(1);
+      if (!projectCards[i].hidden) {
+        s += "|" + (projectCards[i].style.getPropertyValue("--ra-card-in") || "1") +
+          ":" + (projectCards[i].style.getPropertyValue("--ra-thumb-p") || "0");
+      }
     }
+    s += `|b${atBasecamp ? 1 : 0}`;
     if (twoColAct) s += "|" + twoColAct.style.getPropertyValue("--sc-p");
     if (ascentSection) s += "|" + ascentSection.style.getPropertyValue("--sc-p");
     if (ascentGust > 0.02) s += "|g" + ascentGust.toFixed(2);
@@ -1704,15 +2255,17 @@
     window.addEventListener("scroll", trackVelocity, { passive: true });
     window.addEventListener("resize", () => {
       syncViewportWidth();
+      cardLayoutDirty = true;
       measureHeroGradient();
       measureBands();
       sampleAscentPath();
+      resizeSkyFx();
       if (!pillAnim) moveFilterPill(false);
       if (!navGliderAnim) moveNavGlider(false);
       kick();
     });
-    window.addEventListener("load", () => { measureHeroGradient(); moveFilterPill(false); moveNavGlider(false); kick(); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measureHeroGradient(); moveFilterPill(false); moveNavGlider(false); kick(); });
+    window.addEventListener("load", () => { cardLayoutDirty = true; measureHeroGradient(); moveFilterPill(false); moveNavGlider(false); kick(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { cardLayoutDirty = true; measureHeroGradient(); moveFilterPill(false); moveNavGlider(false); kick(); });
     window.addEventListener("portfolio:layout", refresh);
     window.addEventListener("altimeter:change", kick);
     reduceQuery.addEventListener("change", () => {
@@ -1739,6 +2292,7 @@
     document.addEventListener("visibilitychange", () => {
       const cmdBox = document.querySelector("#christy .cmd-box");
       if (cmdBox && typeof cmdBox._cmdSyncDemo === "function") cmdBox._cmdSyncDemo();
+      if (document.hidden && skyRaf) { cancelAnimationFrame(skyRaf); skyRaf = 0; skyRunning = false; }
       if (!document.hidden) { kick(); ensureBandLoop(); }
     });
     // Tema manual (tombol bulan/matahari) mengganti atribut data-theme.
@@ -1754,6 +2308,7 @@
     getState: () => ({
       grounds: grounds.length,
       ground: root.style.getPropertyValue("--ra-ground"),
+      headerNight,
       trail: trail ? Number(trail.style.getPropertyValue("--trail-p")) : null,
       reached: trailItems.filter((item) => item.classList.contains("is-reached")).length,
       peaks: peaks.map((peak) => peak.value),
@@ -1778,7 +2333,18 @@
       ascentLit: ascentPts.filter((pt) => pt.classList.contains("is-lit")).length,
       ascentGust: Number(ascentGust.toFixed(3)),
       ascentDawn: Number(ascentDawn.toFixed(4)),
+      skyFx: {
+        mounted: !!(skyCanvas && skyCanvas.isConnected),
+        stars: skyStars.length,
+        motes: skyMotes.length,
+        sparks: skySparks.length,
+        running: skyRunning && !reduceQuery.matches,
+        visible: skyVisible,
+      },
       viewportWidthVar: root.style.getPropertyValue("--ra-vw"),
+      atBasecamp,
+      skyPhase: summitSkyPhase,
+      soundingProject: !!musicProjectCard?.classList.contains("is-sounding"),
       bands: bands.length,
       bandVelocity: Math.round(bandVelo),
       flow: Number(flowValue.toFixed(3)),
@@ -1803,6 +2369,10 @@
         source: musicDemoAudio?.dataset.source || "",
         duration: musicDemoAudio && Number.isFinite(musicDemoAudio.duration) ? Number(musicDemoAudio.duration.toFixed(2)) : 0,
         label: musicDemoBox?.querySelector(".md-sub")?.textContent || "",
+        playing: musicDemoBox?.dataset.playing || "false",
+        spectrumActive: !!musicDemoBox?.classList.contains("is-spectrum"),
+        roomHref: musicDemoBox?.querySelector(".md-link--room")?.getAttribute("href") || "",
+        appHref: musicDemoBox?.querySelector(".md-link--app")?.getAttribute("href") || "",
       },
     }),
   };

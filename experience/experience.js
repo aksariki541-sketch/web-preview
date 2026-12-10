@@ -13,6 +13,7 @@
   'use strict';
 
   var reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  var coarseQuery = window.matchMedia ? window.matchMedia('(hover: none), (pointer: coarse)') : { matches: false };
   var craft = null;
   if (!reduceQuery.matches && window.ScrollCraft && window.ScrollCraft.mount) {
     craft = window.ScrollCraft.mount(document.body);
@@ -33,6 +34,7 @@
   var cueBtns = Array.from(document.querySelectorAll('.transport__cue-btn'));
   var acts = Array.from(document.querySelectorAll('main > section.act'));
   var heroAct = document.querySelector('.act--hero');
+  var heroStage = heroAct ? heroAct.querySelector('.hero') : null;
   var heroDisc = document.querySelector('.hero__disc');
   var peakCanvas = document.querySelector('.peak__canvas');
   var peakBackdrop = document.querySelector('.peak__backdrop');
@@ -40,9 +42,11 @@
   var backdropDrawn = 0;
   var railTracks = Array.from(document.querySelectorAll('.act--rail .track'));
   var railAct = document.querySelector('.act--rail');
+  var railStage = railAct ? railAct.querySelector('[data-sc-stage]') : null;
   var railDots = Array.from(document.querySelectorAll('.rail__dot'));
   var railSides = Array.from(document.querySelectorAll('.rail__side'));
   var flowAct = document.querySelector('.act--flow');
+  var flowFigure = flowAct ? flowAct.querySelector('.flow-figure') : null;
   var flowBeats = Array.from(document.querySelectorAll('.flow-beat'));
   var flowMeter = document.getElementById('flowMeter');
   var peakAct = document.querySelector('.act--peak');
@@ -138,6 +142,7 @@
   var activeChapter = 0;
   var activeTrackIndex = -1;
   var centerSettle = 1;
+  var railProgress = 0;
   var flowLitCount = 0;
   var flowProgress = 1;
   var peakProgress = 0;
@@ -233,10 +238,30 @@
     return idx;
   }
 
+  // Pada perangkat sentuh tidak ada pointer halus, sehingga --sc-mx/--sc-my
+  // akan diam di 0.5. Sapu cahaya lampu mengikuti progres gulir babak agar
+  // berkas lampu, groove foto, dan aura rel tetap hidup di HP. Pada mouse,
+  // engine tetap pemilik tunggal --sc-mx/--sc-my; pada reduced-motion statis.
+  function sweepTouchLight(el, mx, my) {
+    if (!el) return;
+    if (reduceQuery.matches || !coarseQuery.matches) {
+      if (el.getAttribute('data-exp-touch-light') === '1') {
+        el.style.removeProperty('--sc-mx');
+        el.style.removeProperty('--sc-my');
+        el.removeAttribute('data-exp-touch-light');
+      }
+      return;
+    }
+    el.setAttribute('data-exp-touch-light', '1');
+    el.style.setProperty('--sc-mx', mx.toFixed(3));
+    el.style.setProperty('--sc-my', my.toFixed(3));
+  }
+
   function paintBespokeStage() {
     var reduced = reduceQuery.matches;
 
     // 1. Hero vinyl platter turns & room photo pushes in with Act 1 progress.
+    var heroP = 0;
     if (heroAct) {
       if (reduced) {
         if (heroDisc) heroDisc.style.removeProperty('--exp-disc-rot');
@@ -245,18 +270,25 @@
         var hp = parseFloat(heroAct.style.getPropertyValue('--sc-p'));
         if (!Number.isFinite(hp)) hp = Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 1.8));
         hp = Math.min(1, Math.max(0, hp));
+        heroP = hp;
         if (heroDisc) heroDisc.style.setProperty('--exp-disc-rot', (hp * 320).toFixed(2) + 'deg');
         heroAct.style.setProperty('--exp-hero-p', hp.toFixed(4));
       }
+      sweepTouchLight(heroStage, 0.22 + heroP * 0.56, 0.34 + Math.sin(heroP * Math.PI) * 0.28);
     }
 
     // 2. Act 3 horizontal rail: highlight whichever track card sits closest to center stage
     //    and settle each card smoothly as it approaches the reading zone.
+    //    --exp-rail-p mengatur keluar panel pembuka tanpa huruf terpotong di tepi layar;
+    //    --exp-wave meripplekan bar gelombang kartu hanya saat scroll bergerak (tanpa rAF idle).
     if (railTracks.length) {
+      railProgress = reduced ? 0 : actProgress(railAct, 1);
+      if (railAct) railAct.style.setProperty('--exp-rail-p', railProgress.toFixed(4));
       if (reduced) {
         railTracks.forEach(function (card, idx) {
           card.classList.toggle('is-stage-center', idx === 0);
           card.style.setProperty('--exp-settle', '1');
+          card.style.setProperty('--exp-wave', '0.5');
         });
         activeTrackIndex = 0;
         centerSettle = 1;
@@ -266,6 +298,8 @@
         var bestIdx = -1;
         var bestDist = Infinity;
         railTracks.forEach(function (card, idx) {
+          var wave = 0.5 + 0.5 * Math.sin(railProgress * 16 + idx * 1.7);
+          card.style.setProperty('--exp-wave', wave.toFixed(3));
           var r = card.getBoundingClientRect();
           if (r.bottom < 0 || r.top > window.innerHeight) {
             card.style.setProperty('--exp-settle', '1');
@@ -296,6 +330,7 @@
       railSides.forEach(function (sideEl) {
         sideEl.classList.toggle('is-active', sideEl.getAttribute('data-side') === activeSide);
       });
+      sweepTouchLight(railStage, 0.2 + railProgress * 0.6, 0.48);
     }
 
     // 3. Act 2 (Sisi A): empat beat kebiasaan menyala berurutan mengikuti --sc-p,
@@ -310,6 +345,7 @@
         beat.classList.toggle('is-lit', on);
       });
       flowLitCount = lit;
+      sweepTouchLight(flowFigure, 0.28 + flowProgress * 0.44, 0.42 + Math.sin(flowProgress * Math.PI) * 0.16);
       if (flowMeter) {
         // Nama fase nyata menggantikan counter 01/04 agar tetap patuh pada
         // refuse list scroll-craft sambil memberi umpan balik yang bermakna.
@@ -437,12 +473,27 @@
     if (craft && typeof craft.read === 'function') craft.read();
     paint(progress());
   }
+  function stepRailTrack(e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var len = railTracks.length;
+    if (!len) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var curIdx = activeTrackIndex >= 0 ? activeTrackIndex : 0;
+    var nextIdx = e.key === 'ArrowRight' ? (curIdx + 1) % len : (curIdx - 1 + len) % len;
+    focusRailTrack(nextIdx);
+    if (railTracks[nextIdx] && typeof railTracks[nextIdx].focus === 'function') {
+      railTracks[nextIdx].focus({ preventScroll: true });
+    }
+  }
   railTracks.forEach(function (card, idx) {
     card.addEventListener('click', function () { focusRailTrack(idx); });
     card.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         focusRailTrack(idx);
+      } else {
+        stepRailTrack(e);
       }
     });
   });
@@ -450,6 +501,7 @@
     dot.addEventListener('click', function () {
       focusRailTrack(Number(dot.getAttribute('data-track-jump') || 0));
     });
+    dot.addEventListener('keydown', stepRailTrack);
   });
 
   // Di HP tombol pin I/A/L/J/P disembunyikan demi ruang; label babak menjadi
@@ -600,6 +652,7 @@
         playing: playing,
         activeTrack: activeTrackIndex,
         centerSettle: Number(centerSettle.toFixed(3)),
+        railProgress: Number(railProgress.toFixed(4)),
         flowLit: flowLitCount,
         flowProgress: Number(flowProgress.toFixed(3)),
         peakProgress: Number(peakProgress.toFixed(3)),

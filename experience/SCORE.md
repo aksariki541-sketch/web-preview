@@ -41,3 +41,34 @@ engine publishes `--sc-p`; this build does not need to read it because the
 sequence device is native. No inline `<script>` or `<style>` block is used, so
 the folder drops into the production CSP (`script-src 'self'`,
 `script-src-attr 'none'`) unchanged.
+
+## Pembaruan skor v3.15.31
+
+- **Act 1 (pin):** Beat 2 memakai `data-sc-cue="0.42 1.04 0.13 0.01"` dan judulnya
+  `0.43 1.04 0.14 0.01` — tahan penuh sampai unpin (`outStart=1.0338 > 1`), terpotong
+  oleh `overflow:clip` panggung saat keluar; menghapus jeda gelap kosong.
+- **Act 2 (flow):** tambah device `spotlight` pada `.flow-figure` + bidang
+  `.flow-figure__groove` yang membaca `--exp-flow-p` (putar 18°→168° mengikuti
+  gulir, tanpa idle rAF) dan `--sc-mx/--sc-my`.
+- **Act 3 (pan):** `--exp-rail-p` melarutkan `.rail__lead` pada `p=0.05..0.17`
+  sebelum tepinya terpotong; `--exp-wave` menggerakkan riak `scaleY(0.84..1.10)`
+  pada gelombang kartu non-pusat hanya saat posisi gulir berubah.
+- **Act 4 (scrub, puncak):** cue copy diubah ke `0 1 0.10 0.04` — opacity 0 selama
+  slide masuk, menyapa penuh dalam ~120px setelah lock, tahan 1 sampai `p=0.96`,
+  keluar singkat sebelum unpin. Puncak tetap satu-satunya babak terberat (32 frame).
+- **Act 5 (pin):** kilau spekular `::after` mengikuti `--sc-mx/--sc-my` di atas
+  piringan penutup tanpa mengubah struktur penutup.
+
+## Pembaruan skor v3.15.34
+
+- **Act 1 (pin):** `.hero__chip` tidak lagi memadukan `data-sc-cue` +
+  `data-sc-parallax` pada satu elemen (paralaks engine menimpa `transform` cue).
+  Chip memakai individual `translate` untuk bidang gulir + pointer, dan cue
+  `0.45 1.04 0.16 0.01` menahan plateau penuh bersama Beat 2 sampai unpin sehingga
+  lolos ambang `shoot.mjs` tanpa peringatan `CUES THAT NEVER PEAK`.
+- **Act 4 (scrub, puncak):** cue `.peak__copy` menjadi `0 1.04 0.095 0.01` — tetap
+  0 saat slide masuk, penuh ≥ 0.95 setelah lock dan di sepanjang late pin sampai
+  unpin; opaque `.sc-stage` Act 5 menyapu menutupinya tanpa ekor piringan gelap
+  kosong (menyamakan kontrak sambungan dengan Act 1 Beat 2). Urutan & span 5 babak
+  (`pin → flow → pan → scrub → pin`), signature transport 03:48, refuse list, dan
+  fingerprint tetap sama (iterasi polesan, bukan halaman baru).

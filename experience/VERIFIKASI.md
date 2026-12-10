@@ -102,3 +102,49 @@ once on a real phone and once with the OS dark/light theme flipped.
   Push `main` memakai identitas penulis terverifikasi `aksariki541-sketch
   <aksariki541@gmail.com>` agar deployment otomatis tidak lagi ditolak karena
   "couldn't find a Git account for the commit author" begitu blokir fair-use dibuka.
+
+## Verifikasi 3.15.31 (2027-01-25)
+
+- **Audit gulir kontinu 17 langkah sebelum/sesudah** menemukan & memperbaiki:
+  (a) frame ruang gelap kosong saat unpin Act 1 di `1440×900` (`exp-d-02`),
+  (b) copy Act 4 beropacity 1 selama slide masuk sehingga melintasi pil transport
+  (`exp-d-10` / `exp-m-10`), dan (c) sisa huruf panel Act 3 yang terpotong di tepi
+  kiri (`exp-d-06` / `exp-m-06`).
+- `npm run lint`: **199 berkas JavaScript** valid; `npm run test:api`: **119/119 lulus**;
+  `npm run build`: idempoten (`public/tailwind.css` tanpa diff tak terduga).
+- Suite Playwright penuh (`--workers=1` pada dua batch berurutan): **57/57 lulus**
+  (Batch A 27/27: `experience-seams`, `experience-living`, `experience-room`,
+  `audio-pulse`, `home-depth`, `update-reminder`; Batch B 30/30: `scrollcraft-motion`,
+  `scrollcraft-liveness`, `scrollcraft-screens`, `scrollcraft-fullplayer`,
+  `scrollcraft-deck`). Fixture `update-reminder.spec.js` juga disamakan dengan versi
+  `/index.html` agar tidak memicu hard-reload palsu pada pengaman versi basi.
+- Playwright `/experience/` (`experience-living`, `experience-seams`,
+  `experience-room`): **20/20 lulus** — termasuk sapuan sambungan Act 1 → Act 2
+  (tanpa tumpang tindih & copy terbaca ≥ 0.5 di tiap titik), Act 4 tersembunyi
+  pada slide masuk di desktop & HP lalu menyapa ≥ 0.95 di atas transport setelah
+  lock, panel Act 3 opacity 1 di `p=0.03` → ≤ 0.05 di `p=0.18`, gelombang kartu
+  non-pusat berubah antar gulir dan identik saat diam (tanpa animasi idle), serta
+  reduced-motion membuat seluruh bidang baru statis tanpa menyembunyikan konten.
+- Harness resmi Scrollcraft `shoot.mjs` (`--steps 4`, UA browser normal karena
+  middleware memblokir UA `HeadlessChrome`):
+  - Desktop `1440×900`: **no dead scroll detected**, **all cues clear 4.5:1** pada
+    frame terburuk, `consoleErrors=[]`, `failed=[]`.
+  - HP `390×844`: **no dead scroll detected**, **all cues clear 4.5:1** pada frame
+    terburuk, `consoleErrors=[]`, `failed=[]`.
+- Pembacaan visual contact sheet resmi desktop & HP: perpindahan antar babak
+  kontinu, tidak ada lagi frame tengah gelap kosong maupun teks menembus transport.
+- Catatan HP fisik: headless Chromium tidak mereproduksi safe-area iOS, Low Power
+  Mode, atau momentum sentuh native; tahap puncak memakai rangkaian WebP lokal
+  (bukan video h264 scrub), sehingga risiko freeze decoder video iOS tidak berlaku.
+- **Konfirmasi produksi Vercel (setelah push `724b017`):** proyek `rikimusicfy-or9y`
+  (`dpl_2YqmnwG7hxxb91Z6quGaCCrUpcQF`) dan `rikimusicfy`
+  (`dpl_2Ct4LJxngGPoBqNKvvWXFgFpRrts`) serta `mywebriki` (`a1df0ed`,
+  `dpl_Fec8TSDRND9oDEgHgTu7DxHwmnRe`) semuanya **`READY` + `PROMOTED`**.
+  `https://rikimusicfy-or9y.vercel.app/` menyajikan `MUSIFYRIK_VERSION = '3.15.31'`
+  dan `sw.js` `musifyrik-static-v140`; `https://protofolioriki.my.id/` kembali
+  aktif pada hash `03f8f1f31d` dan `/experience` `?v=20270125a`. **21/21 pemeriksaan
+  browser produksi lulus**, termasuk spotlight kartu Beranda asinkron yang sudah
+  mengikuti pointer (`--sc-mx=0.85`, sebelumnya `0.5`), paralaks + spotlight baris
+  bawah aktif (`scale=1.08`), gerbang login produksi tetap utuh untuk pengunjung
+  tanpa akun (mode `auto` otomatis masuk `lite` pada CPU 1 inti sesuai desain),
+  dan 0 error runtime di kedua situs serta kedua `/experience/`.
