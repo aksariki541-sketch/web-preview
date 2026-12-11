@@ -85,6 +85,22 @@
   let compBars = [];
   let compData = [];
   let compIndex = -1;
+  let compArtName = null;
+  let compTagsEl = null;
+  let compLinkEl = null;
+  let compStepEl = null;
+  let compResetEl = null;
+  let compInnerEl = null;
+  let compSwitchTimer = 0;
+  let compManualRendered = false;
+  let tlManualIdx = -1;
+  let tlPreviewIdx = -1;
+  let tlAnchorY = 0;
+  let tlSelectedAt = 0;
+  let tlUserScrollIntent = false;
+  let tlExplorerBound = false;
+  const TL_RELEASE_PX = 80;
+  const TL_RELEASE_GRACE_MS = 350;
   let contactSection = null;
   let summitCard = null;
   let atSummit = false;
@@ -1901,12 +1917,30 @@
     compTitle = compEl ? compEl.querySelector(".tl-comp-title") : null;
     compDetail = compEl ? compEl.querySelector(".tl-comp-detail") : null;
     compBars = compEl ? Array.from(compEl.querySelectorAll(".tl-comp-track i")) : [];
-    compData = trailItems.map((item) => ({
-      date: item.querySelector(".tl-date")?.textContent.trim() || "",
-      title: item.querySelector(".tl-body strong")?.textContent.trim() || "",
-      detail: item.querySelector(".tl-body p")?.textContent.trim() || "",
-    }));
+    const tlSourceItems = (window.TEKS && window.TEKS.timeline && window.TEKS.timeline.items) || [];
+    compData = trailItems.map((item, idx) => {
+      const src = tlSourceItems[idx] || {};
+      const art = src.artifact || {};
+      return {
+        date: src.date || item.querySelector(".tl-date")?.textContent.trim() || "",
+        title: src.title || item.querySelector(".tl-body strong")?.textContent.trim() || "",
+        detail: art.note || src.detail || item.querySelector(".tl-detail, .tl-body p")?.textContent.trim() || "",
+        artLabel: art.label || src.title || "",
+        tags: Array.isArray(art.tags) ? art.tags : [],
+        cta: art.cta || "Lihat karya",
+        href: art.href || "#projects",
+        external: !!art.external,
+        filter: art.filter || "",
+      };
+    });
+    compArtName = compEl ? compEl.querySelector(".tl-comp-artifact-name") : null;
+    compTagsEl = compEl ? compEl.querySelector(".tl-comp-tags") : null;
+    compLinkEl = compEl ? compEl.querySelector(".tl-comp-link") : null;
+    compStepEl = compEl ? compEl.querySelector("#tlCompStep") : null;
+    compResetEl = compEl ? compEl.querySelector("#tlCompReset") : null;
+    compInnerEl = compEl ? compEl.querySelector(".tl-companion-inner") : null;
     compIndex = -1;
+    compManualRendered = false;
     contactSection = document.getElementById("contact");
     summitCard = contactSection ? contactSection.querySelector(".contact-summit") : null;
 
@@ -2130,6 +2164,187 @@
   }
 
   /* -------------------------------------------------------------- trail -- */
+  function setCompanionLink(data) {
+    if (!compLinkEl) return;
+    if (compLinkEl.getAttribute("href") !== data.href) compLinkEl.setAttribute("href", data.href);
+    if (data.external) {
+      compLinkEl.setAttribute("target", "_blank");
+      compLinkEl.setAttribute("rel", "noopener noreferrer");
+    } else {
+      compLinkEl.removeAttribute("target");
+      compLinkEl.removeAttribute("rel");
+    }
+    if (data.filter) compLinkEl.setAttribute("data-tl-filter", data.filter);
+    else compLinkEl.removeAttribute("data-tl-filter");
+    // Pertahankan panah ↗ sebagai elemen terpisah agar tidak pernah memakai innerHTML.
+    const arrow = compLinkEl.querySelector("span[aria-hidden]");
+    const textNode = Array.from(compLinkEl.childNodes).find((n) => n.nodeType === Node.TEXT_NODE);
+    const label = data.cta + " ";
+    if (textNode) {
+      if (textNode.textContent !== label) textNode.textContent = label;
+    } else {
+      compLinkEl.insertBefore(document.createTextNode(label), arrow || null);
+    }
+  }
+
+  function renderCompanion(idx, manual) {
+    if (!compEl || !compData.length || idx < 0 || idx >= compData.length) return;
+    const firstPaint = compIndex === -1;
+    const manualChanged = !!manual !== compManualRendered;
+    if (idx === compIndex && !manualChanged) return;
+    compIndex = idx;
+    compManualRendered = !!manual;
+    const data = compData[idx];
+    const applyText = () => {
+      if (compStamp) compStamp.textContent = data.date;
+      if (compTitle) compTitle.textContent = data.title;
+      if (compDetail) compDetail.textContent = data.detail;
+      if (compArtName) compArtName.textContent = data.artLabel;
+      if (compStepEl) compStepEl.textContent = `${idx + 1}/${compData.length}`;
+      if (compTagsEl) {
+        const sig = data.tags.join("|");
+        if (compTagsEl.dataset.sig !== sig) {
+          compTagsEl.dataset.sig = sig;
+          compTagsEl.replaceChildren(...data.tags.map((tag) => {
+            const span = document.createElement("span");
+            span.className = "tl-comp-tag";
+            span.textContent = tag;
+            return span;
+          }));
+        }
+      }
+      setCompanionLink(data);
+      if (compInnerEl) compInnerEl.classList.remove("is-switching");
+    };
+    if (compInnerEl) compInnerEl.classList.toggle("is-manual", !!manual);
+    if (compResetEl) compResetEl.hidden = !manual;
+    clearTimeout(compSwitchTimer);
+    if (reduceQuery.matches || !compInnerEl || firstPaint) {
+      applyText();
+    } else {
+      compInnerEl.classList.add("is-switching");
+      compSwitchTimer = window.setTimeout(applyText, 140);
+    }
+  }
+
+  function syncTimelineSelectionUI() {
+    trailItems.forEach((item, idx) => {
+      const selected = idx === tlManualIdx;
+      if (item.classList.contains("is-selected") !== selected) item.classList.toggle("is-selected", selected);
+      const btn = item.querySelector(".tl-item-btn");
+      if (btn) {
+        btn.setAttribute("aria-pressed", String(selected));
+        if (btn.hasAttribute("aria-controls")) btn.setAttribute("aria-expanded", String(selected));
+      }
+    });
+  }
+
+  function setupTimelineExplorer() {
+    if (tlExplorerBound || !trail) return;
+    tlExplorerBound = true;
+    // .tl-companion (<aside>) adalah saudara <ol class="timeline">, bukan anaknya;
+    // delegasi dipasang di seksi #timeline agar klik CTA artefak & pratinjau
+    // hover saat mouse berpindah dari tonggak ke kartu pendamping tetap hidup.
+    const scope = trail.closest("#timeline") || trail;
+    const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+    // Catat posisi gulir sejak pointerdown: di HP, mengetuk tonggak sering kali
+    // sekaligus menghentikan momentum gulir yang masih tersisa beberapa piksel.
+    scope.addEventListener("pointerdown", (event) => {
+      if (event.target.closest(".tl-item-btn")) {
+        tlAnchorY = window.scrollY || window.pageYOffset || 0;
+      }
+    }, { passive: true });
+
+    scope.addEventListener("click", (event) => {
+      const filterLink = event.target.closest("[data-tl-filter]");
+      if (filterLink) {
+        const filterId = filterLink.getAttribute("data-tl-filter");
+        const filterBtn = document.querySelector(`.filter-btn[data-filter="${filterId}"]`);
+        if (filterBtn && filterBtn.getAttribute("aria-pressed") !== "true") filterBtn.click();
+        return;
+      }
+      const btn = event.target.closest(".tl-item-btn");
+      if (!btn) return;
+      const idx = Number(btn.getAttribute("data-tl-select"));
+      if (!Number.isInteger(idx) || idx < 0 || idx >= compData.length) return;
+      tlManualIdx = tlManualIdx === idx ? -1 : idx;
+      tlAnchorY = window.scrollY || window.pageYOffset || 0;
+      tlSelectedAt = performance.now();
+      tlUserScrollIntent = false;
+      syncTimelineSelectionUI();
+      kick();
+    });
+
+    scope.addEventListener("pointerover", (event) => {
+      if (!fineHover.matches || reduceQuery.matches) return;
+      const btn = event.target.closest(".tl-item-btn");
+      if (!btn) return;
+      const idx = Number(btn.getAttribute("data-tl-select"));
+      if (idx !== tlPreviewIdx) { tlPreviewIdx = idx; kick(); }
+    });
+    scope.addEventListener("pointerleave", () => {
+      if (tlPreviewIdx !== -1) { tlPreviewIdx = -1; kick(); }
+    });
+    scope.addEventListener("focusin", (event) => {
+      const btn = event.target.closest(".tl-item-btn");
+      if (!btn) return;
+      const idx = Number(btn.getAttribute("data-tl-select"));
+      if (idx !== tlPreviewIdx) { tlPreviewIdx = idx; kick(); }
+    });
+    scope.addEventListener("focusout", (event) => {
+      if (event.relatedTarget && scope.contains(event.relatedTarget)) return;
+      if (tlPreviewIdx !== -1) { tlPreviewIdx = -1; kick(); }
+    });
+    scope.addEventListener("keydown", (event) => {
+      const btn = event.target.closest(".tl-item-btn");
+      if (!btn) return;
+      if (["ArrowDown", "ArrowUp", "Home", "End"].indexOf(event.key) === -1) return;
+      const buttons = Array.from(trail.querySelectorAll(".tl-item-btn"));
+      const cur = buttons.indexOf(btn);
+      if (cur === -1 || !buttons.length) return;
+      event.preventDefault();
+      let next = cur;
+      if (event.key === "ArrowDown") next = Math.min(buttons.length - 1, cur + 1);
+      else if (event.key === "ArrowUp") next = Math.max(0, cur - 1);
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = buttons.length - 1;
+      buttons[next].focus({ preventScroll: true });
+      tlManualIdx = next;
+      tlAnchorY = window.scrollY || window.pageYOffset || 0;
+      tlSelectedAt = performance.now();
+      tlUserScrollIntent = false;
+      syncTimelineSelectionUI();
+      kick();
+    });
+
+    // Hanya niat gulir pengguna nyata (wheel / sentuh / tombol scroll) yang boleh
+    // melepas kunci manual — sisa smooth-scroll programmatic dari jangkar atau
+    // scrollIntoView tidak pernah membatalkan ketukan yang baru saja dilakukan.
+    const markUserScroll = () => {
+      if (tlManualIdx < 0) return;
+      tlUserScrollIntent = true;
+      kick();
+    };
+    window.addEventListener("wheel", markUserScroll, { passive: true });
+    window.addEventListener("touchmove", markUserScroll, { passive: true });
+    window.addEventListener("keydown", (event) => {
+      if (event.target && event.target.closest && event.target.closest(".tl-item-btn")) return;
+      if (["PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End", " "].indexOf(event.key) !== -1) {
+        markUserScroll();
+      }
+    });
+
+    if (compResetEl) {
+      compResetEl.addEventListener("click", () => {
+        tlManualIdx = -1;
+        tlPreviewIdx = -1;
+        syncTimelineSelectionUI();
+        kick();
+      });
+    }
+  }
+
   function paintTrail() {
     if (!trail) return;
     const rect = trail.getBoundingClientRect();
@@ -2149,6 +2364,16 @@
       }
     });
 
+    // Pilihan manual dilepas otomatis saat pengunjung sengaja menggulir >80px
+    // SETELAH masa tenggang 350ms (momentum/smooth-scroll sisa tidak membatalkan).
+    if (tlManualIdx >= 0 && tlUserScrollIntent &&
+        performance.now() - tlSelectedAt > TL_RELEASE_GRACE_MS &&
+        Math.abs((window.scrollY || window.pageYOffset || 0) - tlAnchorY) > TL_RELEASE_PX) {
+      tlManualIdx = -1;
+      tlUserScrollIntent = false;
+      syncTimelineSelectionUI();
+    }
+
     const currentIdx = reachedCount > 0 ? reachedCount - 1 : -1;
     trailItems.forEach((item, idx) => {
       const current = idx === currentIdx;
@@ -2158,27 +2383,10 @@
     });
 
     if (compEl && compData.length) {
-      const inner = compEl.querySelector(".tl-companion-inner");
       compEl.style.setProperty("--trail-p", p.toFixed(4));
-      const shownIdx = currentIdx >= 0 ? currentIdx : 0;
-      if (shownIdx !== compIndex) {
-        const firstPaint = compIndex === -1;
-        compIndex = shownIdx;
-        const data = compData[shownIdx];
-        const applyText = () => {
-          if (compStamp) compStamp.textContent = data.date;
-          if (compTitle) compTitle.textContent = data.title;
-          if (compDetail) compDetail.textContent = data.detail;
-          if (inner) inner.classList.remove("is-switching");
-        };
-        clearTimeout(ascentSwitchTimer);
-        if (reduced || !inner || firstPaint) {
-          applyText();
-        } else {
-          inner.classList.add("is-switching");
-          ascentSwitchTimer = window.setTimeout(applyText, 150);
-        }
-      }
+      const scrollIdx = currentIdx >= 0 ? currentIdx : 0;
+      const shownIdx = tlManualIdx >= 0 ? tlManualIdx : (tlPreviewIdx >= 0 ? tlPreviewIdx : scrollIdx);
+      renderCompanion(shownIdx, tlManualIdx >= 0);
       compBars.forEach((bar, idx) => {
         const lit = reduced || idx < reachedCount;
         if (bar.classList.contains("is-lit") !== lit) bar.classList.toggle("is-lit", lit);
@@ -2477,6 +2685,7 @@
     syncViewportWidth();
     collect();
     setupNavGlider();
+    setupTimelineExplorer();
     bandLastScroll = window.scrollY || window.pageYOffset || 0;
     // Warna pertama dipasang sinkron supaya tidak ada kedip warna.
     paintFlow();
@@ -2564,6 +2773,16 @@
       companionIndex: compIndex,
       companionTitle: compTitle ? compTitle.textContent : "",
       companionLit: compBars.filter((bar) => bar.classList.contains("is-lit")).length,
+      timelineExplorer: {
+        manual: tlManualIdx,
+        preview: tlPreviewIdx,
+        shown: compIndex,
+        artifact: compArtName ? compArtName.textContent : "",
+        ctaHref: compLinkEl ? compLinkEl.getAttribute("href") || "" : "",
+        ctaFilter: compLinkEl ? compLinkEl.getAttribute("data-tl-filter") || "" : "",
+        resetVisible: !!(compResetEl && !compResetEl.hidden),
+        selectedCount: trailItems.filter((item) => item.classList.contains("is-selected")).length,
+      },
       atSummit,
       ascentProgress: Number(ascentP.toFixed(4)),
       ascentAlt,

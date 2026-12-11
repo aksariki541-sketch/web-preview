@@ -1,0 +1,629 @@
+{
+  "doc": {
+    "height": 10382,
+    "vh": 844,
+    "acts": [
+      "flow",
+      "flow",
+      "flow",
+      "flow",
+      "flow",
+      "flow",
+      "pin",
+      "flow"
+    ],
+    "world": null
+  },
+  "report": [
+    {
+      "i": 0,
+      "y": 0,
+      "pct": 0,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 99.61%)"
+      ],
+      "act": "flow",
+      "stages": [
+        7088
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 1,
+      "y": 749,
+      "pct": 8,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "ABOUT ME",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "ABOUT ME",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        6339
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 2,
+      "y": 868,
+      "pct": 9,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "ABOUT ME",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "ABOUT ME",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        6220
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 3,
+      "y": 1598,
+      "pct": 17,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "WEBSITE & PROYEK",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "WEBSITE & PROYEK",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        5490
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 4,
+      "y": 3440,
+      "pct": 36,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        3648
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 5,
+      "y": 4072,
+      "pct": 43,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "CHRISTY MD",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "CHRISTY MD",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        3016
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 6,
+      "y": 4341,
+      "pct": 46,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        2747
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 7,
+      "y": 5101,
+      "pct": 53,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "MINAT & FOKUS",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        },
+        {
+          "t": "MENDAKI GUNUNG",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "MINAT & FOKUS",
+          "o": 1
+        },
+        {
+          "t": "MENDAKI GUNUNG",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        1987
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 8,
+      "y": 5259,
+      "pct": 55,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "MENDAKI GUNUNG",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "MENDAKI GUNUNG",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        1829
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 9,
+      "y": 6019,
+      "pct": 63,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "PERJALANAN BELAJAR",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "PERJALANAN BELAJAR",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        1069
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 10,
+      "y": 6943,
+      "pct": 73,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Naik sampai 2.023 mdpl.",
+          "dir": "light-on-dark",
+          "worst": 15.73,
+          "mean": 16.25
+        },
+        {
+          "t": "Ketinggian pendakian 0mdpl BasecampMenuj",
+          "dir": "light-on-dark",
+          "worst": 9.75,
+          "mean": 13.44
+        }
+      ],
+      "cues": [
+        {
+          "t": "Naik sampai 2.023 mdpl.",
+          "o": 1
+        },
+        {
+          "t": "Ketinggian pendakian 0mdpl Basecamp",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        145
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 11,
+      "y": 7119,
+      "pct": 75,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Naik sampai 2.023 mdpl.",
+          "dir": "light-on-dark",
+          "worst": 15.69,
+          "mean": 16.22
+        },
+        {
+          "t": "Lima puncak yang pernah didaki, dari Pok",
+          "dir": "light-on-dark",
+          "worst": 12.54,
+          "mean": 13.11
+        },
+        {
+          "t": "Ketinggian pendakian 50mdpl BasecampMenu",
+          "dir": "light-on-dark",
+          "worst": 9.65,
+          "mean": 13.39
+        }
+      ],
+      "cues": [
+        {
+          "t": "Naik sampai 2.023 mdpl.",
+          "o": 1
+        },
+        {
+          "t": "Lima puncak yang pernah didaki, dari Pokura di",
+          "o": 0.92
+        },
+        {
+          "t": "Ketinggian pendakian 50mdpl BasecampMenuju Pok",
+          "o": 1
+        },
+        {
+          "t": "5 puncak · 2.023 mdpl Tarik bilah atau tekan p",
+          "o": 0.5
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        0
+      ],
+      "segs": [],
+      "custom": [
+        "2:50:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 12,
+      "y": 8577,
+      "pct": 90,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Naik sampai 2.023 mdpl.",
+          "dir": "light-on-dark",
+          "worst": 14.71,
+          "mean": 15.21
+        },
+        {
+          "t": "Lima puncak yang pernah didaki, dari Pok",
+          "dir": "light-on-dark",
+          "worst": 11.48,
+          "mean": 12.25
+        },
+        {
+          "t": "Ketinggian pendakian 1.973mdpl Toro Ngki",
+          "dir": "light-on-dark",
+          "worst": 6.87,
+          "mean": 10.58
+        },
+        {
+          "t": "5 puncak · 2.023 mdpl Tarik bilah atau t",
+          "dir": "light-on-dark",
+          "worst": 17.16,
+          "mean": 17.91
+        }
+      ],
+      "cues": [
+        {
+          "t": "Naik sampai 2.023 mdpl.",
+          "o": 1
+        },
+        {
+          "t": "Lima puncak yang pernah didaki, dari Pokura di",
+          "o": 1
+        },
+        {
+          "t": "Ketinggian pendakian 1.973mdpl Toro Ngkilo Kol",
+          "o": 1
+        },
+        {
+          "t": "5 puncak · 2.023 mdpl Tarik bilah atau tekan p",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        0
+      ],
+      "segs": [],
+      "custom": [
+        "98:1973:4"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 13,
+      "y": 8653,
+      "pct": 91,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Lima puncak yang pernah didaki, dari Pok",
+          "dir": "light-on-dark",
+          "worst": 11.49,
+          "mean": 12.2
+        },
+        {
+          "t": "Ketinggian pendakian 2.023mdpl Puncak Te",
+          "dir": "light-on-dark",
+          "worst": 7.12,
+          "mean": 10.84
+        },
+        {
+          "t": "5 puncak · 2.023 mdpl Tarik bilah atau t",
+          "dir": "light-on-dark",
+          "worst": 17.55,
+          "mean": 17.9
+        }
+      ],
+      "cues": [
+        {
+          "t": "Lima puncak yang pernah didaki, dari Pokura di",
+          "o": 1
+        },
+        {
+          "t": "Ketinggian pendakian 2.023mdpl Puncak Telaga A",
+          "o": 1
+        },
+        {
+          "t": "5 puncak · 2.023 mdpl Tarik bilah atau tekan p",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -46
+      ],
+      "segs": [],
+      "custom": [
+        "100:2023:5"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 14,
+      "y": 9538,
+      "pct": 100,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        -931
+      ],
+      "segs": [],
+      "custom": [
+        "100:2023:5"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    }
+  ],
+  "consoleErrors": [
+    "Access to audio at 'https://rikimusicfy.vercel.app/api/demo' from origin 'http://127.0.0.1:4600' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "failed": [
+    "net::ERR_ABORTED https://rikimusicfy.vercel.app/api/demo",
+    "net::ERR_FAILED https://rikimusicfy.vercel.app/api/demo",
+    "net::ERR_ABORTED http://127.0.0.1:4600/assets/audio/musicfyrik-demo.mp3"
+  ]
+}

@@ -180,11 +180,28 @@
     return String(Math.max(0, Math.min(99, rounded))).padStart(2, '0') + ' rpm';
   }
 
+  function readScratch() {
+    if (reduceQuery.matches || !window.ExperienceRoom || !window.ExperienceRoom.getState) return null;
+    var room = window.ExperienceRoom.getState();
+    return room && room.scratching ? room : null;
+  }
+
+  function formatScratchRpm(delta) {
+    var rounded = Math.round(delta);
+    if (Math.abs(rounded) < 2) return 'GOSOK · 33⅓';
+    return 'GOSOK ' + (rounded > 0 ? '+' : '−') + Math.abs(rounded);
+  }
+
   function paintRpm() {
-    if (peakRpm) peakRpm.textContent = formatRpm(currentRpm);
+    var scratch = readScratch();
+    if (peakRpm) {
+      var label = scratch ? formatScratchRpm(scratch.scratchRpm || 0) : formatRpm(currentRpm);
+      if (peakRpm.textContent !== label) peakRpm.textContent = label;
+    }
     if (peakAct) {
       var boost = reduceQuery.matches ? 0 : Math.min(1, scrollBoost);
       peakAct.style.setProperty('--exp-peak-boost', boost.toFixed(3));
+      peakAct.style.setProperty('--scratch-bend', scratch ? Number(scratch.scratchBend || 0).toFixed(3) : '0');
     }
   }
 
@@ -202,10 +219,13 @@
     rpmLast = now;
     scrollBoost *= Math.pow(0.86, dt / 16.67);
     if (scrollBoost < 0.01) scrollBoost = 0;
+    var scratch = readScratch();
     var needleDown = peakProgress >= 0.12;
-    var target = needleDown ? 33.33 + Math.min(11.67, scrollBoost * 12) : 0;
-    currentRpm += (target - currentRpm) * Math.min(1, dt / 140);
-    if (Math.abs(target - currentRpm) < 0.15 && scrollBoost < 0.02) {
+    var target = scratch
+      ? 33.33 + (scratch.scratchRpm || 0)
+      : (needleDown ? 33.33 + Math.min(11.67, scrollBoost * 12) : 0);
+    currentRpm += (target - currentRpm) * Math.min(1, dt / (scratch ? 70 : 140));
+    if (!scratch && Math.abs(target - currentRpm) < 0.15 && scrollBoost < 0.02) {
       currentRpm = target;
       scrollBoost = 0;
       rpmLast = 0;
@@ -239,7 +259,9 @@
     if (on && !reduceQuery.matches) {
       var room = window.ExperienceRoom && window.ExperienceRoom.getState ? window.ExperienceRoom.getState() : null;
       var roomPlaying = !!(room && room.audioPlaying);
-      var armed = document.body.classList.contains('room-audio-on');
+      // Baca soundArmed langsung dari sumber kebenaran ExperienceRoom (bukan hanya
+      // kelas DOM) supaya liner note tidak pernah berbeda dengan state arm sebenarnya.
+      var armed = room ? !!room.soundArmed : document.body.classList.contains('room-audio-on');
       // Label jujur terhadap status audio nyata: Suara yang di-arm tapi terjeda
       // (mis. setelah wheel menghentikan jelajah) tidak boleh diklaim "mengalun".
       var hint = roomPlaying
@@ -254,6 +276,15 @@
     peakAct.classList.toggle('is-dwelling', next);
   }
 
+  // Batalkan timer dwell yang tertunda DAN reset kunci frame agar gerak scroll
+  // sekecil apa pun (walau berhenti di nomor frame 32-langkah yang sama) selalu
+  // memasang ulang timer dwell 900 ms pada posisi diam berikutnya.
+  function resetPeakDwell() {
+    if (peakDwellTimer) { clearTimeout(peakDwellTimer); peakDwellTimer = 0; }
+    peakDwellKey = -1;
+    setPeakDwell(false);
+  }
+
   function syncPeakDwell(reduced) {
     if (!peakAct || !peakDwellNote) return;
     var vh = window.innerHeight || 1;
@@ -261,17 +292,15 @@
     var inView = pr.top < vh * 0.85 && pr.bottom > vh * 0.85;
     var canDwell = !reduced && !document.hidden && !playing && inView && peakProgress >= 0.12 && peakProgress <= 0.96;
     if (!canDwell) {
-      if (peakDwellTimer) { clearTimeout(peakDwellTimer); peakDwellTimer = 0; }
-      peakDwellKey = -1;
-      setPeakDwell(false);
+      resetPeakDwell();
       return;
     }
     // Kunci per nomor frame 32-langkah: jitter subpixel tidak mengulang timer,
     // tetapi begitu playhead pindah frame, catatan langsung menyingkir.
     if (peakFrameNum !== peakDwellKey) {
+      if (peakDwellTimer) { clearTimeout(peakDwellTimer); peakDwellTimer = 0; }
       peakDwellKey = peakFrameNum;
       setPeakDwell(false);
-      if (peakDwellTimer) clearTimeout(peakDwellTimer);
       peakDwellTimer = setTimeout(function () {
         peakDwellTimer = 0;
         if (!document.hidden && !playing && !reduceQuery.matches) setPeakDwell(true);
@@ -545,8 +574,7 @@
 
   function seek(p) {
     prewarmFrames();
-    setPeakDwell(false);
-    peakDwellKey = -1;
+    resetPeakDwell();
     window.scrollTo({ top: Math.min(1, Math.max(0, p)) * maxScroll(), behavior: 'instant' });
     if (craft && typeof craft.read === 'function') craft.read();
     paint(progress());
@@ -557,8 +585,7 @@
     if (!targetAct) return;
     prewarmFrames();
     stopPlay();
-    setPeakDwell(false);
-    peakDwellKey = -1;
+    resetPeakDwell();
     var actTop = targetAct.getBoundingClientRect().top + window.scrollY;
     var actTravel = Math.max(0, targetAct.offsetHeight - window.innerHeight);
     var offset = 0;
@@ -653,8 +680,9 @@
 
   var ticking = false;
   window.addEventListener('scroll', function () {
-    // Sembunyikan catatan dwell seketika pada gerak scroll pertama, sebelum rAF.
-    if (peakDwelling) setPeakDwell(false);
+    // Sembunyikan catatan dwell seketika pada gerak scroll pertama, sebelum rAF,
+    // dan reset kunci agar berhenti di frame yang sama pun memicu dwell baru.
+    if (peakDwelling || peakDwellTimer || peakDwellKey !== -1) resetPeakDwell();
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(function () { paint(progress()); ticking = false; });
@@ -663,9 +691,7 @@
   if (railStage) railStage.addEventListener('scroll', syncReducedRail, { passive: true });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
-      if (peakDwellTimer) { clearTimeout(peakDwellTimer); peakDwellTimer = 0; }
-      peakDwellKey = -1;
-      setPeakDwell(false);
+      resetPeakDwell();
     } else {
       paint(progress());
     }
@@ -674,6 +700,18 @@
   // keterangan liner note agar jujur terhadap status audio yang nyata.
   document.addEventListener('roomaudio:state', function () {
     if (peakDwelling) setPeakDwell(true);
+  });
+  // Umpan balik gosokan piringan Act 4: segarkan stamp RPM seketika saat mulai,
+  // bergerak, maupun dilepas (tanpa menunggu event scroll).
+  document.addEventListener('roomscratch:state', function () {
+    if (readScratch()) kickRpm();
+    else {
+      if (rpmRaf) { cancelAnimationFrame(rpmRaf); rpmRaf = 0; }
+      rpmLast = 0;
+      var needleDown = peakProgress >= 0.12;
+      currentRpm = needleDown ? 33.33 : 0;
+      paintRpm();
+    }
   });
   if ('MutationObserver' in window) {
     new MutationObserver(function () {
@@ -725,8 +763,7 @@
   }
   function startPlay() {
     if (playing || reduceQuery.matches) return;
-    setPeakDwell(false);
-    peakDwellKey = -1;
+    resetPeakDwell();
     if (window.scrollY >= maxScroll() - 4) {
       window.scrollTo({ top: 0, behavior: 'instant' });
       if (craft && typeof craft.read === 'function') craft.read();
@@ -761,9 +798,7 @@
   }
 
   function syncReducedMotion() {
-    if (peakDwellTimer) { clearTimeout(peakDwellTimer); peakDwellTimer = 0; }
-    peakDwellKey = -1;
-    setPeakDwell(false);
+    resetPeakDwell();
     if (reduceQuery.matches) {
       stopPlay();
       playRotation = 0;
@@ -791,9 +826,7 @@
   if (reduceQuery.addEventListener) reduceQuery.addEventListener('change', syncReducedMotion);
   window.addEventListener('pagehide', function () {
     stopPlay();
-    if (peakDwellTimer) { clearTimeout(peakDwellTimer); peakDwellTimer = 0; }
-    peakDwellKey = -1;
-    setPeakDwell(false);
+    resetPeakDwell();
     if (rpmRaf) cancelAnimationFrame(rpmRaf);
     rpmRaf = 0;
     if (craft && craft.destroy) craft = null;
@@ -829,6 +862,8 @@
         peakBoost: Number(scrollBoost.toFixed(3)),
         railSide: activeTrackIndex >= 2 ? 'B' : 'A',
         rpm: Number(currentRpm.toFixed(2)),
+        rpmLabel: peakRpm ? peakRpm.textContent : '',
+        scratching: !!(readScratch()),
         closeRotation: Number(closeRotation.toFixed(2)),
         playRotation: Number(playRotation.toFixed(2)),
         cues: cueBtns.length,

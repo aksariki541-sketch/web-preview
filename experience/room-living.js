@@ -9,10 +9,14 @@
      2. Suara ruang (opsional, klik pengguna): memutar cuplikan lokal sambil
         tombol Play menggerakkan halaman; Web Audio AnalyserNode membaca energi
         bass/mid/treble nyata untuk menyalakan spektrum transport, halo jarum,
-        dan gelombang kartu Sisi A/B. Jika Web Audio tidak tersedia, audio tetap
-        berputar normal dengan denyut visual halus sebagai cadangan.
+        gelombang kartu Sisi A/B, EQ chip Act 1 & figur Act 2 (--room-eq-a/b/c),
+        serta memutar seluruh piringan ruang pada 33⅓ rpm (--room-spin) HANYA
+        selama audio benar-benar terdengar. Saat hening, ruang kembali tenang.
+        Jika Web Audio tidak tersedia, audio tetap berputar normal dengan denyut
+        visual halus sebagai cadangan.
      3. Piringan interaktif Act 4: seret mendatar di atas piringan untuk
-        menggosok (scratch) posisi halaman, atau ketuk LED jarum untuk play/pause.
+        menggosok (scratch) posisi halaman sambil membaca arah & laju gosokan
+        pada stamp RPM, atau ketuk LED jarum untuk play/pause.
 
    Aksesibilitas: semua visual berhenti pada prefers-reduced-motion; audio hanya
    berbunyi setelah ketukan eksplisit pada tombol Suara.
@@ -168,14 +172,57 @@
   var analyser = null;
   var freqData = null;
   var soundArmed = false;
+  // Generasi percobaan play(): setiap play()/setSound()/error/pagehide menaikkan
+  // nomor ini sehingga promise play() lama yang telat tidak pernah menimpa state baru.
+  var playToken = 0;
+  var loadFailed = false;
+  var disposed = false;
   var reactive = false;
   var bass = 0, mid = 0, high = 0;
+  // Sudut piringan terakumulasi dari dt nyata (33⅓ rpm = 200 deg/detik), bukan
+  // animasi CSS tak berujung: berhenti tepat di sudutnya saat audio jeda.
+  var platterDeg = 0, lastAudioNow = 0, lastSpinWritten = '';
   var levels = [];
   var i;
   for (i = 0; i < 16; i++) levels.push(0);
 
   function notifyRoomAudio() {
+    if (disposed) return;
     try { document.dispatchEvent(new CustomEvent('roomaudio:state')); } catch (_) {}
+  }
+
+  // Satu-satunya penulis state UI tombol Suara agar aria-pressed, aria-label,
+  // title, dan kelas room-audio-on tidak pernah berbeda-beda saat async settle.
+  function syncSoundUi() {
+    if (disposed) return;
+    body.classList.toggle('room-audio-on', soundArmed);
+    if (!soundBtn) return;
+    soundBtn.setAttribute('aria-pressed', String(soundArmed));
+    if (loadFailed) {
+      soundBtn.disabled = true;
+      soundBtn.setAttribute('aria-label', 'Musik ruang tidak dapat dimuat');
+      soundBtn.title = 'Musik ruang tidak dapat dimuat';
+      return;
+    }
+    soundBtn.setAttribute('aria-label', soundArmed ? 'Matikan musik ruang dengar' : 'Nyalakan musik ruang dengar');
+    soundBtn.title = soundArmed ? 'Musik ruang: hidup' : 'Musik ruang: mati';
+  }
+
+  function onMediaError() {
+    if (disposed) return;
+    loadFailed = true;
+    soundArmed = false;
+    playToken++;
+    if (audio && !audio.paused) audio.pause();
+    syncSoundUi();
+    notifyRoomAudio();
+    kickAudioLoop();
+  }
+
+  function onRoomMediaState() {
+    if (disposed) return;
+    notifyRoomAudio();
+    kickAudioLoop();
   }
 
   function ensureAudio() {
@@ -184,17 +231,10 @@
     audio.loop = true;
     audio.preload = 'auto';
     audio.volume = 0.72;
-    audio.addEventListener('play', notifyRoomAudio);
-    audio.addEventListener('pause', notifyRoomAudio);
-    audio.addEventListener('error', function () {
-      soundArmed = false;
-      body.classList.remove('room-audio-on');
-      if (soundBtn) {
-        soundBtn.setAttribute('aria-pressed', 'false');
-        soundBtn.setAttribute('aria-label', 'Musik ruang tidak dapat dimuat');
-        soundBtn.disabled = true;
-      }
+    ['play', 'pause', 'playing', 'canplay', 'waiting', 'emptied'].forEach(function (name) {
+      audio.addEventListener(name, onRoomMediaState);
     });
+    audio.addEventListener('error', onMediaError);
     return audio;
   }
 
@@ -218,12 +258,17 @@
   }
 
   function audioPlaying() {
-    return !!(soundArmed && audio && !audio.paused && !audio.ended);
+    return !!(soundArmed && !loadFailed && audio && !audio.paused && !audio.ended && !audio.error && audio.readyState >= 2);
   }
 
   function spectrumTick(now) {
     audioRaf = 0;
     var activeAudio = audioPlaying();
+    var dt = lastAudioNow ? Math.min(64, Math.max(0, now - lastAudioNow)) : 16.67;
+    lastAudioNow = now;
+    if (activeAudio && !quiet()) {
+      platterDeg = (platterDeg + (dt / 1000) * 200 * (0.86 + bass * 0.32)) % 3600;
+    }
     if (activeAudio && reactive && analyser && freqData) {
       analyser.getByteFrequencyData(freqData);
       var n = freqData.length;
@@ -271,11 +316,31 @@
 
   function paintAudio(finalZero) {
     var visual = quiet() ? 0 : 1;
-    body.style.setProperty('--room-bass', (finalZero ? 0 : bass * visual).toFixed(3));
-    body.style.setProperty('--room-mid', (finalZero ? 0 : mid * visual).toFixed(3));
-    body.style.setProperty('--room-high', (finalZero ? 0 : high * visual).toFixed(3));
+    var zero = finalZero || quiet();
+    body.style.setProperty('--room-bass', (zero ? 0 : bass * visual).toFixed(3));
+    body.style.setProperty('--room-mid', (zero ? 0 : mid * visual).toFixed(3));
+    body.style.setProperty('--room-high', (zero ? 0 : high * visual).toFixed(3));
+    // Tiga kanal EQ (rendah / tengah / tinggi) dari bin FFT nyata untuk bar EQ
+    // di chip hero, figur Act 2, dan kartu Act 3. Bernilai 0 saat hening sehingga
+    // CSS menampilkan ketinggian istirahat yang tenang, bukan denyut GIF.
+    var eqA = zero ? 0 : clamp((bass * 0.85 + levels[1] * 0.45) * 1.25, 0, 1);
+    var eqB = zero ? 0 : clamp((mid * 0.85 + levels[6] * 0.45) * 1.25, 0, 1);
+    var eqC = zero ? 0 : clamp((high * 1.05 + levels[11] * 0.5) * 1.25, 0, 1);
+    body.style.setProperty('--room-eq-a', eqA.toFixed(3));
+    body.style.setProperty('--room-eq-b', eqB.toFixed(3));
+    body.style.setProperty('--room-eq-c', eqC.toFixed(3));
+    if (!quiet()) {
+      var spin = platterDeg.toFixed(2) + 'deg';
+      if (spin !== lastSpinWritten) {
+        lastSpinWritten = spin;
+        body.style.setProperty('--room-spin', spin);
+      }
+    } else if (lastSpinWritten !== '0.00deg') {
+      lastSpinWritten = '0.00deg';
+      body.style.setProperty('--room-spin', '0deg');
+    }
     for (var s = 0; s < spectrumBars.length; s++) {
-      var lv = finalZero || quiet() ? 0.06 : Math.max(0.06, levels[s % levels.length]);
+      var lv = zero ? 0.06 : Math.max(0.06, levels[s % levels.length]);
       spectrumBars[s].style.transform = 'scaleY(' + lv.toFixed(3) + ')';
     }
   }
@@ -284,32 +349,66 @@
     if (!audioRaf) audioRaf = requestAnimationFrame(spectrumTick);
   }
 
-  function tryPlayAudio() {
+  // AbortError (DOMException code 20) terjadi ketika play() yang masih menunggu
+  // data dipotong oleh pause() (scroll menghentikan jelajah, tab disembunyikan),
+  // load(), atau play() berikutnya. Ini alur kontrol normal, BUKAN audio rusak.
+  // Pesan fallback menjaga WebView/Safari lama yang memakai DOMException generik.
+  function isInterruptedPlay(err) {
+    if (!err) return false;
+    if (err.name === 'AbortError' || err.code === 20) return true;
+    return /interrupted by (a call to pause|a new load|a new play)/i.test(String(err.message || ''));
+  }
+
+  function onPlayRejected(err, token) {
+    // 1. Play() lama yang sudah digantikan percobaan baru, disarm, error media,
+    //    atau pagehide: abaikan sepenuhnya agar tidak merusak state terkini.
+    if (disposed || loadFailed || token !== playToken) return;
+    if (audio && audio.error) return; // ditangani onMediaError()
+    // 2. Interupsi pause()/load()/play() baru: pertahankan soundArmed & tombol!
+    if (isInterruptedPlay(err)) return;
+    // 3. Pengguna memang sudah mematikan Suara sebelum promise ini settle.
     if (!soundArmed) return;
+    // 4. Kegagalan nyata (mis. NotAllowedError kebijakan autoplay / NotSupportedError):
+    //    cabut arm dan sinkronkan seluruh atribut tombol secara konsisten.
+    soundArmed = false;
+    if (audio && !audio.paused) audio.pause();
+    syncSoundUi();
+    notifyRoomAudio();
+  }
+
+  function tryPlayAudio() {
+    if (!soundArmed || loadFailed || disposed) return;
     var el = ensureAudio();
+    if (loadFailed || disposed) return;
+    var token = ++playToken;
     ensureGraph();
     if (audioCtx && audioCtx.state === 'suspended') {
       audioCtx.resume().catch(function () {});
     }
-    var p = el.play();
-    if (p && p.catch) {
-      p.catch(function () {
-        soundArmed = false;
-        body.classList.remove('room-audio-on');
-        if (soundBtn) soundBtn.setAttribute('aria-pressed', 'false');
+    var p;
+    try {
+      p = el.play();
+    } catch (err) {
+      onPlayRejected(err, token);
+      return;
+    }
+    if (p && typeof p.then === 'function') {
+      p.then(function () {
+        if (disposed || token !== playToken || !soundArmed || loadFailed) return;
+        kickAudioLoop();
+      }, function (err) {
+        onPlayRejected(err, token);
       });
     }
     kickAudioLoop();
   }
 
   function setSound(on) {
-    soundArmed = !!on;
-    body.classList.toggle('room-audio-on', soundArmed);
-    if (soundBtn) {
-      soundBtn.setAttribute('aria-pressed', String(soundArmed));
-      soundBtn.setAttribute('aria-label', soundArmed ? 'Matikan musik ruang dengar' : 'Nyalakan musik ruang dengar');
-      soundBtn.title = soundArmed ? 'Musik ruang: hidup' : 'Musik ruang: mati';
-    }
+    if (disposed) return;
+    // Invalidasi promise play() sebelumnya SEBELUM pause()/play() dipanggil.
+    playToken++;
+    soundArmed = !!on && !loadFailed;
+    syncSoundUi();
     if (soundArmed) {
       tryPlayAudio();
       // Jika halaman belum sedang berjalan, mulai perjalanan halaman juga
@@ -318,7 +417,7 @@
         mainToggle.click();
       }
     } else if (audio) {
-      audio.pause();
+      if (!audio.paused) audio.pause();
       kickAudioLoop();
     }
   }
@@ -354,17 +453,29 @@
   var scratchStartP = 0;
   var scratchMoved = false;
   var suppressScratchClick = false;
+  var scratchLastX = 0;
+  var scratchVel = 0;
+  var scratchRpm = 0;
+
+  function notifyScratch() {
+    if (disposed) return;
+    try { document.dispatchEvent(new CustomEvent('roomscratch:state')); } catch (_) {}
+  }
 
   if (peakCanvas) {
     function beginScratch(e) {
       scratching = true;
       scratchMoved = true;
+      scratchLastX = e ? e.clientX : scratchX;
+      scratchVel = 0;
+      scratchRpm = 0;
       peakStage && peakStage.classList.add('is-scratching');
       if (body.classList.contains('exp-playing') && mainToggle) mainToggle.click();
       if (e && e.cancelable) e.preventDefault();
       if (scratchPointerType !== 'mouse') {
         try { peakCanvas.setPointerCapture(scratchPointerId); } catch (_) {}
       }
+      notifyScratch();
     }
     peakCanvas.addEventListener('pointerdown', function (e) {
       if (quiet() || scratchTracking) return;
@@ -376,6 +487,9 @@
       scratchPointerType = e.pointerType || 'mouse';
       scratchX = e.clientX;
       scratchY = e.clientY;
+      scratchLastX = e.clientX;
+      scratchVel = 0;
+      scratchRpm = 0;
       scratchStartP = window.ExperienceTransport ? window.ExperienceTransport.getState().progress : 0;
       // Mouse langsung menggosok seperti sebelumnya; sentuhan/pen menunggu niat
       // horizontal (>8px dan >1.2x |dy|) agar gulir vertikal (touch-action:
@@ -395,6 +509,14 @@
         } else return;
       }
       if (Math.abs(dx) > 2) scratchMoved = true;
+      // Laju gosokan instan (px/event) diterjemahkan ke deviasi RPM bertanda:
+      // menarik ke kanan mempercepat piringan, ke kiri memundurkannya; berhenti
+      // menggerakkan tangan mengembalikan laju mendekati 33⅓ rpm.
+      var stepX = e.clientX - scratchLastX;
+      scratchLastX = e.clientX;
+      scratchVel = scratchVel * 0.45 + stepX * 0.55;
+      scratchRpm = clamp(scratchVel * 5.5, -45, 66);
+      notifyScratch();
       if (!window.ExperienceTransport) return;
       var span = Math.max(320, window.innerWidth || 1024);
       window.ExperienceTransport.seek(scratchStartP + (dx / span) * 0.28);
@@ -406,7 +528,10 @@
       scratchTracking = false;
       scratching = false;
       scratchPointerId = null;
+      scratchVel = 0;
+      scratchRpm = 0;
       peakStage && peakStage.classList.remove('is-scratching');
+      if (wasScratching) notifyScratch();
       if (wasScratching && scratchMoved) {
         suppressScratchClick = true;
         setTimeout(function () { suppressScratchClick = false; }, 140);
@@ -431,7 +556,11 @@
      ------------------------------------------------------------------------ */
   window.addEventListener('resize', resizeMotes, { passive: true });
   document.addEventListener('visibilitychange', function () {
+    if (disposed) return;
     syncMotes();
+    // Menyembunyikan tab saat play() masih memuat juga memicu AbortError pada
+    // promise yang tertunda; onPlayRejected mempertahankan soundArmed agar saat
+    // kembali ke tab ini jelajah/audio bisa dilanjutkan tanpa arm terlepas.
     if (document.hidden && audio && !audio.paused) audio.pause();
     else if (!document.hidden && soundArmed && body.classList.contains('exp-playing')) tryPlayAudio();
   });
@@ -446,6 +575,8 @@
     });
   }
   window.addEventListener('pagehide', function () {
+    disposed = true;
+    playToken++;
     if (raf) cancelAnimationFrame(raf);
     if (audioRaf) cancelAnimationFrame(audioRaf);
     raf = audioRaf = 0;
@@ -460,12 +591,18 @@
       return {
         soundArmed: soundArmed,
         audioPlaying: audioPlaying(),
+        playToken: playToken,
+        loadFailed: loadFailed,
         reactive: reactive,
         bass: Number(bass.toFixed(3)),
         mid: Number(mid.toFixed(3)),
+        high: Number(high.toFixed(3)),
+        platterDeg: Number(platterDeg.toFixed(2)),
         motes: motes.length,
         animating: running && !quiet(),
-        scratching: scratching
+        scratching: scratching,
+        scratchRpm: Number(scratchRpm.toFixed(2)),
+        scratchBend: Number(clamp(scratchVel / 24, -1, 1).toFixed(3))
       };
     }
   };

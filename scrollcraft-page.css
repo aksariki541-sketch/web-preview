@@ -1199,6 +1199,7 @@ html.sc-ready main [data-sc-kinetic].is-under-chrome {
 }
 
 .tl-item .tl-body {
+  display: block;
   transition: opacity 280ms ease, transform 320ms cubic-bezier(.22, 1, .36, 1);
 }
 
@@ -1327,6 +1328,123 @@ html.sc-ready .tl-item:not(.is-reached) .tl-body {
   text-underline-offset: 3px;
 }
 
+/* --- v3.15.37 · Buku Besar Perjalanan interaktif (desktop & HP) --- */
+.tl-item-btn {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 6px 10px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 220ms ease, translate 260ms cubic-bezier(.22, 1, .36, 1);
+}
+/* Kompensasi padding tombol agar posisi teks & titik garis tetap presisi. */
+.tl-item { padding-left: 20px; }
+.tl-item-btn:hover { background: color-mix(in oklab, var(--ink) 4%, transparent); }
+.tl-item-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+}
+.tl-item.is-selected .tl-item-btn {
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+.tl-item.is-selected::before {
+  background: var(--ink);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--ink) 14%, transparent);
+}
+.tl-item-cue {
+  display: none;
+  margin-top: 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.tl-comp-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.tl-comp-reset {
+  padding: 4px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.tl-comp-reset[hidden] { display: none; }
+.tl-comp-reset:hover { border-color: var(--ink); }
+.tl-comp-reset:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.tl-comp-artifact { display: grid; gap: 6px; }
+.tl-comp-artifact-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tl-comp-artifact-name {
+  display: block;
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.tl-comp-artifact-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.tl-comp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 3px;
+}
+.tl-comp-tag {
+  padding: 3px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  background: color-mix(in oklab, var(--paper) 70%, transparent);
+}
+.tl-companion-inner .tl-comp-artifact-name,
+.tl-companion-inner .tl-comp-tags {
+  transition: opacity 220ms ease, transform 260ms cubic-bezier(.22, 1, .36, 1);
+}
+.tl-companion-inner.is-switching .tl-comp-artifact-name,
+.tl-companion-inner.is-switching .tl-comp-tags {
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+}
+.tl-companion-inner.is-manual {
+  border-color: color-mix(in oklab, var(--ink) 38%, var(--line-strong));
+}
+.tl-companion-inner.is-manual::before { opacity: 1; }
+
+/* Panel artefak sebaris untuk HP / tablet sempit: hanya terbuka saat dipilih,
+   sehingga gulir pasif tidak pernah menggeser tinggi daftar secara tiba-tiba. */
+.tl-inline-artifact {
+  display: none;
+}
 @media (max-width: 899px) {
   .timeline-layout {
     grid-template-columns: 1fr;
@@ -1334,6 +1452,39 @@ html.sc-ready .tl-item:not(.is-reached) .tl-body {
   .tl-companion {
     display: none;
   }
+  .tl-item-cue { display: inline-block; }
+  .tl-item.is-selected .tl-item-cue { font-size: 0; }
+  .tl-item.is-selected .tl-item-cue::after {
+    content: "Artefak terbuka · ketuk untuk tutup";
+    font-size: 10.5px;
+  }
+  .tl-inline-artifact {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 300ms cubic-bezier(.22, 1, .36, 1), opacity 240ms ease;
+  }
+  .tl-inline-artifact-inner {
+    overflow: hidden;
+    min-height: 0;
+    margin-left: 10px;
+    padding: 0 12px;
+    border-left: 1px solid var(--line-strong);
+    display: grid;
+    gap: 6px;
+  }
+  .tl-item.is-selected .tl-inline-artifact {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    padding-bottom: 14px;
+  }
+  .tl-item.is-selected .tl-inline-artifact-inner { padding-top: 4px; }
+  .tl-inline-link { justify-self: start; margin-top: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-item-btn, .tl-inline-artifact, .tl-companion-inner .tl-comp-artifact-name,
+  .tl-companion-inner .tl-comp-tags { transition: none !important; }
 }
 
 /* --- Kontak: ajakan di kiri, kartu "Basecamp Terakhir" di kanan --- */
@@ -3594,5 +3745,36 @@ html:not(.sc-ready) .ascent__field-note {
   }
   .cs-trace:not([hidden]) {
     animation: none !important;
+  }
+}
+
+/* ==================================================================== *
+ * v3.15.37 · Kedalaman sentuh hero & settle dermaga proyek (--ra-proj-p)
+ * ==================================================================== */
+/* Pada layar sentuh tidak ada pointer halus (--ra-hero-mx/my = 0). Saat hero
+   meninggalkan viewport, tiga bidang bergerak dengan laju berbeda: tipografi
+   hantu paling jauh (paling lambat), kontur topografi di tengah, dan kartu
+   lanyard sebagai subjek dekat yang turun & miring tipis. */
+@media (hover: none) and (prefers-reduced-motion: no-preference),
+  (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html.sc-ready .hero-plane-ghost span {
+    translate: 0 calc(var(--ra-hero-p, 0) * -30px);
+  }
+  html.sc-ready .hero-plane-contour svg {
+    translate: 0 calc(var(--ra-hero-p, 0) * -16px);
+  }
+  html.sc-ready .hero-lanyard {
+    translate: 0 calc(var(--ra-hero-p, 0) * 20px);
+    rotate: calc(var(--ra-hero-p, 0) * -2deg);
+    will-change: translate, rotate;
+  }
+}
+/* --ra-proj-p sudah dihitung paintDepth() di scrollcraft-living.js; kini
+   dipakai agar dermaga mini-player melandai halus saat seksi Proyek masuk
+   zona baca (murni translate kompositor, tanpa mengubah kontrol audio). */
+@media (prefers-reduced-motion: no-preference) {
+  html.sc-ready #projects .music-demo {
+    translate: 0 calc((0.5 - var(--ra-proj-p, 0.5)) * 8px);
+    will-change: translate;
   }
 }

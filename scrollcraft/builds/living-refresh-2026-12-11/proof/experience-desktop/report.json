@@ -1,0 +1,845 @@
+{
+  "doc": {
+    "height": 9613,
+    "vh": 900,
+    "acts": [
+      "pin",
+      "flow",
+      "pan",
+      "scrub",
+      "pin"
+    ],
+    "world": null
+  },
+  "report": [
+    {
+      "i": 0,
+      "y": 21,
+      "pct": 0,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "RUANG UNTUK MUSIKMU Tekan putar. Temukan",
+          "dir": "light-on-dark",
+          "worst": 16.18,
+          "mean": 17.54
+        }
+      ],
+      "cues": [
+        {
+          "t": "RUANG UNTUK MUSIKMU Tekan putar. Temukan rasa.",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [
+        0
+      ],
+      "wipes": [
+        "none"
+      ],
+      "act": "pin",
+      "stages": [
+        0,
+        2752,
+        5722,
+        8242
+      ],
+      "segs": [],
+      "custom": [
+        "0:1"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(12,9,18)"
+    },
+    {
+      "i": 1,
+      "y": 518,
+      "pct": 6,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "SATU PUTARAN · EMPAT RITME Dari lirik de",
+          "dir": "light-on-dark",
+          "worst": 16.17,
+          "mean": 17.53
+        },
+        {
+          "t": "Dari lirik dekat sampai pustaka offline.",
+          "dir": "light-on-dark",
+          "worst": 14.8,
+          "mean": 17.35
+        }
+      ],
+      "cues": [
+        {
+          "t": "SEDANG BERPUTAR Sisi A · 33⅓ rpm",
+          "o": 0.55
+        },
+        {
+          "t": "SATU PUTARAN · EMPAT RITME Dari lirik dekat sa",
+          "o": 1
+        },
+        {
+          "t": "Dari lirik dekat sampai pustaka offline.",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [
+        0
+      ],
+      "wipes": [
+        "none"
+      ],
+      "act": "pin",
+      "stages": [
+        0,
+        2255,
+        5225,
+        7745
+      ],
+      "segs": [],
+      "custom": [
+        "0:1"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(12,9,18)"
+    },
+    {
+      "i": 2,
+      "y": 1014,
+      "pct": 12,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "SEDANG BERPUTAR Sisi A · 33⅓ rpm",
+          "dir": "own-fill",
+          "worst": 17.28,
+          "mean": 17.28
+        },
+        {
+          "t": "SATU PUTARAN · EMPAT RITME Dari lirik de",
+          "dir": "light-on-dark",
+          "worst": 16.01,
+          "mean": 17.53
+        },
+        {
+          "t": "Dari lirik dekat sampai pustaka offline.",
+          "dir": "light-on-dark",
+          "worst": 15.95,
+          "mean": 17.35
+        }
+      ],
+      "cues": [
+        {
+          "t": "SEDANG BERPUTAR Sisi A · 33⅓ rpm",
+          "o": 1
+        },
+        {
+          "t": "SATU PUTARAN · EMPAT RITME Dari lirik dekat sa",
+          "o": 1
+        },
+        {
+          "t": "Dari lirik dekat sampai pustaka offline.",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [
+        0
+      ],
+      "wipes": [
+        "inset(0px 0px 100%)"
+      ],
+      "act": "pin",
+      "stages": [
+        0,
+        1759,
+        4729,
+        7249
+      ],
+      "segs": [],
+      "custom": [
+        "0:1"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(12,9,18)"
+    },
+    {
+      "i": 3,
+      "y": 1070,
+      "pct": 12,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "SEDANG BERPUTAR Sisi A · 33⅓ rpm",
+          "dir": "own-fill",
+          "worst": 17.28,
+          "mean": 17.28
+        },
+        {
+          "t": "SATU PUTARAN · EMPAT RITME Dari lirik de",
+          "dir": "light-on-dark",
+          "worst": 15.96,
+          "mean": 17.54
+        },
+        {
+          "t": "Dari lirik dekat sampai pustaka offline.",
+          "dir": "light-on-dark",
+          "worst": 15.82,
+          "mean": 17.35
+        }
+      ],
+      "cues": [
+        {
+          "t": "SEDANG BERPUTAR Sisi A · 33⅓ rpm",
+          "o": 1
+        },
+        {
+          "t": "SATU PUTARAN · EMPAT RITME Dari lirik dekat sa",
+          "o": 1
+        },
+        {
+          "t": "Dari lirik dekat sampai pustaka offline.",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [
+        0
+      ],
+      "wipes": [
+        "inset(0px 0px 100%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -35,
+        1703,
+        4673,
+        7193
+      ],
+      "segs": [],
+      "custom": [
+        "0:1"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(12,9,18)"
+    },
+    {
+      "i": 4,
+      "y": 1904,
+      "pct": 22,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [
+        0
+      ],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        -869,
+        869,
+        3839,
+        6359
+      ],
+      "segs": [],
+      "custom": [
+        "0:1"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(18,14,26)"
+    },
+    {
+      "i": 5,
+      "y": 2738,
+      "pct": 31,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [
+        0
+      ],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "pan",
+      "stages": [
+        -1703,
+        35,
+        3005,
+        5525
+      ],
+      "segs": [],
+      "custom": [
+        "0:1"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(18,14,26)"
+    },
+    {
+      "i": 6,
+      "y": 2814,
+      "pct": 32,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [
+        -23
+      ],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "pan",
+      "stages": [
+        -1779,
+        0,
+        2929,
+        5449
+      ],
+      "segs": [],
+      "custom": [
+        "0:1"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(18,14,26)"
+    },
+    {
+      "i": 7,
+      "y": 3808,
+      "pct": 44,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [
+        -576
+      ],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "pan",
+      "stages": [
+        -2773,
+        0,
+        1935,
+        4455
+      ],
+      "segs": [],
+      "custom": [
+        "0:1"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(15,11,22)"
+    },
+    {
+      "i": 8,
+      "y": 4801,
+      "pct": 55,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [
+        -1129
+      ],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "pan",
+      "stages": [
+        -3766,
+        0,
+        942,
+        3462
+      ],
+      "segs": [],
+      "custom": [
+        "0:1"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(15,11,22)"
+    },
+    {
+      "i": 9,
+      "y": 5383,
+      "pct": 62,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [
+        -1152
+      ],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "scrub",
+      "stages": [
+        -4348,
+        -540,
+        360,
+        2880
+      ],
+      "segs": [],
+      "custom": [
+        "0:1"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(15,11,22)"
+    },
+    {
+      "i": 10,
+      "y": 5518,
+      "pct": 63,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [
+        -1152
+      ],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "scrub",
+      "stages": [
+        -4483,
+        -675,
+        225,
+        2745
+      ],
+      "segs": [],
+      "custom": [
+        "0:1"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(15,11,22)"
+    },
+    {
+      "i": 11,
+      "y": 5653,
+      "pct": 65,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [
+        -1152
+      ],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "scrub",
+      "stages": [
+        -4618,
+        -810,
+        90,
+        2610
+      ],
+      "segs": [],
+      "custom": [
+        "0:1"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(15,11,22)"
+    },
+    {
+      "i": 12,
+      "y": 5775,
+      "pct": 66,
+      "settled": true,
+      "contrast": [],
+      "cues": [
+        {
+          "t": "JARUM TURUN Scroll jadi tempo. Tiap langkah me",
+          "o": 0.24
+        }
+      ],
+      "clips": [],
+      "rails": [
+        -1152
+      ],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "scrub",
+      "stages": [
+        -4740,
+        -932,
+        0,
+        2488
+      ],
+      "segs": [],
+      "custom": [
+        "3:2"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(15,11,22)"
+    },
+    {
+      "i": 13,
+      "y": 6553,
+      "pct": 75,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "JARUM TURUN Scroll jadi tempo. Tiap lang",
+          "dir": "light-on-dark",
+          "worst": 5.94,
+          "mean": 16.55
+        }
+      ],
+      "cues": [
+        {
+          "t": "JARUM TURUN Scroll jadi tempo. Tiap langkah me",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [
+        -1152
+      ],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "scrub",
+      "stages": [
+        -5518,
+        -1710,
+        0,
+        1710
+      ],
+      "segs": [],
+      "custom": [
+        "50:17"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(10,7,16)"
+    },
+    {
+      "i": 14,
+      "y": 7330,
+      "pct": 84,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "JARUM TURUN Scroll jadi tempo. Tiap lang",
+          "dir": "light-on-dark",
+          "worst": 5.74,
+          "mean": 16.75
+        }
+      ],
+      "cues": [
+        {
+          "t": "JARUM TURUN Scroll jadi tempo. Tiap langkah me",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [
+        -1152
+      ],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "scrub",
+      "stages": [
+        -6295,
+        -2487,
+        0,
+        933
+      ],
+      "segs": [],
+      "custom": [
+        "97:31"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(10,7,16)"
+    },
+    {
+      "i": 15,
+      "y": 7453,
+      "pct": 86,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "JARUM TURUN Scroll jadi tempo. Tiap lang",
+          "dir": "light-on-dark",
+          "worst": 5.81,
+          "mean": 16.76
+        }
+      ],
+      "cues": [
+        {
+          "t": "JARUM TURUN Scroll jadi tempo. Tiap langkah me",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [
+        -1152
+      ],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "scrub",
+      "stages": [
+        -6418,
+        -2610,
+        -90,
+        810
+      ],
+      "segs": [],
+      "custom": [
+        "100:32"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(10,7,16)"
+    },
+    {
+      "i": 16,
+      "y": 7588,
+      "pct": 87,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "JARUM TURUN Scroll jadi tempo. Tiap lang",
+          "dir": "light-on-dark",
+          "worst": 5.81,
+          "mean": 16.78
+        }
+      ],
+      "cues": [
+        {
+          "t": "JARUM TURUN Scroll jadi tempo. Tiap langkah me",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [
+        -1152
+      ],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "scrub",
+      "stages": [
+        -6553,
+        -2745,
+        -225,
+        675
+      ],
+      "segs": [],
+      "custom": [
+        "100:32"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(10,7,16)"
+    },
+    {
+      "i": 17,
+      "y": 7723,
+      "pct": 89,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "JARUM TURUN Scroll jadi tempo. Tiap lang",
+          "dir": "light-on-dark",
+          "worst": 5.81,
+          "mean": 16.77
+        }
+      ],
+      "cues": [
+        {
+          "t": "JARUM TURUN Scroll jadi tempo. Tiap langkah me",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [
+        -1152
+      ],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "scrub",
+      "stages": [
+        -6688,
+        -2880,
+        -360,
+        540
+      ],
+      "segs": [],
+      "custom": [
+        "100:32"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(10,7,16)"
+    },
+    {
+      "i": 18,
+      "y": 8272,
+      "pct": 95,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [
+        -1152
+      ],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -7237,
+        -3429,
+        -909,
+        0
+      ],
+      "segs": [],
+      "custom": [
+        "100:32"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(10,7,16)"
+    },
+    {
+      "i": 19,
+      "y": 8488,
+      "pct": 97,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [
+        -1152
+      ],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -7453,
+        -3645,
+        -1125,
+        0
+      ],
+      "segs": [],
+      "custom": [
+        "100:32"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(12,9,18)"
+    },
+    {
+      "i": 20,
+      "y": 8704,
+      "pct": 100,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [
+        -1152
+      ],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -7669,
+        -3861,
+        -1341,
+        0
+      ],
+      "segs": [],
+      "custom": [
+        "100:32"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(12,9,18)"
+    },
+    {
+      "i": 21,
+      "y": 8713,
+      "pct": 100,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [
+        -1152
+      ],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -7678,
+        -3870,
+        -1350,
+        0
+      ],
+      "segs": [],
+      "custom": [
+        "100:32"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "rgb(12,9,18)"
+    }
+  ],
+  "consoleErrors": [],
+  "failed": []
+}

@@ -6,6 +6,30 @@ Halaman statis (HTML + CSS + JavaScript murni, tanpa framework) yang di-deploy
 ke Vercel. Seluruh konten teks dipisah ke satu berkas data (`teks.js`) dan
 dirender ke DOM oleh `script.js`.
 
+## Living refresh Scrollcraft (11 Desember 2026 · v3.15.38)
+
+- **Buku Besar Perjalanan interaktif (`#timeline`):** kelima tonggak "Perjalanan
+  Belajar" kini bisa dipilih (klik/sentuh, hover pointer halus, fokus + panah
+  `↑`/`↓`/`Home`/`End`). Kartu Catatan Perjalanan tidak lagi mengulang kalimat
+  yang sama, melainkan menampilkan **artefak nyata + chip stack + tautan CTA**
+  dari `TEKS.timeline.items[].artifact` (GitHub, Nakano Miku MD dengan filter
+  Bot WhatsApp otomatis, Portfolio, Ruang dengar MusicfyRik, repositori Christy MD).
+  Pilihan manual dilepas otomatis saat menggulir >80px (setelah masa tenggang 350ms) atau lewat tombol
+  "Ikuti gulir ↺". Di layar `< 900px`, mengetuk tonggak membuka panel artefak
+  sebaris di dalam daftar tanpa menggeser tinggi halaman saat digulir pasif.
+- **Ruang dengar `/experience/` disinkronkan ke v3.15.38 (`?v=20261211a`):**
+  piringan hero/chip/Act 2/Act 5 benar-benar berputar 33⅓ rpm (`--room-spin`)
+  **hanya saat Suara terdengar**, bar EQ menari dari FFT nyata (`--room-eq-a/b/c`)
+  dan diam tenang saat hening (loop GIF idle dihapus), treble `--room-high`
+  menyalakan kilau lampu & LED jarum, serta gosokan piringan Act 4 menampilkan
+  deviasi RPM langsung (`GOSOK +42`) yang kembali ke `33⅓ rpm` saat dilepas.
+- **Kedalaman sentuh & sinyal menganggur:** keluarnya hero di layar sentuh kini
+  memisahkan bidang tipografi hantu (jauh), kontur topografi (tengah), dan kartu
+  lanyard (dekat); `--ra-proj-p` yang sebelumnya menganggur kini menggerakkan
+  settle halus dermaga mini-player.
+- Regresi baru: `npm run test:journey` (`tools/verify-journey-v37.mjs`).
+  Brief & laporan: `scrollcraft/builds/living-refresh-2026-12-11/`.
+
 ## Living refresh Scrollcraft (10 Desember 2026 · v3.15.35)
 
 - **Jejak kunjungan dibawa ke Basecamp (`scrollcraft-living.js`):** puncak yang

@@ -11,7 +11,8 @@
     "test:motion": "node tools/verify-motion.mjs",
     "test:experience": "node tools/verify-experience.mjs",
     "test:sky": "node tools/verify-sky.mjs",
-    "test:living": "node tools/verify-living-refresh.mjs"
+    "test:living": "node tools/verify-living-refresh.mjs",
+    "test:journey": "node tools/verify-journey-v37.mjs"
   },
   "devDependencies": {
     "jsdom": "^29.1.1"

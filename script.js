@@ -351,32 +351,69 @@
     const timelineItems = (T.timeline && T.timeline.items) || [];
     const firstMilestone = timelineItems[0] || { date: "", title: "", detail: "" };
     const lastMilestone = timelineItems[timelineItems.length - 1] || firstMilestone;
+    const renderArtifactTags = (tags) =>
+      (Array.isArray(tags) ? tags : [])
+        .map((tag) => `<span class="tl-comp-tag">${esc(tag)}</span>`)
+        .join("");
+
     const timelineHtml = timelineItems
-      .map(
-        (t, i) => `
+      .map((t, i) => {
+        const art = t.artifact || null;
+        const inlineArt = art
+          ? `<div class="tl-inline-artifact" id="tl-inline-${i}">
+              <div class="tl-inline-artifact-inner">
+                <span class="tl-comp-artifact-label">Artefak terkait</span>
+                <strong class="tl-comp-artifact-name">${esc(art.label)}</strong>
+                <p class="tl-comp-artifact-note">${esc(art.note || "")}</p>
+                <span class="tl-comp-tags">${renderArtifactTags(art.tags)}</span>
+                <a class="tl-comp-link tl-inline-link" href="${esc(art.href)}"${art.external ? ' target="_blank" rel="noopener noreferrer"' : ""}${art.filter ? ` data-tl-filter="${esc(art.filter)}"` : ""}>${esc(art.cta)} <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>`
+          : "";
+        return `
           <li class="tl-item" data-tl-index="${i}">
-            <span class="tl-date">${esc(t.date)}</span>
-            <div class="tl-body">
-              <strong>${esc(t.title)}</strong>
-              <p>${esc(t.detail)}</p>
-            </div>
-          </li>`
-      )
+            <button type="button" class="tl-item-btn" data-tl-select="${i}" aria-pressed="false"${art ? ` aria-controls="tl-inline-${i}"` : ""}>
+              <span class="tl-date">${esc(t.date)}</span>
+              <span class="tl-body">
+                <strong>${esc(t.title)}</strong>
+                <span class="tl-detail">${esc(t.detail)}</span>
+              </span>
+              ${art ? '<span class="tl-item-cue" aria-hidden="true">Lihat artefak</span>' : ""}
+            </button>
+            ${inlineArt}
+          </li>`;
+      })
       .join("");
+
+    const firstArt = firstMilestone.artifact || {
+      label: "Kumpulan Karya",
+      note: "",
+      tags: [],
+      cta: "Lihat karya",
+      href: "#projects",
+    };
 
     const timelineCompanionHtml = timelineItems.length
       ? `<aside class="tl-companion" aria-label="Catatan perjalanan yang sedang dibaca">
           <div class="tl-companion-inner">
             <div class="tl-comp-head">
               <span class="tl-comp-label">Catatan Perjalanan</span>
-              <span class="tl-comp-stamp">${esc(firstMilestone.date)}</span>
+              <span class="tl-comp-head-right">
+                <button type="button" class="tl-comp-reset" id="tlCompReset" hidden>Ikuti gulir ↺</button>
+                <span class="tl-comp-stamp" id="tlCompStamp">${esc(firstMilestone.date)}</span>
+              </span>
             </div>
-            <strong class="tl-comp-title">${esc(firstMilestone.title)}</strong>
-            <p class="tl-comp-detail">${esc(firstMilestone.detail)}</p>
+            <strong class="tl-comp-title" id="tlCompTitle">${esc(firstMilestone.title)}</strong>
+            <div class="tl-comp-artifact">
+              <span class="tl-comp-artifact-label">Artefak terkait · <span id="tlCompStep">1/${timelineItems.length}</span></span>
+              <strong class="tl-comp-artifact-name" id="tlCompArtName">${esc(firstArt.label)}</strong>
+              <p class="tl-comp-detail" id="tlCompDetail">${esc(firstArt.note || firstMilestone.detail)}</p>
+              <span class="tl-comp-tags" id="tlCompTags">${renderArtifactTags(firstArt.tags)}</span>
+            </div>
             <div class="tl-comp-track" aria-hidden="true">${timelineItems.map(() => "<i></i>").join("")}</div>
             <div class="tl-comp-foot">
               <span class="tl-comp-range">${esc(firstMilestone.date)} · ${esc(lastMilestone.date)}</span>
-              <a class="tl-comp-link" href="#projects">Lihat karya <span aria-hidden="true">↗</span></a>
+              <a class="tl-comp-link" id="tlCompLink" href="${esc(firstArt.href)}"${firstArt.external ? ' target="_blank" rel="noopener noreferrer"' : ""}${firstArt.filter ? ` data-tl-filter="${esc(firstArt.filter)}"` : ""}>${esc(firstArt.cta)} <span aria-hidden="true">↗</span></a>
             </div>
           </div>
         </aside>`

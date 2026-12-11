@@ -70,3 +70,60 @@ Tidak ada dua babak berurutan yang menghasilkan rasa sama; tidak ada babak pengi
 - Decoder iOS / Low Power Mode / sentuhan iPhone fisik (halaman memakai 32 WebP canvas, bukan video h264; tetap disarankan satu kali cek di perangkat nyata).
 - Mode `DEMO_SOURCE=youtube` dari IP datacenter (mode bawaan produksi `bundled` deterministik dan sudah diuji byte 206/416/HEAD).
 - Status `READY`/`PROMOTED` Vercel dan cek produksi live dicatat setelah push ke `main`.
+## 7. Deployment Vercel, Pages & verifikasi produksi live (2026-12-10)
+
+- **`rikimusicfy`**: `dpl_FTX4PEJArySpZ6MCaaynh5TcH7zA` (`d045a2c`) **READY + PROMOTED**
+  ke `https://rikimusicfy.vercel.app` (`aliasError: null`); mirror `rikimusicfy-or9y`
+  `dpl_695W9WcURtsc3eUvbtiNbGTfoUKg` (`d045a2c`) juga **READY + PROMOTED**.
+- **`web` (`mywebriki`)**: `dpl_3m4FVzUjfqAKbs3RxqrfYHTWawhp` (`ef2d6e5`) **READY + PROMOTED**
+  ke `https://protofolioriki.my.id` (`aliasError: null`), memuat bundle `v=bf0b426deb`
+  dan `/experience/` `?v=20261210d`.
+- **`web-preview` (GitHub Pages)**: disinkronkan ke `web` `ef2d6e5` + v3.15.35 (`ee5e2c91`).
+- **Hasil uji browser live produksi (Python Playwright + Chrome, UA non-headless):**
+  - `https://protofolioriki.my.id/`: mini-player **streaming lintas-origin nyata** dari
+    `https://rikimusicfy.vercel.app/api/demo` (`source: "stream"`, `duration = 75.79s`,
+    tanpa autoplay); klik putar menggerakkan spektrum Web Audio CORS-clean pada mini-player
+    & gema equalizer kartu MusicfyRik; **5/5 lencana LIVE** tampil; dwell `#ascent` di
+    1.390 mdpl menampilkan `+670 mdpl dari Bulu Lolo · 1.390 mdpl`; Basecamp menampilkan
+    3 chip `.cs-trace` (`Puncak Telaga Angin · 2.023 mdpl`, `Bot WhatsApp`, `.ai <prompt>`)
+    dan CTA `wa.me` memuat `bot WhatsApp (Christy MD)` + `2.023 mdpl`; **0 console error / failed request**.
+  - `https://protofolioriki.my.id/experience/` & `https://rikimusicfy.vercel.app/experience/`
+    (`1440×900`, `390×844`, `320×568`): kartu B2 mendarat di `52vw` (`748.8px`, `203.0px`,
+    `166.7px`) utuh di dalam layar; liner note dwell Act 4 desktop sejajar baseline stamp
+    (`778.1px`, **45.6px di atas transport**), di HP berjarak **5.4px dari stamp** dan
+    **10.4–101.7px di atas transport**; Act 5 merangkum jejak perjalanan; **0 page error**.
+  - `https://rikimusicfy.vercel.app/`: `window.MUSIFYRIK_VERSION === '3.15.35'`; Charts
+    leader depth terverifikasi dengan fixture lokal (upstream Kworb eksternal tidak
+    diandalkan dari IP datacenter).
+
+## 8. Hotfix v3.15.36 — race `audio.play()` ↔ `pause()` Suara ruang dengar (2026-12-10)
+
+- **Repro pengguna (delay 3s `room-demo.mp3` → klik Suara → scroll pause → diam di Act 4):**
+  `.catch()` `el.play()` lama menganggap `AbortError` dari `pause()` sebagai kegagalan fatal
+  dan mematikan `soundArmed` (`true → false`), tombol Suara ikut OFF, dan liner note berubah
+  menjadi `"seret piringan untuk menggosok"`.
+- **Perbaikan (`room-living.js` + `experience.js`, disalin byte-identik ke `web/experience/`, `?v=20261210e`):**
+  generation `playToken` mengabaikan promise play lama; `isInterruptedPlay()` mempertahankan
+  `soundArmed` pada `AbortError` tanpa `audio.error`; `syncSoundUi()` menyatukan atribut ARIA
+  tombol; `audioPlaying()` mensyaratkan `readyState >= 2`; `resetPeakDwell()` memastikan
+  micro-scroll dalam frame 32-langkah yang sama tetap memicu dwell baru setelah 900 ms.
+- **Verifikasi lokal:** `experience-audio-race.spec.js` **8/8**, `experience-room` **3/3**,
+  `experience-living` **11/11**, `experience-seams` **6/6**, `scrollcraft-living-v1535` **10/10**,
+  `scrollcraft-upright` **4/4** (v3.15.36); `web` `check:seo` **63/63**, `test:experience` **24/24**,
+  `test:sky` **20/20** (+3 regresi race). Laporan: `rikimusicfy/docs/verification/SCROLLCRAFT-2026-12-10-v31536.md`.
+
+- **`rikimusicfy` v3.15.36**: `dpl_7QKkKSiBXwhDUprt1jrvJG57Lmus` (`09cc5a7`) **READY + PROMOTED**
+  ke `https://rikimusicfy.vercel.app` (`window.MUSIFYRIK_VERSION === '3.15.36'`).
+- **`web` (`mywebriki`)**: `dpl_6SiMBSDSHtavGkxFyxEQ9qgWtybW` (`0dea9e8`) **READY + PROMOTED**
+  ke `https://protofolioriki.my.id`, `/experience/` memuat `?v=20261210e`.
+- **Uji browser live produksi (Python/Node Playwright + Chrome, UA non-headless):**
+  - **Repro persis pengguna (delay 3.000 ms `room-demo.mp3` → klik Suara → langsung
+    `mouse.wheel` pause → tunggu 3,4 s → diam di Act 4)** pada
+    `https://protofolioriki.my.id/experience/` dan `https://rikimusicfy.vercel.app/experience/`
+    (`1440×900` & `390×844`): `soundArmed` tetap **`true`**, `aria-pressed` **`"true"`**,
+    `aria-label` `"Matikan musik ruang dengar"`, dan liner note **`"01:51 / 03:48 · tekan ▶ untuk memutar lagi"`**
+    (sebelumnya `false` / `"false"` / `"seret piringan untuk menggosok"`).
+  - **Resume ▶ → audio tertunda benar-benar berbunyi** (`audioPlaying === true` setelah
+    `readyState >= 2`) → scroll pause kedua tetap mempertahankan arm, **0 page error**.
+  - **Stress test live tanpa delay: 12/12 siklus cepat** Suara ON → scroll pause → dwell
+    mempertahankan `soundArmed === true` dan liner note `"tekan ▶ untuk memutar lagi"`.

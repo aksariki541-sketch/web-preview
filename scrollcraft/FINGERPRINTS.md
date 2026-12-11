@@ -60,6 +60,18 @@ as a constraint, so writing them down is the whole point.
   contract (`data-sc-pan="0"` + `padding-right: calc(48vw - 0.5 * card-width)`)
   shared with `/experience/` so the final track card lands at 52vw at `p=1`
   without mobile overshoot.
+- **`web` (living refresh 2026-12-11 · v3.15.38)**: interactive Journey Ledger in
+  `#timeline` (`.tl-item-btn` + `.tl-companion` artifact readout + `.tl-inline-artifact`
+  on `<900px`) where each milestone from `TEKS.timeline.items[].artifact` exposes
+  its real project stack and deep-links into the matching project filter or live
+  artifact, auto-releasing manual selection after >80px (setelah masa tenggang 350ms) of scroll. Also claims
+  touch-scroll hero plane separation (ghost type < contour < 3D lanyard via
+  `--ra-hero-p` on coarse pointers).
+- **`/experience/` (living refresh 2026-12-11 · v3.15.38)**: sound-driven platter
+  physics (`--room-spin` integrated at 33⅓ rpm only while `audioPlaying()`, holding
+  angle on pause) + FFT-channel room EQ (`--room-eq-a/b/c`, treble `--room-high`)
+  with calm-at-rest muted state (no idle GIF loops), and signed scratch-RPM
+  readout (`GOSOK ±N`) with `--scratch-bend` halo twist on Act 4.
 
 ---
 

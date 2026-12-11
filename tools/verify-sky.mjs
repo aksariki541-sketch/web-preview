@@ -224,6 +224,49 @@ try {
   await exp.screenshot({ path: resolve(output, 'portfolio-experience-room.png') });
   await exp.locator('#transportToggle').click();
   await exp.waitForFunction(() => ExperienceRoom.getState().audioPlaying === false);
+  // v3.15.36: slow-network play()->scroll pause() keeps Suara armed; same-frame
+  // micro-scroll re-arms the Act 4 dwell liner note.
+  const raceCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const raceMp3 = readFileSync(resolve(root, 'experience/assets/room-demo.mp3'));
+  await raceCtx.route('**/assets/room-demo.mp3*', async route => {
+    await new Promise(r => setTimeout(r, 1500));
+    await route.fulfill({ status: 200, contentType: 'audio/mpeg', body: raceMp3 });
+  });
+  const race = await raceCtx.newPage();
+  const raceErrors = [];
+  race.on('pageerror', e => raceErrors.push(e.message));
+  await race.goto(`${base}/experience/`, { waitUntil: 'domcontentloaded' });
+  await race.waitForSelector('html.sc-ready');
+  const seekPeak = (frac) => race.evaluate(f => {
+    const act = document.querySelector('.act--peak');
+    const top = act.getBoundingClientRect().top + scrollY;
+    window.scrollTo({ top: top + (act.offsetHeight - innerHeight) * f, behavior: 'instant' });
+    ScrollCraft.instances[0].read();
+  }, frac);
+  await seekPeak(0.50);
+  await race.locator('#roomSoundBtn').click();
+  await race.mouse.move(195, 420);
+  await race.mouse.wheel(0, -30);
+  await race.waitForFunction(() => !ExperienceTransport.getState().playing);
+  await seekPeak(0.48);
+  await race.waitForTimeout(1900);
+  await race.waitForFunction(() => ExperienceTransport.getState().peakDwelling === true, null, { timeout: 4000 });
+  const armedState = await race.evaluate(() => ({
+    armed: ExperienceRoom.getState().soundArmed,
+    pressed: document.getElementById('roomSoundBtn').getAttribute('aria-pressed'),
+    note: document.getElementById('peakDwellNote').textContent
+  }));
+  check(armedState.armed && armedState.pressed === 'true' && /tekan ▶ untuk memutar lagi/.test(armedState.note),
+    'portfolio /experience/ slow-network play→scroll pause keeps Suara armed & dwell says tekan ▶');
+  const f0 = await race.evaluate(() => ExperienceTransport.getState().peakFrame);
+  await seekPeak(0.485);
+  await race.waitForFunction(() => ExperienceTransport.getState().peakDwelling === false);
+  await race.waitForFunction(() => ExperienceTransport.getState().peakDwelling === true, null, { timeout: 4000 });
+  check((await race.evaluate(() => ExperienceTransport.getState().peakFrame)) === f0,
+    'portfolio /experience/ micro-scroll within same frame bucket re-shows dwell note');
+  check(raceErrors.length === 0, 'portfolio /experience/: slow-network race has zero page errors');
+  await raceCtx.close();
+
   check(expErrors.length === 0, 'portfolio /experience/: no browser runtime errors');
   await expCtx.close();
 
