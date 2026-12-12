@@ -72,3 +72,27 @@ the folder drops into the production CSP (`script-src 'self'`,
   kosong (menyamakan kontrak sambungan dengan Act 1 Beat 2). Urutan & span 5 babak
   (`pin → flow → pan → scrub → pin`), signature transport 03:48, refuse list, dan
   fingerprint tetap sama (iterasi polesan, bukan halaman baru).
+
+## Pembaruan skor v3.15.40 (2026-12-12) — menggantikan window `to=1.04`
+
+Catatan v3.15.31 & v3.15.34 di atas memakai `to=1.04` untuk menahan copy sampai
+unpin. Audit v3.15.40 menunjukkan `p` engine ter-clamp di `1`, sehingga `to=1.04`
+berarti copy **tidak pernah menutup** dan ikut terbawa naik menembus `.site-bar`
+saat panggung lepas pin. Kontrak kini:
+
+| Babak | Cue window v3.15.40 | Ground `.sc-stage` | Perilaku sambungan |
+|---|---|---|---|
+| 1 · Recognition (`pin`) | Beat 1 `0 0.42 0 0.08`; Beat 2 `0.41 1 0.05 0`; `h2` `0.415 1 0.05 0`; chip `0.46 1 0.08 0` | `#0c0912` opaque | `--exp-hero-unpin` & `--exp-chip-unpin` mengangkat bidang foto/cahaya saat unpin; copy menutup tepat di `p=1` tanpa menyentuh `.site-bar` |
+| 2 · Tension (`flow`) | `data-sc-in` stagger | `#120e1a` | `--exp-handoff` menyambut masuk; figcaption & meter aman di HP; `.chrome-fade` menenangkan chrome babak 1–3 di HP |
+| 3 · Range (`pan`) | lead `0.05..0.165` | `#0f0b16` **opaque (alpha 1)** | `--exp-rail-enter` / `--exp-rail-unpin`; kartu B2 tetap mendarat di `52vw` pada `p=1` tanpa tembus dari Act 2 |
+| 4 · **Peak** (`scrub`) | `.peak__copy` `0 1 0.10 0.035` | `#0a0710` **opaque (alpha 1)** | `syncPeakSequence()`: pre-roll `entryT*0.08` saat slide masuk → `0.08 + p*0.92` di pin (`FRAME 32/32` di `p=1`) → hold resolved (`data-sc-verify-hold="true"`) saat keluar; fallback frame terdecode terdekat anti-blank |
+| 5 · Commitment (`pin`) | staggered arrival `460ms` | `#0c0912` opaque | `.close__vinyl` memakai rotasi fisik `--room-spin` yang menahan sudut saat jeda; jejak `.is-heard` & `#closeTrace` utuh |
+
+Bidang ambient lintas babak (kanvas debu `room-living.js`) turut membaca tiga
+kanal FFT nyata (`--room-bass` radius/angkat, `--room-mid` alpha hangat,
+`--room-high` kerlip; ringkasan `spectralMoteEnergy`) tanpa loop baru dan
+kembali `0` saat hening.
+
+Urutan 5 babak (`pin → flow → pan → scrub → pin`), span, signature transport
+03:48, refuse list, dan fingerprint **tidak berubah** — ini iterasi polesan
+sambungan & kejujuran gerak, bukan halaman baru (0/6 dimensi fingerprint baru).

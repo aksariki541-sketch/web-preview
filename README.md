@@ -6,6 +6,64 @@ Halaman statis (HTML + CSS + JavaScript murni, tanpa framework) yang di-deploy
 ke Vercel. Seluruh konten teks dipisah ke satu berkas data (`teks.js`) dan
 dirender ke DOM oleh `script.js`.
 
+## Scrollcraft liveness, nol CLS, sambungan tertutup & resonansi spektral (12 Desember 2026 · v3.15.40)
+
+- **First paint tanpa splash paksa:** kunjungan ulang sesi & `prefers-reduced-motion`
+  melewati splash sebelum paint (`splash-skip`); kunjungan pertama hanya stempel
+  ~260 ms + 320 ms fade (pengaman 450 ms), bukan 2,22–3,32 s.
+- **Lanyard 3D hemat & nol CLS:** WebGL Three.js dipasang saat idle
+  (`requestIdleCallback`, maks 900 ms) dan **dilepas saat hero keluar viewport**
+  (poster `front-v6.jpg` tampil mulus). Tinggi `.hero-lanyard` di `<900px`
+  disatukan `clamp(340px, 56svh, 460px)` untuk poster maupun kanvas sehingga
+  memasang/melepas WebGL tidak lagi menggeser halaman 230px. **Lanyard tiering:**
+  rasterizer perangkat lunak (SwiftShader/llvmpipe), Data Saver, dan HP sentuh
+  memakai poster statis `front-v6.jpg` — menghilangkan longtask kompilasi shader
+  PBR **6.834 ms → 228 ms**; desktop pointer halus ber-GPU keras tetap interaktif
+  (mount idle → dispose di luar layar → remount).
+- **Judul luruh sebelum sticky header:** `paintChrome()` multiplikatif (tanpa
+  `!important` yang menghidupkan kembali HUD `#ascent` yang sudah tertutup) +
+  opasitas grup `--ra-chrome-o` pada `.sc-is-split` (yang dikunci
+  `opacity: 1 !important` oleh engine) membuat `MINAT & FOKUS`, `MENDAKI GUNUNG`,
+  dan `HUBUNGI SAYA` memudar halus sebelum menyentuh `.site-header`.
+- **Sambungan `#ascent → #contact`:** copy/HUD/kontrol menutup `0.90→1.0`, rel
+  keluar dari tab order saat tertutup, altimeter mengunci tepat
+  `2.023 · Puncak Telaga Angin`, `.stack` `minmax(0,1fr)` + `#ascent` full-bleed
+  terpusat menghapus overflow horizontal 768px, dan scatter huruf `PORTFOLIO`
+  memakai `--cy` valid. Momentum/lean/embusan berbasis `dt` settle tepat nol.
+- **Basecamp tanpa layout shift:** slot `.cs-trace` memesan tinggi tetap
+  (59px + 12px margin) dengan placeholder saat kosong dan rel chip satu baris
+  yang bisa digulir sentuh/trackpad/keyboard (`tabindex="0"` + pudar tepi kanan)
+  — munculnya chip saat mendaki tidak lagi menggeser `#contact` & footer 72px.
+- **Ruang dengar `/experience/` (`?v=20261212a`):** seluruh cue menutup di `0..1`
+  (tanpa `to=1.04` yang menembus `.site-bar`), panggung Act 3 & Act 4 opaque,
+  pre-roll + fallback anti-blank sekuens 32 frame Act 4 (`FRAME 32/32` di `p=1`),
+  `.chrome-fade` mobile, `.close__vinyl` rotasi fisik, dan serangan/peluruhan FFT
+  berbasis `dt` (`elapsedMs`).
+- **Resonansi spektral tiga kanal:** loop kanvas debu `/experience/` membaca
+  bass/mid/treble nyata (radius/angkat, alpha hangat, kerlip; `spectralMoteEnergy`)
+  tanpa loop baru dan kembali `0` saat hening. Analyser demo kartu MusicfyRik
+  memisahkan `--ra-bass-level` (halo thumbnail) dan `--ra-treble-level` (rim pil
+  EQ) di samping `--ra-md-level`; pause/hidden/reduced-motion menolkan ketiganya.
+  `AudioContext` kini dibuat/di-resume sinkron di dalam gestur klik putar demo
+  (aman untuk iOS Safari / WebView mobile, bukan menunggu event `play` asinkron).
+- **Regresi & rilis:** `npm run test:seams` (`tools/verify-seams-v40.mjs`, **242/242**),
+  total **531/531** pemeriksaan browser + **63/63** SEO (594 pemeriksaan);
+  prerender `v=c9a7fd1845`; Playwright `rikimusicfy` **173/173**; engine upstream tetap byte-identik. Detail:
+  `scrollcraft/builds/spectral-room-2026-12-12/` dan
+  `rikimusicfy/docs/verification/SCROLLCRAFT-2026-12-12-v31540.md`.
+
+## Mid-frequency resonance (11 Desember 2026 · v3.15.39)
+
+- **Kartu MusicfyRik ikut terdengar secara visual:** energi rata-rata FFT kini
+  ditulis pada kartu (`--ra-md-level`), bukan berhenti di equalizer. Ring EQ
+  dan tepi thumbnail mengikuti energi nyata saat demo diputar, lalu kembali
+  tepat nol ketika jeda. Tidak ada loop baru.
+- **Ruang dengar memakai kanal mid yang sebelumnya menganggur:** `--room-mid`
+  memberi cahaya proporsional pada chip hero, meter alur Act 2, dan indikator
+  frame Act 4. Kembali transparan saat hening serta nonaktif pada reduced motion.
+- Ruang dengar mirror memakai cache-bust `?v=20261211b`; aset portfolio
+  diprerender ulang (`v=891e637a82`). Engine upstream tetap byte-identik.
+
 ## Living refresh Scrollcraft (11 Desember 2026 · v3.15.38)
 
 - **Buku Besar Perjalanan interaktif (`#timeline`):** kelima tonggak "Perjalanan
@@ -91,8 +149,9 @@ sitemap.xml         Sitemap (termasuk image sitemap)
 404.html            Halaman error
 site.webmanifest    Manifest PWA
 vercel.json         Konfigurasi deploy & header cache
-tools/prerender.mjs Generator HTML statis untuk SEO
-tools/audit.mjs     Audit SEO mandiri (62 pemeriksaan)
+tools/prerender.mjs Generator HTML statis untuk SEO + cache-bust `?v=<sha1>`
+tools/audit.mjs     Audit SEO mandiri (63 pemeriksaan)
+tools/verify-*.mjs  Regresi browser: motion, experience, sky, living, journey, seams-v40
 google99eb63dd21cce203.html  Berkas verifikasi Google Search Console
 SEO.md              Panduan lengkap SEO + status verifikasi Google
 ```
@@ -106,9 +165,17 @@ SEO.md              Panduan lengkap SEO + status verifikasi Google
    npm run seo:setup     # sekali saja, memasang jsdom & playwright-core di tools/
    npm run build:seo     # tulis ulang index.html + segarkan lastmod sitemap
    npm run check:seo     # audit; gagal (exit 1) kalau ada yang kurang
-   npm run test:motion   # regresi browser ScrollCraft (desktop, HP, reduced-motion)
-npm run test:experience # regresi /experience/ (desktop, HP reduced-motion)
+   npm run test:motion     # regresi browser ScrollCraft (desktop, HP, reduced-motion)
+   npm run test:experience # regresi /experience/ (desktop, HP reduced-motion)
+   npm run test:seams      # v3.15.40: splash, under-chrome, nol CLS, sambungan #ascent & mirror
+   npm run test:sky        # langit hidup #ascent, night header & Suara ruang dengar
+   npm run test:living     # lapisan living refresh & rewind Basecamp → puncak
+   npm run test:journey    # Buku Besar Perjalanan interaktif & panel sebaris HP
    ```
+
+   > Di Linux headless, jalankan dengan `DISPLAY=` kosong dan
+   > `CHROME_PATH=/opt/playwright-browsers/chromium-1243/chrome-linux64/chrome`
+   > (Chrome penuh) agar WebGL/SwANGLE tidak gagal terhubung ke Xvnc.
 
 3. Commit & push. Vercel men-deploy otomatis.
 

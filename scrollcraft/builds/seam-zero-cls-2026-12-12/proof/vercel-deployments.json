@@ -1,0 +1,44 @@
+{
+  "elapsedSec": 77,
+  "deployments": {
+    "rikimusicfy-or9y": {
+      "uid": "dpl_9oJGfVqYYMDfy4ZPFSHJa1vgKwrx",
+      "state": "READY",
+      "sha": "8886073821589c0ba7cd0325347a645781fdebc1",
+      "url": "rikimusicfy-or9y-ob2y1xkzv-aksariki541-sketchs-projects.vercel.app",
+      "alias": [
+        "rikimusicfy-or9y.vercel.app",
+        "rikimusicfy-or9y-aksariki541-sketchs-projects.vercel.app",
+        "rikimusicfy-or9y-git-main-aksariki541-sketchs-projects.vercel.app"
+      ],
+      "aliasError": null,
+      "readyMs": 33424
+    },
+    "rikimusicfy": {
+      "uid": "dpl_FHSsRtEBB7prLDkdXHcF5vPET342",
+      "state": "READY",
+      "sha": "8886073821589c0ba7cd0325347a645781fdebc1",
+      "url": "rikimusicfy-5efy3f0if-aksariki541-sketchs-projects.vercel.app",
+      "alias": [
+        "rikimusicfy.vercel.app",
+        "rikimusicfy-aksariki541-sketchs-projects.vercel.app",
+        "rikimusicfy-git-main-aksariki541-sketchs-projects.vercel.app"
+      ],
+      "aliasError": null,
+      "readyMs": 60927
+    },
+    "mywebriki": {
+      "uid": "dpl_6AFsMmmDpEWPcr7MYHTGK7qECLG2",
+      "state": "READY",
+      "sha": "da15075ae999629f68bac7fc6979f7dca124f7cf",
+      "url": "mywebriki-9ipeeed9k-aksariki541-sketchs-projects.vercel.app",
+      "alias": [
+        "protofolioriki.my.id",
+        "mywebriki-aksariki541-sketchs-projects.vercel.app",
+        "mywebriki-git-main-aksariki541-sketchs-projects.vercel.app"
+      ],
+      "aliasError": null,
+      "readyMs": 66358
+    }
+  }
+}

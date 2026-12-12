@@ -148,3 +148,76 @@ once on a real phone and once with the OS dark/light theme flipped.
   bawah aktif (`scale=1.08`), gerbang login produksi tetap utuh untuk pengunjung
   tanpa akun (mode `auto` otomatis masuk `lite` pada CPU 1 inti sesuai desain),
   dan 0 error runtime di kedua situs serta kedua `/experience/`.
+
+## Verifikasi 3.15.40 (2026-12-12) — sambungan tertutup, panggung opaque & pre-roll sekuens
+
+Dijalankan dengan Chrome penuh (`chromium-1243`, `DISPLAY=` kosong agar SwANGLE
+tidak gagal `xcb_connect` ke Xvnc), `deviceScaleFactor: 2`, UA Chrome normal
+(`asset-guard` tetap aktif penuh, tidak dilonggarkan):
+
+- **Integritas engine & mirror:** `scrollcraft.js` (`712aa96ea865645907089db6c4737500`)
+  dan `scrollcraft.css` (`d8f7ce998bdb104a6a5938cf51ea70e7`) byte-identik dengan
+  upstream `nateherkai/scroll-craft@75d81f7` di `/experience/` pada kedua origin
+  serta `web/` (`rikimusicfy/public/experience/`, `web/experience/`, `web/`).
+  Engine Home SPA `rikimusicfy/public/scrollcraft.js` (`cb95e568…`, vendored
+  v3.10.3) tidak diubah. `experience.js`
+  dan `room-living.js` byte-identik antara sumber dan mirror `web/experience/`
+  (`?v=20261212a`).
+- **Harness resmi `shoot.mjs --per-act 4`:**
+  - Desktop `1440×900` (27 frame): **no dead scroll**, kontras terburuk **5.81:1**
+    (semua cue ≥ 4.5:1), `consoleErrors=[]`.
+  - HP `390×844` (27 frame): **no dead scroll**, kontras terburuk **11.98:1**,
+    `consoleErrors=[]`.
+  - Satu-satunya catatan `CUES THAT NEVER PEAK` pada portfolio `/` adalah teks
+    altimeter `#ascent` yang berubah tiap frame (`1.974mdpl` pertama muncul saat
+    ramp tutup `o=0.15`); cue statis `#ascent-heading` terbukti mencapai `o=1`
+    dan menutup ke `0` di `p=1`.
+- **Walk sambungan 4 viewport (`1440×900`, `390×844`, `360×640`, `320×568`):**
+  0 sentuhan `.site-bar`, 0 tumpang-tindih antar-copy, 0 kanvas blank saat lompat
+  instan dengan frame tertunda, 0 overflow horizontal, ground Act 3 & Act 4
+  opaque (`alpha >= 0.99`), `FRAME 32/32` tepat di `p=1`.
+- **Regresi otomatis:**
+  - `npm run lint`: Syntax OK (208 berkas JS).
+  - `npm run test:api`: **124/124 lulus**.
+  - `npm run build:release`: sukses (`scrollcraft-motion.css` 47.5 KB → 33.1 KB).
+  - Playwright `tests/scrollcraft-liveness-v1540.spec.js`: **10/10 lulus**
+    (termasuk pre-roll slide masuk, anti-blank saat jaringan tertunda, HP pendek
+    `320×568`/`360×640`, peluruhan spektrum berbasis `dt` tepat nol, piringan
+    33⅓ rpm menahan sudut saat jeda, serta mini-player tetap tampil di mode
+    Super Ringan / `lite` & reduced-motion).
+  - Playwright `tests/scrollcraft-spectral-room-v1540.spec.js`: **2/2 lulus**
+    (`spectralMoteEnergy` & `--room-bass/mid/high` positif saat Suara terdengar,
+    tepat `0.000` setelah scroll-pause, dan statis nol pada reduced-motion).
+  - **Live mobile audit follow-up (`web` `/`, prerender `v=c9a7fd1845`):**
+    `detectLanyardWebGL()` menahan poster statis pada software-GL (SwiftShader),
+    Data Saver, dan HP sentuh — longtask boot terburuk turun **6.834 ms → 228 ms**
+    (desktop GPU keras pointer halus tetap mount-idle → dispose → remount);
+    `AudioContext` demo portfolio dibuat/di-resume sinkron di gestur klik
+    (aman iOS Safari / WebView mobile). Portfolio: **242/242** `test:seams`,
+    **531/531** browser + **63/63** SEO (**577** pemeriksaan); Playwright
+    `rikimusicfy` **173/173** lulus.
+  - Suite Playwright penuh & bukti produksi live dicatat di
+    `docs/verification/SCROLLCRAFT-2026-12-12-v31540.md`.
+
+### Produksi live (2026-12-12 · Vercel `READY`)
+
+- **`mywebriki` (`da15075`):** `dpl_6AFsMmmDpEWPcr7MYHTGK7qECLG2` **READY** →
+  `https://protofolioriki.my.id/experience` (`?v=20261212a`).
+- **`rikimusicfy` (`8886073`):** `dpl_FHSsRtEBB7prLDkdXHcF5vPET342` **READY** →
+  `https://rikimusicfy.vercel.app/experience/`; `rikimusicfy-or9y`
+  `dpl_9oJGfVqYYMDfy4ZPFSHJa1vgKwrx` **READY** (aliasError `null` pada ketiganya).
+- **Uji browser live (`verify-live-v40.mjs`): 64/64 lulus, 0 gagal** di kedua
+  origin `/experience/` (desktop & HP): nol cue `to > 1`, panggung Act 3 & Act 4
+  opaque (`alpha = 1`), **`FRAME 32/32`** di ujung pin, 4 CTA portfolio menuju
+  `https://rikimusicfy.vercel.app/`, Suara opsional memutar piringan 33⅓ rpm
+  (~101° / 450 ms) + `spectralMoteEnergy > 0`, scroll-pause menolkan seluruh FFT
+  tepat `0` dan menahan sudut piringan, **0 error runtime / request gagal**.
+- **`shoot.mjs` resmi di produksi:** `protofolioriki.my.id/experience/` desktop &
+  HP serta `rikimusicfy-or9y.vercel.app/experience/` (deployment `8886073` yang
+  sama) — **no dead scroll**, semua cue **≥ 4.5:1** (desktop **5.81:1**, HP
+  **11.98:1**), **0 console error**. Setelah burst ~500 permintaan/3 menit dari IP
+  sandbox, `rikimusicfy.vercel.app` sempat menutup TLS sementara untuk IP ini
+  (perlindungan per-hostname Vercel); alias `or9y` tetap 200 dan
+  `rikimusicfy.vercel.app` kembali **HTTP 200** setelah cooldown ~3 menit.
+- Bukti lengkap: `docs/verification/SCROLLCRAFT-2026-12-12-v31540.md` dan
+  `web/scrollcraft/builds/seam-zero-cls-2026-12-12/proof/live-*`.

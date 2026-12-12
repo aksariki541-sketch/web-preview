@@ -547,7 +547,11 @@ body.is-at-basecamp .altimeter {
   background-size: auto min(76%, 400px);
 }
 @media (max-width: 899px) {
-  .hero-lanyard.is-static { height: 390px; min-height: 340px; }
+  /* v3.15.40: tinggi panggung lanyard HARUS identik antara poster statis
+     (.is-static) dan kanvas WebGL. Sebelumnya .is-static memakai 390px
+     sedangkan kanvas memakai min(620px, 78svh) — memasang/melepas WebGL
+     menggeser seluruh halaman 230px di bawah ibu jari pembaca (CLS). */
+  .hero-lanyard { height: clamp(340px, 56svh, 460px); min-height: 340px; }
 }
 
 /* Pointer depth is applied to child planes; Scrollcraft still owns the
@@ -1009,7 +1013,15 @@ html.sc-ready #projects .project-thumb img {
 /* Engine menahan opacity judul kinetik di 1 sepanjang seksi flow. Saat judul
    mendekati bawah header lengket, kelas ini meluruhkannya lebih dulu agar
    tidak pernah menumpuk di belakang logo/navigasi (kontras tetap terjaga). */
-html.sc-ready main [data-sc-kinetic].is-under-chrome {
+/* Opasitas .is-under-chrome ditulis multiplikatif (basis cue engine × faktor
+   header) langsung oleh paintChrome() di scrollcraft-living.js — tanpa
+   !important yang menimpa opacity:0 milik engine saat cue sudah menutup.
+   Pengecualian: judul kinetik terpecah (.sc-is-split) memang dikunci
+   `opacity: 1 !important` oleh scrollcraft.css karena engine memudarkan unit
+   .sc-split__i satu per satu. Untuk judul terpecah, --ra-chrome-o menjadi
+   opasitas grup pada induknya sehingga seluruh karakter ikut luruh sebelum
+   menyentuh sticky header, tanpa mengubah inline style engine/unit. */
+html.sc-ready main .sc-is-split.is-under-chrome {
   opacity: var(--ra-chrome-o, 1) !important;
 }
 
@@ -1152,6 +1164,21 @@ html.sc-ready main [data-sc-kinetic].is-under-chrome {
 .project-card.is-sounding .ra-card-eq {
   opacity: 1;
   translate: 0 0;
+  background: rgba(15, 13, 22, calc(0.78 + var(--ra-md-level, 0) * 0.5));
+  box-shadow:
+    0 0 calc(var(--ra-md-level, 0) * 90px)
+    rgba(220, 200, 238, calc(var(--ra-md-level, 0) * 0.8)),
+    0 0 0 1px rgba(246, 242, 248, calc(var(--ra-treble-level, 0) * 0.55));
+}
+
+/* Energi rata-rata FFT diwarisi seluruh kartu, bukan berhenti di equalizer.
+   Bass nyata mengatur lebar halo thumbnail, sedangkan treble memberi tepi tipis
+   pada pil EQ. Ketiganya kembali nol pada clearSpectrum(). */
+.project-card.is-sounding .project-thumb {
+  box-shadow:
+    inset 0 0 0 1px rgba(220, 200, 238, calc(var(--ra-md-level, 0) * 1.4)),
+    0 0 calc(var(--ra-bass-level, 0) * 130px)
+    rgba(116, 81, 221, calc(var(--ra-bass-level, 0) * 0.7));
 }
 
 .project-card.is-sounding {
@@ -1644,7 +1671,8 @@ html.sc-ready .tl-item:not(.is-reached) .tl-body {
     animation: none !important;
   }
   .cmd-typing-visual.is-typing::after { display: none; }
-  html.sc-ready main [data-sc-kinetic].is-under-chrome { opacity: 1 !important; }
+  html.sc-ready main [data-sc-kinetic].is-under-chrome,
+  html.sc-ready main :is(.ascent__hud, .ascent__controls, .ascent__lede, .ascent__route-wrap).is-under-chrome { opacity: 1 !important; }
   .ridge-line { stroke-dashoffset: 0; }
   .ridge-area, .ridge-pt { opacity: 1; }
   .ridge-drop { opacity: 0.6; }
@@ -2051,8 +2079,11 @@ html[data-theme="dark"] .velo-band[data-tone="light"] {
 html.sc-ready .ascent {
   width: var(--ra-vw, 100vw);
   max-width: none;
-  margin-left: calc(50% - var(--ra-vw, 100vw) / 2);
-  justify-self: start;
+  /* Kolom .stack dikunci minmax(0,1fr); justify-self:center memusatkan panggung
+     100vw secara simetris terhadap .wrap tanpa persen margin yang bergantung
+     pada ukuran auto track. */
+  margin-left: 0;
+  justify-self: center;
 }
 
 html.sc-ready .ascent__stage {
@@ -2780,6 +2811,8 @@ html:not(.sc-ready) .ascent-pt-dot {
   display: inline;
   white-space: nowrap;
 }
+#hero-title .hero-char:nth-child(odd) { --cy: -1; }
+#hero-title .hero-char:nth-child(even) { --cy: 1; }
 
 /* Gradient ditempel per huruf dengan ukuran & offset seluruh kata (diukur di
    scrollcraft-living.js) supaya gradien tetap menyambung mulus meski tiap
@@ -2830,11 +2863,15 @@ html.sc-ready #hero-title .hero-char {
   html.sc-ready .hero-lanyard {
     translate: calc(var(--ra-hero-mx, 0) * 7px) calc(var(--ra-hero-my, 0) * 5px);
   }
+  /* v3.15.40: `%` bukan modulo di calc() CSS (deklarasi lama tidak valid dan
+     dibuang parser sehingga translate per huruf tidak pernah jalan). Pakai
+     --cy bergantian dari :nth-child agar huruf PORTFOLIO benar-benar berhambur
+     naik-turun & meluruh bertahap saat hero keluar viewport. */
   html.sc-ready #hero-title .hero-char {
-    translate: calc((var(--ci) - 4.5) * var(--ra-hero-p, 0) * 2.2px)
-      calc(var(--ra-hero-p, 0) * (var(--ci) % 2) * -14px);
-    rotate: calc((var(--ci) - 4.5) * var(--ra-hero-p, 0) * 0.7deg);
-    opacity: calc(1 - var(--ra-hero-p, 0) * 0.35);
+    translate: calc((var(--ci) - 4.5) * var(--ra-hero-p, 0) * 2.6px)
+      calc(var(--ra-hero-p, 0) * var(--cy, 1) * 16px);
+    rotate: calc((var(--ci) - 4.5) * var(--ra-hero-p, 0) * 0.8deg);
+    opacity: calc(1 - var(--ra-hero-p, 0) * (0.30 + var(--ci) * 0.045));
   }
   html.sc-ready .hero-horizon-beacon i {
     animation: ra-beacon-ping 2.8s cubic-bezier(.22, 1, .36, 1) infinite;
@@ -3688,8 +3725,15 @@ html:not(.sc-ready) .ascent__field-note {
   }
 }
 
+/* v3.15.40: .cs-trace hanya dibuat oleh scrollcraft-living.js dan selalu
+   memesan slot 71px luar (59px border-box: 12px pad + 1px garis + 12px label
+   + 8px gap + 26px rel, ditambah 12px margin-bottom). Atribut [hidden] tetap
+   dipasang saat kosong (status
+   aksesibilitas/state tetap "belum ada jejak"), tetapi kotaknya tidak
+   display:none agar munculnya chip saat mendaki #ascent tidak menggeser
+   #contact & footer 72px di tengah gulir (CLS). */
 .cs-trace[hidden] {
-  display: none !important;
+  display: block !important;
 }
 
 .cs-trace {
@@ -3703,6 +3747,7 @@ html:not(.sc-ready) .ascent__field-note {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 9.5px;
   font-weight: 700;
+  line-height: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: rgba(244, 243, 240, 0.62);
@@ -3710,14 +3755,51 @@ html:not(.sc-ready) .ascent__field-note {
 
 .cs-trace-list {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
   gap: 6px;
+  height: 26px;
   list-style: none;
   margin: 8px 0 0;
   padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.cs-trace-list::-webkit-scrollbar {
+  display: none;
+}
+
+.cs-trace-list:focus-visible {
+  outline: 2px solid rgba(214, 196, 160, 0.65);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.cs-trace-list.is-scrollable:not(.is-at-end) {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);
+}
+
+.cs-trace[hidden] .cs-trace-list::after {
+  content: "Jejak jelajahmu tampil di sini";
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  height: 25px;
+  padding: 0 10px;
+  border: 1px dashed rgba(214, 196, 160, 0.28);
+  border-radius: 999px;
+  color: rgba(244, 243, 240, 0.60);
+  font-size: 10.5px;
+  line-height: 1.35;
+  white-space: nowrap;
 }
 
 .cs-trace-list li {
+  flex: 0 0 auto;
   padding: 4px 9px;
   border-radius: 999px;
   border: 1px solid rgba(214, 196, 160, 0.26);
@@ -3725,6 +3807,7 @@ html:not(.sc-ready) .ascent__field-note {
   color: #ece7dd;
   font-size: 11px;
   line-height: 1.35;
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -3777,4 +3860,25 @@ html:not(.sc-ready) .ascent__field-note {
     translate: 0 calc((0.5 - var(--ra-proj-p, 0.5)) * 8px);
     will-change: translate;
   }
+}
+
+/* ==================================================================== *
+ * v3.15.40 · Keterbacaan label puncak #ascent di HP & resolusi bersih
+ * ==================================================================== */
+@media (max-width: 760px) {
+  .ascent__route-wrap {
+    bottom: 136px;
+    height: 33%;
+  }
+  .ascent-pt-name {
+    font-size: 27px;
+    stroke-width: 7px;
+  }
+  .ascent-pt-mdpl {
+    font-size: 22px;
+    stroke-width: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hero-title .hero-char { translate: none !important; rotate: none !important; opacity: 1 !important; }
 }

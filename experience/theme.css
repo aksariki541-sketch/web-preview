@@ -120,7 +120,7 @@ body{ overflow-x:clip; }
 html:not(.sc-ready) .hero__beat2{ display:none; }
 
 /* -------------------------------------------------------------- ACT 2 flow -- */
-.act--flow{ background:var(--sc-canvas); padding-bottom:clamp(6.5rem,14vh,9.5rem); }
+.act--flow{ background:var(--sc-canvas); padding-top:clamp(3.5rem,7vh,5rem); padding-bottom:clamp(6.5rem,14vh,9.5rem); }
 .flow-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
   gap:clamp(2rem,7vw,7rem); align-items:start; }
 @media (min-width: 761px){
@@ -324,7 +324,10 @@ body.exp-playing .close__pulse{ animation:exp-close-pulse 2.4s var(--sc-ease-out
   appearance:none; padding:0;
   width:clamp(6.2rem,10vw,8.4rem); aspect-ratio:1; margin:0;
   border-radius:50%; display:grid; place-items:center; cursor:pointer;
-  rotate:var(--exp-close-rot, 0deg); will-change:rotate, transform;
+  /* Putaran fisik: gulir babak + jelajah ▶ + Suara 33⅓ rpm (--room-spin).
+     Menahan sudut persis saat jeda (tanpa keyframe yang snap ke 0deg). */
+  rotate:calc(var(--exp-close-rot, 0deg) + var(--exp-play-rot, 0deg) + var(--room-spin, 0deg));
+  will-change:rotate, transform;
   background:
     conic-gradient(from 40deg, transparent 0 14%, rgba(214,185,140,.18) 20%, transparent 30% 64%, rgba(246,242,248,.11) 72%, transparent 84%),
     repeating-radial-gradient(circle at 50% 50%, rgba(246,242,248,.08) 0 1px, transparent 1px 6px),
@@ -347,8 +350,6 @@ body.exp-playing .close__pulse{ animation:exp-close-pulse 2.4s var(--sc-ease-out
     radial-gradient(circle at 50% 50%, var(--sc-canvas) 0 10%, var(--sc-accent) 11% 100%);
   box-shadow:0 0 0 1px rgba(214,185,140,.35);
 }
-body.exp-playing .close__vinyl{ animation:exp-vinyl-spin 5.5s linear infinite; }
-@keyframes exp-vinyl-spin{ to{ rotate:360deg; } }
 @media (prefers-reduced-motion: no-preference){
   .close__vinyl-label{ rotate:var(--room-spin, 0deg); }
 }
@@ -365,6 +366,7 @@ body.exp-playing .close__vinyl{ animation:exp-vinyl-spin 5.5s linear infinite; }
   display:flex; justify-content:space-between; gap:var(--sc-4); flex-wrap:wrap;
   border-top:1px solid var(--sc-hairline); font-size:var(--sc-t-xs);
   letter-spacing:.1em; color:var(--sc-ink-soft); }
+
 .foot__portfolio{ color:inherit; text-decoration-thickness:1px; text-underline-offset:3px; }
 
 /* ---------------------------------------------- signature move · transport -- */
@@ -476,8 +478,10 @@ body.exp-playing .close__vinyl{ animation:exp-vinyl-spin 5.5s linear infinite; }
   /* Act 3 di HP: kartu min(80vw,20rem). Padding-kanan 48vw - min(40vw,10rem)
      memastikan kartu B2 mendarat di 52vw pada p=1 tanpa overshoot 14% lama
      yang sebelumnya mendorong B2 keluar tepi kiri di 390px. */
-  .rail{ gap:var(--sc-5); align-items:center; padding:0 calc(48vw - min(40vw, 10rem)) 4.6rem 10vw; }
+  .rail{ gap:var(--sc-5); align-items:center; padding:0 calc(48vw - min(40vw, 10rem)) calc(6.4rem + env(safe-area-inset-bottom,0px)) 10vw; }
   .rail__lead{ width:80vw; padding-right:var(--sc-3); }
+  .rail__lead h2{ font-size:clamp(1.65rem,7.2vw,2.1rem); max-width:14ch; }
+  .rail__lead .sc-body{ font-size:var(--sc-t-sm); }
   .track{
     width:min(80vw,20rem);
     min-height:min(52svh,26rem);
@@ -597,7 +601,7 @@ body.exp-playing .close__vinyl{ animation:exp-vinyl-spin 5.5s linear infinite; }
   /* Bidang kedalaman chip memakai individual `translate` supaya composes dengan
      `style.transform` milik data-sc-cue di engine (bukan data-sc-parallax yang
      menimpa transform cue di frame yang sama). */
-  translate:0 calc((var(--exp-hero-p, 0) - .5) * -16px);
+  translate:0 calc((var(--exp-hero-p, 0) - .5) * -16px + var(--exp-chip-unpin, 0) * -14px);
 }
 @media (min-width: 1180px){ .hero__chip{ display:flex; } }
 .hero__chip-disc{
@@ -748,7 +752,7 @@ body.room-audio-on .flow-figure__eq i{ transition:transform 120ms linear; }
     transition:translate 320ms ease-out;
   }
   .hero__chip{
-    translate:calc((var(--sc-mx, .5) - .5) * -10px) calc((var(--sc-my, .5) - .5) * -8px + (var(--exp-hero-p, 0) - .5) * -16px);
+    translate:calc((var(--sc-mx, .5) - .5) * -10px) calc((var(--sc-my, .5) - .5) * -8px + (var(--exp-hero-p, 0) - .5) * -16px + var(--exp-chip-unpin, 0) * -14px);
   }
   .peak__canvas{ cursor:grab; }
   .act--peak .is-scratching .peak__canvas, .act--peak .peak__canvas:active{ cursor:grabbing; }
@@ -801,6 +805,23 @@ body.room-audio-on .transport__spectrum{ opacity:.75; }
   body.room-audio-on .act--peak.is-needle-down .peak__led{
     box-shadow:0 0 0 3px rgba(214,185,140,calc(.18 + var(--room-high, 0) * .28)),
       0 0 calc(10px + var(--room-high, 0) * 14px) rgba(214,185,140,calc(.55 + var(--room-high, 0) * .4));
+  }
+  /* Mid/vokal nyata (--room-mid, sebelumnya dihitung tetapi tidak dipakai):
+     memberi napas ring pada chip, meter alur, dan indikator frame. Alpha serta
+     blur sama-sama berpangkal nol sehingga tidak ada sisa cahaya saat hening. */
+  body.room-audio-on .hero__chip{
+    box-shadow:0 22px 54px -18px rgba(0,0,0,.82),
+      0 1px 0 rgba(246,242,248,.08) inset,
+      0 0 calc(var(--room-mid, 0) * 140px)
+        rgba(214,185,140,calc(var(--room-mid, 0) * 1.35));
+  }
+  body.room-audio-on .flow-figure__meter{
+    box-shadow:0 0 calc(var(--room-mid, 0) * 100px)
+      rgba(214,185,140,calc(var(--room-mid, 0) * 1.4));
+  }
+  body.room-audio-on .peak__meter > i{
+    box-shadow:0 0 calc(var(--room-mid, 0) * 50px)
+      rgba(214,185,140,calc(var(--room-mid, 0) * 2.4));
   }
 }
 @media (max-width: 760px){
@@ -973,4 +994,120 @@ body.room-audio-on .transport__spectrum{ opacity:.75; }
 @media (max-width: 380px){
   .act--peak .peak__stamp{ gap:.45rem; letter-spacing:.1em; }
   .peak__frame{ padding-left:.45rem; }
+}
+
+/* ============================================================================
+   v3.15.40 · SAMBUNGAN SINEMATIK & GROUND OPAQUE (scroll-craft devices.md)
+   ----------------------------------------------------------------------------
+   - Setiap panggung pinned memakai ground opaque sendiri: tidak ada lagi
+     kartu Act 3 / meter Sisi A-B yang tembus ke panggung Act 4, maupun teks
+     Act 2 yang tembus saat Act 3 masuk (cutlist = potongan bersih).
+   - Act 1 -> Act 2: Beat 2 larut & terangkat halus selama 0.16..0.30 viewport
+     pertama unpin (--exp-hero-unpin), selalu di bawah site-bar; Act 2 masuk
+     lewat lantai opasitas berbasis gulir (--exp-handoff) sehingga tidak ada
+     ruang gelap kosong maupun tumpang-tindih copy di semua posisi scroll.
+   - Act 3: panel pembuka ikut masuk halus saat panggung naik (--exp-rail-enter)
+     dan meter Sisi A/B menyingkir saat unpin (--exp-rail-unpin).
+   - HP: scrim bawah (.chrome-fade, saudara copy) memudarkan konten flow yang
+     lewat di belakang pil transport pada babak 1-3; caption foto Act 2 bungkus
+     rapi tanpa keluar tepi kanan di 320-430px.
+   ============================================================================ */
+
+/* 1. Ground opaque per panggung pinned (di bawah aura/backdrop masing-masing) */
+.act--rail .sc-stage{ background:#0f0b16; }
+.act--peak .sc-stage{ background:#0a0710; }
+
+/* 2. Act 1 -> Act 2 handoff */
+@media (prefers-reduced-motion: no-preference){
+  html.sc-ready .hero__beat2{
+    translate:0 calc(var(--exp-hero-unpin, 0) * -1vh);
+    will-change:translate, opacity;
+  }
+  /* Opasitas handoff mengikuti gulir secara langsung (tanpa transisi 620ms yang
+     membuat opasitas tertinggal di belakang scroll); transform & clip-path
+     tetap memakai transisi engine agar naiknya lembut. */
+  html.sc-ready .act--flow .flow-grid,
+  html.sc-ready .act--flow .flow-grid > *{
+    opacity:var(--exp-handoff, 0);
+    transition-property:transform, clip-path;
+  }
+}
+
+/* 3. Act 3 enter + unpin meter */
+@media (prefers-reduced-motion: no-preference){
+  html.sc-ready .act--rail .rail__lead{
+    opacity:calc(var(--exp-rail-enter, 1) * clamp(0, calc((0.165 - var(--exp-rail-p, 0)) / 0.115), 1));
+    translate:0 calc((1 - var(--exp-rail-enter, 1)) * 18px);
+    will-change:opacity, translate;
+  }
+  html.sc-ready .act--rail .rail__meter{
+    opacity:calc(1 - var(--exp-rail-unpin, 0));
+    translate:-50% calc(var(--exp-rail-unpin, 0) * -10px);
+    will-change:opacity, translate;
+  }
+}
+
+/* 4. Scrim bawah mobile (babak 1-3) — saudara copy, pointer-events:none */
+.chrome-fade{
+  display:none;
+  position:fixed; z-index:calc(var(--sc-z-chrome) - 1);
+  left:0; right:0; bottom:0;
+  height:calc(5.8rem + env(safe-area-inset-bottom,0px));
+  pointer-events:none;
+  background:linear-gradient(to top,
+    rgba(12,9,18,.92) 0%,
+    rgba(12,9,18,.62) 38%,
+    rgba(12,9,18,.22) 68%,
+    transparent 100%);
+  opacity:0;
+  transition:opacity 280ms ease;
+}
+@media (max-width: 760px){
+  body.exp-chrome-fade .chrome-fade{ display:block; opacity:1; }
+  .act--flow{
+    padding-top:3.5rem;
+    padding-bottom:calc(8.5rem + env(safe-area-inset-bottom,0px));
+  }
+  .flow-figure figcaption{
+    flex-wrap:wrap; row-gap:.35rem;
+    font-size:10px; letter-spacing:.1em;
+  }
+  .flow-figure figcaption > span:first-child{ white-space:nowrap; }
+  .flow-figure__side{ margin-left:auto; white-space:nowrap; }
+  .flow-figure__meter{ white-space:nowrap; }
+}
+
+/* 5. Reduced motion & tanpa engine: semua bidang final & statis */
+@media (prefers-reduced-motion: reduce){
+  .chrome-fade{ display:none !important; }
+  html.sc-ready .hero__beat2,
+  html.sc-ready .act--rail .rail__lead,
+  html.sc-ready .act--rail .rail__meter{ translate:none !important; }
+  .hero__chip{ translate:none !important; }
+}
+html:not(.sc-ready) .chrome-fade{ display:none !important; }
+
+/* 6. HP pendek (320x568 / 360x640): judul Act 1 & Act 4 tidak pernah masuk
+   ke bawah site-bar fixed (69px). Skala display menyesuaikan lebar HP sempit. */
+@media (max-width: 760px) and (max-height: 620px){
+  .hero h1{ font-size:clamp(2.3rem,11.4vw,2.8rem); max-width:12ch; margin:var(--sc-3) 0; }
+  .hero__beat2 h2{ font-size:clamp(1.7rem,8vw,2rem); margin:var(--sc-3) 0; }
+  .hero__copy{
+    bottom:calc(5.4rem + env(safe-area-inset-bottom,0px));
+    max-width:calc(100vw - var(--sc-gutter) * 2);
+  }
+  .hero__lede{ font-size:var(--sc-t-sm); line-height:1.45; }
+  .hero__note{ margin-top:var(--sc-4); font-size:10px; }
+  .hero__groove{ margin-top:var(--sc-4); }
+  .act--peak .sc-stage{
+    --exp-peak-top:calc(4.9rem + env(safe-area-inset-top,0px) + 12.2rem);
+  }
+  .peak__copy{ top:calc(4.9rem + env(safe-area-inset-top,0px)); }
+}
+
+html:not(.sc-ready) .act--flow .flow-grid,
+html:not(.sc-ready) .act--flow .flow-grid > *{
+  opacity:1 !important;
+  transform:none !important;
+  clip-path:none !important;
 }

@@ -1,0 +1,637 @@
+{
+  "passed": 64,
+  "failed": 0,
+  "results": [
+    {
+      "ok": true,
+      "label": "live protofolioriki.my.id serves merged prerender hash",
+      "detail": {
+        "status": 200,
+        "hash": "c9a7fd1845"
+      }
+    },
+    {
+      "ok": true,
+      "label": "portfolio security headers intact (nosniff + strict-origin-when-cross-origin)",
+      "detail": {
+        "nosniff": "nosniff",
+        "referrer": "strict-origin-when-cross-origin"
+      }
+    },
+    {
+      "ok": true,
+      "label": "engine byte-identical: https://protofolioriki.my.id/scrollcraft.js",
+      "detail": {
+        "status": 200,
+        "md5": "712aa96ea865645907089db6c4737500"
+      }
+    },
+    {
+      "ok": true,
+      "label": "engine byte-identical: https://protofolioriki.my.id/scrollcraft.css",
+      "detail": {
+        "status": 200,
+        "md5": "d8f7ce998bdb104a6a5938cf51ea70e7"
+      }
+    },
+    {
+      "ok": true,
+      "label": "engine byte-identical: https://protofolioriki.my.id/experience/scrollcraft.js",
+      "detail": {
+        "status": 200,
+        "md5": "712aa96ea865645907089db6c4737500"
+      }
+    },
+    {
+      "ok": true,
+      "label": "engine byte-identical: https://protofolioriki.my.id/experience/scrollcraft.css",
+      "detail": {
+        "status": 200,
+        "md5": "d8f7ce998bdb104a6a5938cf51ea70e7"
+      }
+    },
+    {
+      "ok": true,
+      "label": "engine byte-identical: https://rikimusicfy.vercel.app/experience/scrollcraft.js",
+      "detail": {
+        "status": 200,
+        "md5": "712aa96ea865645907089db6c4737500"
+      }
+    },
+    {
+      "ok": true,
+      "label": "engine byte-identical: https://rikimusicfy.vercel.app/experience/scrollcraft.css",
+      "detail": {
+        "status": 200,
+        "md5": "d8f7ce998bdb104a6a5938cf51ea70e7"
+      }
+    },
+    {
+      "ok": true,
+      "label": "live portfolio /experience/ serves 20261212a",
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "ok": true,
+      "label": "live rikimusicfy /experience/ shell reachable",
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "ok": true,
+      "label": "live rikimusicfy experience.js has syncPeakSequence + bindCraftRead"
+    },
+    {
+      "ok": true,
+      "label": "live rikimusicfy room-living.js has spectralMoteEnergy + dt decay + setBodyVar"
+    },
+    {
+      "ok": true,
+      "label": "live rikimusicfy.vercel.app reports 3.15.40 + v3.15.40 asset queries",
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "ok": true,
+      "label": "live rikimusicfy CSP intact (default-src self, no unsafe-eval)",
+      "detail": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img"
+    },
+    {
+      "ok": true,
+      "label": "live sw.js is musifyrik-static-v149 / UPDATE_READY 113"
+    },
+    {
+      "ok": true,
+      "label": "live scrollcraft-motion.css fixes lite mini-player display:none bug"
+    },
+    {
+      "ok": true,
+      "label": "live /api/demo serves HTTP 206 + CORS to protofolioriki.my.id",
+      "detail": {
+        "status": 206,
+        "bytes": 1024,
+        "acao": "https://protofolioriki.my.id"
+      }
+    },
+    {
+      "ok": true,
+      "label": "live /api/search still rejects unauthenticated requests",
+      "detail": {
+        "status": 401
+      }
+    },
+    {
+      "ok": true,
+      "label": "live web desktop: first-visit splash lifts promptly without shader stall",
+      "detail": {
+        "visibleMs": 948,
+        "tier": "pending",
+        "wallMs": 2706
+      }
+    },
+    {
+      "ok": true,
+      "label": "live web desktop: split heading dissolves before sticky header & restores",
+      "detail": {
+        "under": {
+          "top": 54.5625,
+          "headerBottom": 59,
+          "op": 0
+        },
+        "restored": {
+          "op": 1,
+          "under": false
+        }
+      }
+    },
+    {
+      "ok": true,
+      "label": "live web desktop: zero CLS across climb & Basecamp trace",
+      "detail": {
+        "before": {
+          "docH": 7879,
+          "contactTop": 7272,
+          "footerTop": 7783,
+          "traceH": 59
+        },
+        "mid": {
+          "docH": 7879,
+          "contactTop": 7272,
+          "traceH": 59
+        },
+        "after": {
+          "docH": 7879,
+          "contactTop": 7272,
+          "footerTop": 7783,
+          "traceH": 59,
+          "traceHidden": false,
+          "items": [
+            "Pendakian: Puncak Telaga Angin · 2.023 mdpl"
+          ],
+          "overflow": false
+        }
+      }
+    },
+    {
+      "ok": true,
+      "label": "live web desktop: exact summit 2.023 mdpl & closed HUD stays 0",
+      "detail": {
+        "alt": 2023,
+        "camp": "Puncak Telaga Angin",
+        "hudOp": "0"
+      }
+    },
+    {
+      "ok": true,
+      "label": "live web desktop: summit recorded in Basecamp trace without overflow",
+      "detail": [
+        "Pendakian: Puncak Telaga Angin · 2.023 mdpl"
+      ]
+    },
+    {
+      "ok": true,
+      "label": "live web desktop: cross-origin /api/demo drives real FFT bands on project card",
+      "detail": {
+        "source": "stream",
+        "label": "Streaming dari rikimusicfy.vercel.app",
+        "md": 0.03,
+        "bass": 0.301,
+        "treble": 0
+      }
+    },
+    {
+      "ok": true,
+      "label": "live web desktop: all three card channels reset on pause",
+      "detail": [
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "ok": true,
+      "label": "live web desktop: zero page errors & failed HTTP responses",
+      "detail": {
+        "errors": [],
+        "bad": []
+      }
+    },
+    {
+      "ok": true,
+      "label": "live web mobile: first-visit splash lifts promptly without shader stall",
+      "detail": {
+        "visibleMs": 712,
+        "tier": "touch-static",
+        "wallMs": 2441
+      }
+    },
+    {
+      "ok": true,
+      "label": "live web mobile: split heading dissolves before sticky header & restores",
+      "detail": {
+        "under": {
+          "top": 47.66812515258789,
+          "headerBottom": 55,
+          "op": 0
+        },
+        "restored": {
+          "op": 1,
+          "under": false
+        }
+      }
+    },
+    {
+      "ok": true,
+      "label": "live web mobile: zero CLS across climb & Basecamp trace",
+      "detail": {
+        "before": {
+          "docH": 10523,
+          "contactTop": 9535,
+          "footerTop": 10371,
+          "traceH": 59
+        },
+        "mid": {
+          "docH": 10523,
+          "contactTop": 9535,
+          "traceH": 59
+        },
+        "after": {
+          "docH": 10523,
+          "contactTop": 9535,
+          "footerTop": 10371,
+          "traceH": 59,
+          "traceHidden": false,
+          "items": [
+            "Pendakian: Puncak Telaga Angin · 2.023 mdpl"
+          ],
+          "overflow": false
+        }
+      }
+    },
+    {
+      "ok": true,
+      "label": "live web mobile: exact summit 2.023 mdpl & closed HUD stays 0",
+      "detail": {
+        "alt": 2023,
+        "camp": "Puncak Telaga Angin",
+        "hudOp": "0"
+      }
+    },
+    {
+      "ok": true,
+      "label": "live web mobile: summit recorded in Basecamp trace without overflow",
+      "detail": [
+        "Pendakian: Puncak Telaga Angin · 2.023 mdpl"
+      ]
+    },
+    {
+      "ok": true,
+      "label": "live web mobile: cross-origin /api/demo drives real FFT bands on project card",
+      "detail": {
+        "source": "stream",
+        "label": "Streaming dari rikimusicfy.vercel.app",
+        "md": 0.026,
+        "bass": 0.261,
+        "treble": 0
+      }
+    },
+    {
+      "ok": true,
+      "label": "live web mobile: all three card channels reset on pause",
+      "detail": [
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "ok": true,
+      "label": "live web mobile: zero page errors & failed HTTP responses",
+      "detail": {
+        "errors": [],
+        "bad": []
+      }
+    },
+    {
+      "ok": true,
+      "label": "live protofolioriki.my.id-exp-desktop: closed cues, opaque stages, FRAME 32/32, no overflow",
+      "detail": {
+        "over": [],
+        "railA": 1,
+        "peakA": 1,
+        "frame": "FRAME 32/32",
+        "ctas": [
+          "https://rikimusicfy.vercel.app/",
+          "https://rikimusicfy.vercel.app/",
+          "https://rikimusicfy.vercel.app/",
+          "https://rikimusicfy.vercel.app/"
+        ],
+        "overflow": false
+      }
+    },
+    {
+      "ok": true,
+      "label": "live protofolioriki.my.id-exp-desktop: all 4 player CTAs point to live rikimusicfy.vercel.app",
+      "detail": [
+        "https://rikimusicfy.vercel.app/",
+        "https://rikimusicfy.vercel.app/",
+        "https://rikimusicfy.vercel.app/",
+        "https://rikimusicfy.vercel.app/"
+      ]
+    },
+    {
+      "ok": true,
+      "label": "live protofolioriki.my.id-exp-desktop: opt-in Suara spins platters at true 33⅓ rpm & energizes motes",
+      "detail": {
+        "spin0": 14.47,
+        "spin1": 143.31,
+        "turned": 128.84000000000003
+      }
+    },
+    {
+      "ok": true,
+      "label": "live protofolioriki.my.id-exp-desktop: pause settles FFT to exact 0 & holds platter angle",
+      "detail": {
+        "held0": 209.78,
+        "held1": 209.78
+      }
+    },
+    {
+      "ok": true,
+      "label": "live protofolioriki.my.id-exp-desktop: zero page errors & failed HTTP responses",
+      "detail": {
+        "errors": [],
+        "bad": []
+      }
+    },
+    {
+      "ok": true,
+      "label": "live protofolioriki.my.id-exp-mobile: closed cues, opaque stages, FRAME 32/32, no overflow",
+      "detail": {
+        "over": [],
+        "railA": 1,
+        "peakA": 1,
+        "frame": "FRAME 32/32",
+        "ctas": [
+          "https://rikimusicfy.vercel.app/",
+          "https://rikimusicfy.vercel.app/",
+          "https://rikimusicfy.vercel.app/",
+          "https://rikimusicfy.vercel.app/"
+        ],
+        "overflow": false
+      }
+    },
+    {
+      "ok": true,
+      "label": "live protofolioriki.my.id-exp-mobile: all 4 player CTAs point to live rikimusicfy.vercel.app",
+      "detail": [
+        "https://rikimusicfy.vercel.app/",
+        "https://rikimusicfy.vercel.app/",
+        "https://rikimusicfy.vercel.app/",
+        "https://rikimusicfy.vercel.app/"
+      ]
+    },
+    {
+      "ok": true,
+      "label": "live protofolioriki.my.id-exp-mobile: opt-in Suara spins platters at true 33⅓ rpm & energizes motes",
+      "detail": {
+        "spin0": 20.15,
+        "spin1": 126.58,
+        "turned": 106.43000000000006
+      }
+    },
+    {
+      "ok": true,
+      "label": "live protofolioriki.my.id-exp-mobile: pause settles FFT to exact 0 & holds platter angle",
+      "detail": {
+        "held0": 155.92,
+        "held1": 155.92
+      }
+    },
+    {
+      "ok": true,
+      "label": "live protofolioriki.my.id-exp-mobile: zero page errors & failed HTTP responses",
+      "detail": {
+        "errors": [],
+        "bad": []
+      }
+    },
+    {
+      "ok": true,
+      "label": "live rikimusicfy.vercel.app-exp-desktop: closed cues, opaque stages, FRAME 32/32, no overflow",
+      "detail": {
+        "over": [],
+        "railA": 1,
+        "peakA": 1,
+        "frame": "FRAME 32/32",
+        "ctas": [
+          "https://rikimusicfy.vercel.app/",
+          "https://rikimusicfy.vercel.app/",
+          "https://rikimusicfy.vercel.app/",
+          "https://rikimusicfy.vercel.app/"
+        ],
+        "overflow": false
+      }
+    },
+    {
+      "ok": true,
+      "label": "live rikimusicfy.vercel.app-exp-desktop: opt-in Suara spins platters at true 33⅓ rpm & energizes motes",
+      "detail": {
+        "spin0": 46.91,
+        "spin1": 169.22,
+        "turned": 122.30999999999995
+      }
+    },
+    {
+      "ok": true,
+      "label": "live rikimusicfy.vercel.app-exp-desktop: pause settles FFT to exact 0 & holds platter angle",
+      "detail": {
+        "held0": 217.56,
+        "held1": 217.56
+      }
+    },
+    {
+      "ok": true,
+      "label": "live rikimusicfy.vercel.app-exp-desktop: zero page errors & failed HTTP responses",
+      "detail": {
+        "errors": [],
+        "bad": []
+      }
+    },
+    {
+      "ok": true,
+      "label": "live rikimusicfy.vercel.app-exp-mobile: closed cues, opaque stages, FRAME 32/32, no overflow",
+      "detail": {
+        "over": [],
+        "railA": 1,
+        "peakA": 1,
+        "frame": "FRAME 32/32",
+        "ctas": [
+          "https://rikimusicfy.vercel.app/",
+          "https://rikimusicfy.vercel.app/",
+          "https://rikimusicfy.vercel.app/",
+          "https://rikimusicfy.vercel.app/"
+        ],
+        "overflow": false
+      }
+    },
+    {
+      "ok": true,
+      "label": "live rikimusicfy.vercel.app-exp-mobile: opt-in Suara spins platters at true 33⅓ rpm & energizes motes",
+      "detail": {
+        "spin0": 23.31,
+        "spin1": 124.68,
+        "turned": 101.37
+      }
+    },
+    {
+      "ok": true,
+      "label": "live rikimusicfy.vercel.app-exp-mobile: pause settles FFT to exact 0 & holds platter angle",
+      "detail": {
+        "held0": 142.81,
+        "held1": 142.81
+      }
+    },
+    {
+      "ok": true,
+      "label": "live rikimusicfy.vercel.app-exp-mobile: zero page errors & failed HTTP responses",
+      "detail": {
+        "errors": [],
+        "bad": []
+      }
+    },
+    {
+      "ok": true,
+      "label": "live riki-home-desktop: 3.15.40 guest Home calm at rest, badge >= 4.5:1, no autoplay/overflow",
+      "detail": {
+        "version": "3.15.40",
+        "guest": true,
+        "guestDailyCards": 0,
+        "playPresent": true,
+        "playEnabled": false,
+        "bentoCards": 3,
+        "soundOpacity": "0",
+        "badgeText": "DAILY MIX · EDISI HARIAN",
+        "badgeContrast": 12.95,
+        "overflow": false,
+        "audioPaused": true
+      }
+    },
+    {
+      "ok": true,
+      "label": "live riki-home-desktop: lite mode keeps Home intact without overflow",
+      "detail": {
+        "mode": "lite",
+        "overflow": false,
+        "bentoCards": 3
+      }
+    },
+    {
+      "ok": true,
+      "label": "live riki-home-desktop: guest play opens login modal, never autoplays (auth guard intact)",
+      "detail": {
+        "ok": false,
+        "modal": true,
+        "playing": false
+      }
+    },
+    {
+      "ok": true,
+      "label": "live riki-home-desktop: zero page errors & unexpected HTTP failures",
+      "detail": {
+        "errors": [],
+        "bad": []
+      }
+    },
+    {
+      "ok": true,
+      "label": "live riki-home-mobile: 3.15.40 guest Home calm at rest, badge >= 4.5:1, no autoplay/overflow",
+      "detail": {
+        "version": "3.15.40",
+        "guest": true,
+        "guestDailyCards": 0,
+        "playPresent": true,
+        "playEnabled": false,
+        "bentoCards": 3,
+        "soundOpacity": "0",
+        "badgeText": "DAILY MIX · EDISI HARIAN",
+        "badgeContrast": 12.95,
+        "overflow": false,
+        "audioPaused": true
+      }
+    },
+    {
+      "ok": true,
+      "label": "live riki-home-mobile: lite mode keeps Home intact without overflow",
+      "detail": {
+        "mode": "lite",
+        "overflow": false,
+        "bentoCards": 3
+      }
+    },
+    {
+      "ok": true,
+      "label": "live riki-home-mobile: guest play opens login modal, never autoplays (auth guard intact)",
+      "detail": {
+        "ok": false,
+        "modal": true,
+        "playing": false
+      }
+    },
+    {
+      "ok": true,
+      "label": "live riki-home-mobile: zero page errors & unexpected HTTP failures",
+      "detail": {
+        "errors": [],
+        "bad": []
+      }
+    },
+    {
+      "ok": true,
+      "label": "live riki-home-small: 3.15.40 guest Home calm at rest, badge >= 4.5:1, no autoplay/overflow",
+      "detail": {
+        "version": "3.15.40",
+        "guest": true,
+        "guestDailyCards": 0,
+        "playPresent": true,
+        "playEnabled": false,
+        "bentoCards": 3,
+        "soundOpacity": "0",
+        "badgeText": "DAILY MIX · EDISI HARIAN",
+        "badgeContrast": 12.95,
+        "overflow": false,
+        "audioPaused": true
+      }
+    },
+    {
+      "ok": true,
+      "label": "live riki-home-small: lite mode keeps Home intact without overflow",
+      "detail": {
+        "mode": "lite",
+        "overflow": false,
+        "bentoCards": 3
+      }
+    },
+    {
+      "ok": true,
+      "label": "live riki-home-small: guest play opens login modal, never autoplays (auth guard intact)",
+      "detail": {
+        "ok": false,
+        "modal": true,
+        "playing": false
+      }
+    },
+    {
+      "ok": true,
+      "label": "live riki-home-small: zero page errors & unexpected HTTP failures",
+      "detail": {
+        "errors": [],
+        "bad": []
+      }
+    }
+  ]
+}

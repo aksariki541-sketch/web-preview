@@ -1,18 +1,21 @@
-> **Catatan integrasi portfolio (disinkronkan ke v3.15.36 · 10 Desember 2026):**
+> **Catatan integrasi portfolio (disinkronkan ke v3.15.40 · 12 Desember 2026):**
 > folder ini disalin dari `rikimusicfy/public/experience/` dan disajikan di
-> `/experience/` pada `protofolioriki.my.id`. Navigasi merek dan semua CTA
+> `/experience/` pada `protofolioriki.my.id`. Navigasi merek dan semua 4 CTA
 > pemutar diarahkan ke `https://rikimusicfy.vercel.app/` (menggantikan domain
 > lama `musicfyrik.web.id` yang kini 402 `DEPLOYMENT_DISABLED`); tautan
-> "Portfolio Riki" di footer kembali ke halaman portfolio. Aset lokal memakai
-> `?v=20261210e`. Sinkron v3.15.35 menambah rel Act 3 `data-sc-pan="0"` dengan
-> pendaratan presisi 52vw sampai kartu B2, judul kartu 2–3 kata, liner note dwell
-> Act 4 (`#peakDwellNote`) yang bebas sentuhan stamp/transport di HP, jejak babak
-> `.is-heard` + resolusi Act 5 (`#closeTrace`), serta dot rel native pada
-> reduced-motion (`experience.js` & `room-living.js` byte-identik dengan sumber).
-> v3.15.36 memperbaiki race `audio.play()` ↔ `pause()` pada Suara ruang dengar:
-> `AbortError` karena scroll-pause/tab hidden tidak lagi mematikan `soundArmed`,
-> plus `resetPeakDwell()` agar micro-scroll dalam frame yang sama memicu dwell baru.
-> Verifikasi: `npm run test:experience` & `npm run test:sky`.
+> "← Portfolio Riki" di footer kembali ke halaman portfolio. Aset lokal memakai
+> `?v=20261212a`. `scrollcraft.js`, `scrollcraft.css`, `experience.js`,
+> `room-living.js`, `BRIEF.md`, `SCORE.md`, `VERIFIKASI.md`, dan `assets/`
+> byte-identik dengan sumber; hanya `index.html` (`<base>`, canonical, robots,
+> tautan live, `?v=`) dan `theme.css` (`.foot__portfolio`) memiliki delta
+> integrasi portfolio. v3.15.40 menutup seluruh cue di dalam `0..1` (tanpa
+> `to=1.04` yang menembus `.site-bar` saat unpin), membuat panggung Act 3 & Act 4
+> opaque, menambah pre-roll + fallback anti-blank sekuens 32 frame Act 4,
+> `.chrome-fade` mobile, rotasi fisik `.close__vinyl`, serangan/peluruhan FFT
+> berbasis `dt`, dan resonansi tiga kanal debu cahaya (`spectralMoteEnergy`).
+> Verifikasi: `npm run test:experience`, `npm run test:sky`,
+> `npm run test:seams`, dan `docs/verification/SCROLLCRAFT-2026-12-12-v31540.md`
+> di repo `rikimusicfy`.
 
 # rikimusicfy · scroll experience
 
@@ -157,3 +160,28 @@ Disinkronkan dari `rikimusicfy/public/experience/` v3.15.34 (`b64ca21`):
   `BRIEF.md`, dan `assets/` identik byte dengan `rikimusicfy/public/experience/`;
   hanya `index.html` (`<base>`, canonical, tautan live, `?v=`) dan `theme.css`
   (`.foot__portfolio`) memiliki delta integrasi portfolio.
+
+## Sambungan tertutup, panggung opaque & pre-roll sekuens (v3.15.40 · 12 Desember 2026)
+
+Disinkronkan dari `rikimusicfy/public/experience/` v3.15.40 (`?v=20261212a`):
+- Seluruh `data-sc-cue` menutup di dalam `0..1` (menggantikan `to=1.04` yang
+  membiarkan Beat 2, chip Act 1, dan copy Act 4 terbawa unpin menembus
+  `.site-bar`); `--exp-hero-unpin`, `--exp-chip-unpin`, `--exp-handoff`,
+  `--exp-rail-enter`, dan `--exp-rail-unpin` menjaga kontinuitas bidang tanpa
+  celah gelap maupun tumpang-tindih copy.
+- `.act--rail .sc-stage` (`#0f0b16`) dan `.act--peak .sc-stage` (`#0a0710`)
+  kini opaque penuh (tidak ada bleed-through babak sebelumnya).
+- `syncPeakSequence()` di `experience.js` memutar pre-roll sekuens saat slide
+  masuk (`entryT*0.08`), mencapai `FRAME 32/32` tepat di `p=1`, menahan frame 32
+  secara sadar saat keluar (`data-sc-verify-hold="true"`), dan melukis frame
+  terdecode terdekat saat lompat instan di jaringan lambat (anti-blank).
+- `.chrome-fade` mobile (babak 1–3), figcaption Act 2 & zona aman `320×568` /
+  `360×640`, `.close__vinyl` berotasi fisik yang menahan sudut saat jeda, serta
+  serangan/peluruhan FFT `--room-*` berbasis `dt` (`elapsedMs`) + `setBodyVar`
+  di `room-living.js`.
+- Kanvas debu cahaya yang sudah ada membaca tiga kanal FFT nyata (bass radius/
+  angkat, mid alpha hangat, treble kerlip; `spectralMoteEnergy`) tanpa rAF baru
+  dan kembali tepat `0` saat hening/reduced-motion.
+- Diverifikasi lewat `npm run test:experience` (24/24), `npm run test:sky`
+  (20/20), `npm run test:seams` (termasuk paritas mirror `/experience/`), dan
+  `shoot.mjs` desktop & HP (no dead scroll, semua cue ≥ 4.5:1).

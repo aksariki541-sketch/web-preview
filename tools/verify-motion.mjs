@@ -266,6 +266,11 @@ try {
     const spectrum = await living.evaluate(() => ({
       state: PortfolioLiving.getState().musicDemo,
       cardSounding: PortfolioLiving.getState().soundingProject,
+      projectEnergy: Number(document.querySelector('.project-card.is-sounding')?.style.getPropertyValue('--ra-md-level') || 0),
+      projectBass: Number(document.querySelector('.project-card.is-sounding')?.style.getPropertyValue('--ra-bass-level') || 0),
+      projectTreble: Number(document.querySelector('.project-card.is-sounding')?.style.getPropertyValue('--ra-treble-level') || 0),
+      projectThumbShadow: document.querySelector('.project-card.is-sounding .project-thumb') ? getComputedStyle(document.querySelector('.project-card.is-sounding .project-thumb')).boxShadow : '',
+      cardEqShadow: document.querySelector('.project-card.is-sounding .ra-card-eq') ? getComputedStyle(document.querySelector('.project-card.is-sounding .ra-card-eq')).boxShadow : '',
       cardBars: Array.from(document.querySelectorAll('.project-card.is-sounding .ra-card-eq i')).map(bar => bar.style.transform),
       bars: Array.from(document.querySelectorAll('.music-demo .md-eq i')).map(bar => ({
         transform: bar.style.transform,
@@ -280,12 +285,20 @@ try {
       check(new Set(spectrum.bars.map(bar => bar.transform)).size > 1, `${label}: demo spectrum has varied frequency heights`);
       check(spectrum.cardSounding && spectrum.cardBars.length === 6 && new Set(spectrum.cardBars).size > 1,
         `${label}: MusicfyRik project card echoes real audio spectrum while playing`);
+      check(spectrum.projectEnergy > 0 && spectrum.projectThumbShadow !== 'none' && spectrum.cardEqShadow !== 'none',
+        `${label}: --ra-md-level visibly drives inherited thumbnail and equalizer glow`);
+      check(spectrum.projectBass > 0 && Number.isFinite(spectrum.projectTreble),
+        `${label}: split bass and treble channels drive thumbnail halo and EQ rim`);
       await living.screenshot({ path: resolve(output, 'portfolio-music-demo.png') });
     }
     await living.locator('.music-demo .md-btn').click();
     await living.waitForFunction(() => PortfolioLiving.getState().musicDemo.playing === 'false');
     check(!(await living.evaluate(() => PortfolioLiving.getState().musicDemo.spectrumActive)), `${label}: demo spectrum stops when paused`);
     check(!(await living.evaluate(() => PortfolioLiving.getState().soundingProject)), `${label}: MusicfyRik project card echo stops when paused`);
+    check(await living.evaluate(() => {
+      const card = document.querySelector('a.project-card[href*="rikimusicfy.vercel.app"]');
+      return ['--ra-md-level', '--ra-bass-level', '--ra-treble-level'].every(name => card?.style.getPropertyValue(name) === '0');
+    }), `${label}: inherited mid, bass, and treble energy reset to zero when paused`);
 
     // Garis nav aktif: mendarat pas di link seksi tanpa garis ::after ganda.
     await living.waitForFunction(() => {

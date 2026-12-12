@@ -1,41 +1,72 @@
 (() => {
-  // Lightweight visual percentage (not a network progress measurement).
+  // v3.15.40 · scroll-craft recognition at first paint (devices.md):
+  // Halaman sudah di-prerender penuh, jadi tidak boleh menahan pengunjung
+  // 2,2–3,3 detik di layar kosong. Kunjungan berikutnya dalam sesi (atau
+  // reduced-motion) dilepas sebelum paint lewat .splash-skip di <head>;
+  // kunjungan pertama hanya menampilkan cap merek singkat (>=300ms, maks
+  // 750ms) sampai hero siap digambar, lalu lenyap dalam 420ms.
   const splash = document.getElementById("site-splash");
   if (splash) {
-    const started = performance.now();
-    const fill = document.getElementById("splash-fill");
-    const percent = document.getElementById("splash-percent");
+    const rootEl = document.documentElement;
     const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let finished = false;
-    let closing = false;
-    let frame;
-    let safetyTimer;
-    const draw = (value) => {
-      if (percent) percent.textContent = `${String(value).padStart(2, "0")}%`;
-      if (fill) fill.style.transform = `scaleX(${value / 100})`;
-    };
-    const tick = (now) => {
-      if (closing) return;
-      draw(Math.min(99, Math.max(1, Math.floor(1 + (now - started) / 1450 * 99))));
+    let seen = false;
+    try { seen = sessionStorage.getItem("ra_splash_seen") === "1"; } catch (_) {}
+    window.__raSplashStart = Math.round(performance.now());
+    const skip = seen || reduced || rootEl.classList.contains("splash-skip");
+    try { sessionStorage.setItem("ra_splash_seen", "1"); } catch (_) {}
+    if (skip) {
+      rootEl.classList.add("splash-skip");
+      splash.remove();
+      window.__raSplashMs = Math.round(performance.now());
+    } else {
+      const started = performance.now();
+      window.__raSplashStart = Math.round(started);
+      const fill = document.getElementById("splash-fill");
+      const percent = document.getElementById("splash-percent");
+      let finished = false;
+      let closing = false;
+      let frame = 0;
+      let safetyTimer = 0;
+      let readyTimer = 0;
+      const draw = (value) => {
+        if (percent) percent.textContent = `${String(value).padStart(2, "0")}%`;
+        if (fill) fill.style.transform = `scaleX(${value / 100})`;
+      };
+      const tick = (now) => {
+        if (closing) return;
+        draw(Math.min(99, Math.max(1, Math.floor(1 + ((now - started) / 420) * 99))));
+        frame = requestAnimationFrame(tick);
+      };
       frame = requestAnimationFrame(tick);
-    };
-    if (reduced) draw(100);
-    else frame = requestAnimationFrame(tick);
-    const finishSplash = () => {
-      if (finished) return;
-      finished = true;
-      clearTimeout(safetyTimer);
-      setTimeout(() => {
-        closing = true;
-        cancelAnimationFrame(frame);
-        draw(100);
-        splash.classList.add("is-done");
-        setTimeout(() => splash.remove(), reduced ? 0 : 720);
-      }, reduced ? 0 : Math.max(0, 1500 - (performance.now() - started)));
-    };
-    if (document.readyState === "complete") finishSplash();
-    else window.addEventListener("load", finishSplash, { once: true });
-    safetyTimer = setTimeout(finishSplash, 2600);
+      const finishSplash = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(safetyTimer);
+        clearTimeout(readyTimer);
+        const wait = Math.max(0, 260 - (performance.now() - started));
+        readyTimer = setTimeout(() => {
+          closing = true;
+          cancelAnimationFrame(frame);
+          draw(100);
+          splash.classList.add("is-done");
+          setTimeout(() => {
+            splash.remove();
+            window.__raSplashMs = Math.round(performance.now());
+          }, 320);
+        }, wait);
+      };
+      const whenHeroPainted = () => {
+        requestAnimationFrame(finishSplash);
+      };
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(whenHeroPainted).catch(whenHeroPainted);
+      } else if (document.readyState === "complete") {
+        whenHeroPainted();
+      } else {
+        window.addEventListener("load", whenHeroPainted, { once: true });
+      }
+      safetyTimer = setTimeout(finishSplash, 450);
+    }
   }
 
   const T = window.TEKS;
@@ -568,11 +599,11 @@
 
           <div class="ascent__copy">
             <p class="script-label ascent__label">${esc(ascentData.label)}</p>
-            <h2 class="ascent__title" id="ascent-heading" data-sc-cue="0 1 0 0" data-sc-kinetic="lines">${esc(ascentData.heading)}</h2>
-            <p class="ascent__lede" data-sc-cue="0 1 0.03 0">${esc(ascentData.lede)}</p>
+            <h2 class="ascent__title" id="ascent-heading" data-sc-cue="0 1 0 0.10" data-sc-kinetic="lines">${esc(ascentData.heading)}</h2>
+            <p class="ascent__lede" data-sc-cue="0 1 0.03 0.10">${esc(ascentData.lede)}</p>
           </div>
 
-          <div class="ascent__hud" data-sc-cue="0 1 0 0">
+          <div class="ascent__hud" data-sc-cue="0 1 0 0.10">
             <span class="ascent__hud-label">${esc(ascentData.altitudeLabel)}</span>
             <div class="ascent__alt"><strong class="ascent__alt-num">2.023</strong><span class="ascent__alt-unit">mdpl</span></div>
             <span class="ascent__camp">Puncak ${esc(ridgePeaks[ridgePeaks.length - 1].name)}</span>
@@ -599,7 +630,7 @@
             </svg>
           </div>
 
-          <div class="ascent__controls" data-sc-cue="0 1 0.05 0">
+          <div class="ascent__controls" data-sc-cue="0 1 0.05 0.10">
             <div class="ascent__rail" id="ascent-rail" role="slider" tabindex="0"
                  aria-label="${esc(ascentData.railLabel)}"
                  aria-valuemin="0" aria-valuemax="${maxMdpl}" aria-valuenow="${maxMdpl}"

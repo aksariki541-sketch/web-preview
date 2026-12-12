@@ -6,6 +6,8 @@
 
      1. Debu cahaya ruang dengar: kanvas partikel hangat yang melayang pelan,
         ikut terbawa sedikit oleh arus scroll & pointer (desktop, non-reduced).
+        Saat Suara aktif, FFT bass/mid/treble yang sama memberi bloom, alpha,
+        dan kerlip tanpa menambah loop animasi.
      2. Suara ruang (opsional, klik pengguna): memutar cuplikan lokal sambil
         tombol Play menggerakkan halaman; Web Audio AnalyserNode membaca energi
         bass/mid/treble nyata untuk menyalakan spektrum transport, halo jarum,
@@ -84,9 +86,10 @@
     if (quiet()) drawStaticMotes();
   }
 
-  function drawMote(m, alpha) {
+  function drawMote(m, alpha, radiusScale) {
+    var radius = m.r * (radiusScale || 1);
     ctx.beginPath();
-    ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+    ctx.arc(m.x, m.y, radius, 0, Math.PI * 2);
     ctx.fillStyle = m.warm
       ? 'rgba(214,185,140,' + alpha.toFixed(3) + ')'
       : 'rgba(246,242,248,' + (alpha * 0.8).toFixed(3) + ')';
@@ -114,20 +117,29 @@
     py += (ty - py) * 0.06;
 
     var t = now * 0.001;
+    // Partikel memakai tiga kanal FFT yang sudah ada pada loop audio yang sama:
+    // bass mengembang, mid menghangatkan alpha, dan treble menambah berkilau.
+    // Pada keadaan diam ketiga nilainya nol sehingga gerak dasar tetap identik.
+    var mixMotion = quiet() ? 0 : 1;
     for (var i = 0; i < motes.length; i++) {
       var m = motes[i];
-      m.x += m.vx + Math.sin(t * 0.45 + m.phase) * 0.08;
-      m.y += m.vy - scrollVelo * 0.035 * m.depth;
+      var bassDepth = bass * m.depth * mixMotion;
+      var midDepth = mid * m.depth * mixMotion;
+      var highDepth = high * m.depth * mixMotion;
+      m.x += m.vx + Math.sin(t * 0.45 + m.phase) * 0.08 + highDepth * Math.sin(t * 1.3 + m.phase) * 0.045;
+      m.y += m.vy - scrollVelo * 0.035 * m.depth - bassDepth * 0.04;
       if (m.y < -12) m.y = ch + 10;
       else if (m.y > ch + 12) m.y = -10;
       if (m.x < -12) m.x = cw + 10;
       else if (m.x > cw + 12) m.x = -10;
       var glow = 0.55 + 0.45 * Math.sin(t * m.twinkle + m.phase);
       var alpha = (0.08 + 0.22 * glow) * m.depth;
+      alpha = Math.min(0.78, alpha * (1 + midDepth * 0.9) * (1 + highDepth * glow * 0.32));
+      var radius = m.r * (1 + bassDepth * 0.48);
       var ox = m.x + px * 14 * m.depth;
       var oy = m.y + py * 10 * m.depth;
       ctx.beginPath();
-      ctx.arc(ox, oy, m.r, 0, Math.PI * 2);
+      ctx.arc(ox, oy, radius, 0, Math.PI * 2);
       ctx.fillStyle = m.warm
         ? 'rgba(214,185,140,' + alpha.toFixed(3) + ')'
         : 'rgba(246,242,248,' + (alpha * 0.75).toFixed(3) + ')';
@@ -179,6 +191,7 @@
   var disposed = false;
   var reactive = false;
   var bass = 0, mid = 0, high = 0;
+  var spectralMoteEnergy = 0;
   // Sudut piringan terakumulasi dari dt nyata (33⅓ rpm = 200 deg/detik), bukan
   // animasi CSS tak berujung: berhenti tepat di sudutnya saat audio jeda.
   var platterDeg = 0, lastAudioNow = 0, lastSpinWritten = '';
@@ -264,11 +277,17 @@
   function spectrumTick(now) {
     audioRaf = 0;
     var activeAudio = audioPlaying();
-    var dt = lastAudioNow ? Math.min(64, Math.max(0, now - lastAudioNow)) : 16.67;
+    var rawDt = lastAudioNow ? Math.max(0, now - lastAudioNow) : 16.67;
+    var dt = Math.min(120, Math.max(1, rawDt));
+    var spinDt = Math.min(250, rawDt);
     lastAudioNow = now;
     if (activeAudio && !quiet()) {
-      platterDeg = (platterDeg + (dt / 1000) * 200 * (0.86 + bass * 0.32)) % 3600;
+      platterDeg = (platterDeg + (spinDt / 1000) * 200 * (0.86 + bass * 0.32)) % 3600;
     }
+    // v3.15.40: peluruhan & serangan berbasis waktu (dt), bukan per-frame.
+    // Pada 120Hz tidak 2x terlalu cepat, pada 30Hz / WebView hemat daya tidak
+    // 2-4x lebih lambat; mid & high ikut diperiksa sebelum dinyatakan hening.
+    var step = dt / 16.67;
     if (activeAudio && reactive && analyser && freqData) {
       analyser.getByteFrequencyData(freqData);
       var n = freqData.length;
@@ -279,34 +298,44 @@
         else if (k < 28) mSum += v;
         else hSum += v;
       }
-      bass += (bSum / 6 - bass) * 0.35;
-      mid += (mSum / 22 - mid) * 0.3;
-      high += (hSum / Math.max(1, n - 28) - high) * 0.3;
+      var aBass = 1 - Math.pow(0.65, step);
+      var aMid = 1 - Math.pow(0.70, step);
+      var aLvl = 1 - Math.pow(0.58, step);
+      bass += (bSum / 6 - bass) * aBass;
+      mid += (mSum / 22 - mid) * aMid;
+      high += (hSum / Math.max(1, n - 28) - high) * aMid;
       for (var s = 0; s < 16; s++) {
         var bin = Math.min(n - 1, Math.floor(Math.pow(s / 15, 1.55) * (n * 0.78)));
         var target = clamp((freqData[bin] / 255) * 1.15, 0.04, 1);
-        levels[s] += (target - levels[s]) * 0.42;
+        levels[s] += (target - levels[s]) * aLvl;
       }
     } else if (activeAudio) {
       // Fallback lembut bila Web Audio tidak tersedia.
       var beat = (Math.sin(now * 0.0052) + 1) * 0.5;
-      bass += (0.25 + beat * 0.3 - bass) * 0.2;
-      mid += (0.2 + (1 - beat) * 0.25 - mid) * 0.2;
-      high *= 0.9;
+      var aFb = 1 - Math.pow(0.80, step);
+      bass += (0.25 + beat * 0.3 - bass) * aFb;
+      mid += (0.2 + (1 - beat) * 0.25 - mid) * aFb;
+      high *= Math.pow(0.9, step);
+      var aWave = 1 - Math.pow(0.75, step);
       for (var f = 0; f < 16; f++) {
         var wave = 0.18 + 0.22 * (Math.sin(now * 0.006 + f * 0.7) + 1) * 0.5;
-        levels[f] += (wave - levels[f]) * 0.25;
+        levels[f] += (wave - levels[f]) * aWave;
       }
     } else {
-      bass *= 0.86; mid *= 0.86; high *= 0.86;
-      var settled = bass < 0.008;
+      // Peluruhan eksponensial berbasis waktu (elapsedMs): konsisten di 30/60/120Hz
+      // maupun saat CPU sibuk, untuk ketiga kanal FFT maupun 16 bar spektrum.
+      var dFft = Math.pow(0.86, step);
+      var dLvl = Math.pow(0.82, step);
+      bass *= dFft; mid *= dFft; high *= dFft;
+      var settled = bass < 0.008 && mid < 0.008 && high < 0.008;
       for (var d = 0; d < 16; d++) {
-        levels[d] *= 0.82;
+        levels[d] *= dLvl;
         if (levels[d] < 0.01) levels[d] = 0; else settled = false;
       }
       if (settled) {
         bass = mid = high = 0;
         paintAudio(true);
+        lastAudioNow = 0;
         return;
       }
     }
@@ -314,21 +343,26 @@
     audioRaf = requestAnimationFrame(spectrumTick);
   }
 
+  function setBodyVar(name, value) {
+    if (body.style.getPropertyValue(name) !== value) body.style.setProperty(name, value);
+  }
+
   function paintAudio(finalZero) {
     var visual = quiet() ? 0 : 1;
     var zero = finalZero || quiet();
-    body.style.setProperty('--room-bass', (zero ? 0 : bass * visual).toFixed(3));
-    body.style.setProperty('--room-mid', (zero ? 0 : mid * visual).toFixed(3));
-    body.style.setProperty('--room-high', (zero ? 0 : high * visual).toFixed(3));
+    setBodyVar('--room-bass', (zero ? 0 : bass * visual).toFixed(3));
+    setBodyVar('--room-mid', (zero ? 0 : mid * visual).toFixed(3));
+    setBodyVar('--room-high', (zero ? 0 : high * visual).toFixed(3));
+    spectralMoteEnergy = zero ? 0 : clamp(bass * 0.52 + mid * 0.34 + high * 0.24, 0, 1);
     // Tiga kanal EQ (rendah / tengah / tinggi) dari bin FFT nyata untuk bar EQ
     // di chip hero, figur Act 2, dan kartu Act 3. Bernilai 0 saat hening sehingga
     // CSS menampilkan ketinggian istirahat yang tenang, bukan denyut GIF.
     var eqA = zero ? 0 : clamp((bass * 0.85 + levels[1] * 0.45) * 1.25, 0, 1);
     var eqB = zero ? 0 : clamp((mid * 0.85 + levels[6] * 0.45) * 1.25, 0, 1);
     var eqC = zero ? 0 : clamp((high * 1.05 + levels[11] * 0.5) * 1.25, 0, 1);
-    body.style.setProperty('--room-eq-a', eqA.toFixed(3));
-    body.style.setProperty('--room-eq-b', eqB.toFixed(3));
-    body.style.setProperty('--room-eq-c', eqC.toFixed(3));
+    setBodyVar('--room-eq-a', eqA.toFixed(3));
+    setBodyVar('--room-eq-b', eqB.toFixed(3));
+    setBodyVar('--room-eq-c', eqC.toFixed(3));
     if (!quiet()) {
       var spin = platterDeg.toFixed(2) + 'deg';
       if (spin !== lastSpinWritten) {
@@ -341,7 +375,8 @@
     }
     for (var s = 0; s < spectrumBars.length; s++) {
       var lv = zero ? 0.06 : Math.max(0.06, levels[s % levels.length]);
-      spectrumBars[s].style.transform = 'scaleY(' + lv.toFixed(3) + ')';
+      var tr = 'scaleY(' + lv.toFixed(3) + ')';
+      if (spectrumBars[s].style.transform !== tr) spectrumBars[s].style.transform = tr;
     }
   }
 
@@ -597,6 +632,7 @@
         bass: Number(bass.toFixed(3)),
         mid: Number(mid.toFixed(3)),
         high: Number(high.toFixed(3)),
+        spectralMoteEnergy: Number(spectralMoteEnergy.toFixed(3)),
         platterDeg: Number(platterDeg.toFixed(2)),
         motes: motes.length,
         animating: running && !quiet(),

@@ -10,8 +10,8 @@
 <meta name="robots" content="index, follow">
 <meta name="description" content="Pengalaman scroll rikimusicfy: piringan berputar, jarum turun, dan halaman yang bergerak mengikuti lagu. Cari lagu, lirik tersinkron, chart, dan pustaka offline.">
 <link rel="icon" type="image/svg+xml" href="assets/rikimusicfy.svg">
-<link rel="stylesheet" href="scrollcraft.css?v=20261211a">
-<link rel="stylesheet" href="theme.css?v=20261211a">
+<link rel="stylesheet" href="scrollcraft.css?v=20261212a">
+<link rel="stylesheet" href="theme.css?v=20261212a">
 </head>
 <body>
 
@@ -45,8 +45,9 @@
       <div class="hero__disc" aria-hidden="true"></div>
       <!-- Cue memiliki opacity+transform elemen ini; bidang paralaks pointer/gulir
            memakai properti individual `translate` di theme.css agar tidak saling
-           menimpa `style.transform`. Tahan penuh sampai unpin bersama Beat 2. -->
-      <div class="hero__chip" data-sc-cue="0.45 1.04 0.16 0.01" aria-hidden="true">
+           menimpa `style.transform`. experience.js melarutkan chip lebih awal
+           saat unpin (--exp-chip-unpin) agar tidak pernah menyentuh site-bar. -->
+      <div class="hero__chip" data-sc-cue="0.46 1 0.08 0" aria-hidden="true">
         <span class="hero__chip-disc"><i></i></span>
         <span class="hero__chip-copy">
           <span class="hero__chip-state">SEDANG BERPUTAR</span>
@@ -56,7 +57,7 @@
       </div>
       <div class="sc-scrim sc-scrim--lead" aria-hidden="true"></div>
 
-      <div class="sc-copy sc-copy--lead hero__copy" data-sc-cue="0 0.42 0 0.22" data-sc-rise="-1.1">
+      <div class="sc-copy sc-copy--lead hero__copy" data-sc-cue="0 0.42 0 0.08" data-sc-rise="-1.1">
         <p class="sc-label hero__eyebrow">RUANG UNTUK MUSIKMU</p>
         <h1 class="sc-display sc-display--xl">Tekan putar. Temukan rasa.</h1>
         <p class="sc-lede hero__lede">Lagu favorit, lirik yang dekat, dan cerita yang terus berputar.</p>
@@ -64,12 +65,15 @@
         <span class="hero__groove" aria-hidden="true"><i></i></span>
       </div>
 
-      <!-- to=1.04 + rOut=0.01 menaruh ramp keluar di p=1.0338 (di luar p yang di-clamp 0..1),
-           sehingga Beat 2 tetap tampil sampai panggung lepas pin dan terpotong bersih oleh
-           overflow:clip milik .sc-stage — bukan menghilang lebih awal dan menyisakan ruang gelap kosong. -->
-      <div class="sc-copy sc-copy--lead hero__copy hero__beat2" data-sc-cue="0.42 1.04 0.13 0.01" data-sc-rise="1.1">
+      <!-- Typographic cut (devices.md): Beat 1 keluar cepat 0.3864..0.42, Beat 2 masuk
+           0.41..0.4395 — irisan 1-frame tanpa hantu teks & tanpa double-exposure.
+           rOut=0 menahan Beat 2 penuh sampai p=1; saat panggung lepas pin,
+           experience.js melarutkannya (--exp-hero-unpin) sambil mengangkatnya
+           ke atas secara halus SEBELUM menyentuh site-bar, bersamaan dengan
+           masuknya Act 2 (--exp-handoff). -->
+      <div class="sc-copy sc-copy--lead hero__copy hero__beat2" data-sc-cue="0.41 1 0.05 0" data-sc-rise="1.1">
         <p class="sc-label hero__eyebrow">SATU PUTARAN · EMPAT RITME</p>
-        <h2 class="sc-display sc-display--lg" data-sc-cue="0.43 1.04 0.14 0.01" data-sc-kinetic="lines">Dari lirik dekat sampai pustaka offline.</h2>
+        <h2 class="sc-display sc-display--lg" data-sc-cue="0.415 1 0.05 0" data-sc-kinetic="lines">Dari lirik dekat sampai pustaka offline.</h2>
         <p class="sc-lede hero__lede">Setiap sisi bergerak mengikuti guliran tanganmu, atau seret bilah putar di bawah untuk melompat ke babak mana pun.</p>
         <span class="hero__groove" aria-hidden="true"><i></i></span>
       </div>
@@ -198,11 +202,12 @@
               width="960" height="540" role="img"
               aria-label="Animasi piringan hitam berputar, jarum turun, dan gelombang suara tersusun mengikuti posisi scroll"></canvas>
       <div class="sc-scrim sc-scrim--band" aria-hidden="true"></div>
-      <!-- Sembunyi selama slide masuk (p=0), menyapa cepat setelah lock
-           (inEnd ≈ 0.0988) di zona aman di atas transport, lalu TAHAN 1 sampai
-           unpin (outStart = 1.0296 > 1) dan terpotong bersih oleh opaque stage
-           Act 5 — tanpa ekor panggung gelap kosong seperti pada cue to=1 lama. -->
-      <div class="sc-copy sc-copy--trail peak__copy" data-sc-cue="0 1.04 0.095 0.01">
+      <!-- Sembunyi selama slide masuk (p=0), menyapa cepat setelah lock (0..0.10),
+           tahan penuh 0.10..0.965, lalu tutup bersih 0.965..1.0 SEBELUM lepas pin
+           (devices.md: hanya babak terakhir yang boleh hold). Piringan frame 32
+           dengan busur emas penuh + stamp FRAME 32/32 tetap tampil sebagai
+           ground resolusi sampai stage opaque Act 5 menutupinya dari bawah. -->
+      <div class="sc-copy sc-copy--trail peak__copy" data-sc-cue="0 1 0.10 0.035">
         <p class="sc-label">JARUM TURUN</p>
         <h2 class="sc-display sc-display--lg">Scroll jadi tempo.</h2>
         <p class="sc-body">Tiap langkah menggerakkan piringan dan menyusun gelombang. Bilah di bawah ini benar-benar bisa digeser: tarik untuk loncat ke bagian mana pun dari halaman.</p>
@@ -242,6 +247,10 @@
 
 </main>
 
+<!-- Bottom chrome scrim (mobile, babak 1-3): saudara copy (bukan ::before),
+     memudarkan konten flow yang lewat di belakang pil transport fixed. -->
+<div class="chrome-fade" id="chromeFade" aria-hidden="true"></div>
+
 <!-- SIGNATURE MOVE: a real transport bar. The page is the track: the playhead
      follows scroll, dragging scrubs the page, cue pins drop the needle onto
      any act, and "play" walks the whole timeline. -->
@@ -278,8 +287,8 @@
   <a class="transport__link" href="https://rikimusicfy.vercel.app/">Buka pemutar</a>
 </div>
 
-<script src="scrollcraft.js?v=20261211a"></script>
-<script src="experience.js?v=20261211a"></script>
-<script src="room-living.js?v=20261211a"></script>
+<script src="scrollcraft.js?v=20261212a"></script>
+<script src="experience.js?v=20261212a"></script>
+<script src="room-living.js?v=20261212a"></script>
 </body>
 </html>

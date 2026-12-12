@@ -398,7 +398,9 @@
   let bands = [];
   let bandRaf = 0;
   let bandLast = 0;
-  let bandVelo = 0;
+let bandVelo = 0;
+  let lastBandKickVelo = 0;
+  let lastFrameNow = 0;
   let bandLastScroll = 0;
   let bandObserver = null;
 
@@ -473,12 +475,20 @@
 
   function bandTick(now) {
     bandRaf = 0;
-    const dtMs = bandLast ? Math.min(64, now - bandLast) : 16.67;
+    const dtMs = bandLast ? Math.min(120, now - bandLast) : 16.67;
     bandLast = now;
     const dt = dtMs / 16.67;
 
     bandVelo *= Math.pow(0.88, dt);
     if (Math.abs(bandVelo) < 0.05) bandVelo = 0;
+    // v3.15.40: bandTick berjalan terus saat pita terlihat, sedangkan frame()
+    // boleh tidur. Bangunkan frame() hanya saat bandVelo masih berubah nyata
+    // atau baru mencapai nol — agar momentum (--ra-flow/--ra-lean) tidak pernah
+    // membeku di nilai non-nol dan rAF tetap tidur saat pita diam.
+    if (Math.abs(bandVelo - lastBandKickVelo) >= 0.05 || (bandVelo === 0 && lastBandKickVelo !== 0)) {
+      lastBandKickVelo = bandVelo;
+      kick();
+    }
 
     const reduced = reduceQuery.matches;
     let anyVisible = false;
@@ -594,6 +604,8 @@
         li.textContent = text;
         traceListEl.appendChild(li);
       });
+      traceListEl.scrollLeft = 0;
+      syncTraceRail();
     }
 
     if (!contactCtaEl || !baseWaUrl) return;
@@ -631,6 +643,24 @@
     if (contactCtaNoteEl) contactCtaNoteEl.textContent = note || baseCtaNote;
   }
 
+  // v3.15.40: rel chip jejak kunjungan selalu satu baris dengan tinggi tetap
+  // (59px border-box + 12px margin = 71px). Saat chip melebihi lebar kartu Basecamp,
+  // rel bisa digulir horizontal (sentuh, trackpad, Shift+roda, atau panah
+  // keyboard lewat tabindex=0) dengan petunjuk pudar di tepi kanan — tanpa
+  // pernah mengubah tinggi dokumen saat pendakian atau klik filter.
+  function syncTraceRail() {
+    if (!traceListEl || !traceListEl.isConnected) return;
+    const scrollable = traceListEl.scrollWidth > traceListEl.clientWidth + 2;
+    const atEnd = !scrollable || traceListEl.scrollLeft + traceListEl.clientWidth >= traceListEl.scrollWidth - 2;
+    traceListEl.classList.toggle("is-scrollable", scrollable);
+    traceListEl.classList.toggle("is-at-end", atEnd);
+    if (scrollable) {
+      if (traceListEl.getAttribute("tabindex") !== "0") traceListEl.setAttribute("tabindex", "0");
+    } else if (traceListEl.hasAttribute("tabindex")) {
+      traceListEl.removeAttribute("tabindex");
+    }
+  }
+
   function setupVisitorTrace() {
     if (!traceBoxEl && summitCard) {
       const ridge = summitCard.querySelector(".cs-ridge");
@@ -645,6 +675,7 @@
         traceListEl = document.createElement("ul");
         traceListEl.className = "cs-trace-list";
         traceListEl.setAttribute("aria-label", "Ringkasan interaksi kamu selama menjelajah portfolio");
+        traceListEl.addEventListener("scroll", syncTraceRail, { passive: true });
         traceBoxEl.append(label, traceListEl);
         summitCard.insertBefore(traceBoxEl, anchor || null);
       }
@@ -948,8 +979,12 @@
       box.classList.remove("is-spectrum");
       box.style.setProperty("--md-level", "0");
       eqBars.forEach((bar) => bar.style.removeProperty("transform"));
-      if (musicProjectCard) musicProjectCard.classList.remove("is-sounding");
-      if (musicProjectEq) musicProjectEq.style.setProperty("--ra-md-level", "0");
+      if (musicProjectCard) {
+        musicProjectCard.classList.remove("is-sounding");
+        musicProjectCard.style.setProperty("--ra-md-level", "0");
+        musicProjectCard.style.setProperty("--ra-bass-level", "0");
+        musicProjectCard.style.setProperty("--ra-treble-level", "0");
+      }
       musicProjectBars.forEach((bar) => bar.style.removeProperty("transform"));
     };
 
@@ -966,6 +1001,16 @@
       return out;
     };
 
+    const averageBins = (start, end) => {
+      let total = 0;
+      let count = 0;
+      for (let index = start; index < end && index < freqData.length; index += 1) {
+        total += freqData[index];
+        count += 1;
+      }
+      return count ? total / count / 255 : 0;
+    };
+
     const paintSpectrum = () => {
       spectrumRaf = 0;
       if (!analyser || !freqData || audio.paused || audio.ended || reduceQuery.matches || document.hidden) {
@@ -973,6 +1018,10 @@
         return;
       }
       analyser.getByteFrequencyData(freqData);
+      // Kanal rendah, tengah, dan tinggi mengikuti rentang yang sama dengan
+      // ruang dengar /experience/, tanpa loop analyser tambahan.
+      const bassLevel = averageBins(0, 6);
+      const trebleLevel = averageBins(28, freqData.length);
       const heights = bandHeights(eqBars.length);
       let sum = 0;
       eqBars.forEach((bar, index) => {
@@ -983,7 +1032,9 @@
       box.style.setProperty("--md-level", avg.toFixed(3));
       if (musicProjectCard && musicProjectEq && musicProjectBars.length) {
         musicProjectCard.classList.add("is-sounding");
-        musicProjectEq.style.setProperty("--ra-md-level", avg.toFixed(3));
+        musicProjectCard.style.setProperty("--ra-md-level", avg.toFixed(3));
+        musicProjectCard.style.setProperty("--ra-bass-level", bassLevel.toFixed(3));
+        musicProjectCard.style.setProperty("--ra-treble-level", trebleLevel.toFixed(3));
         const cardHeights = bandHeights(musicProjectBars.length);
         musicProjectBars.forEach((bar, index) => {
           bar.style.transform = `scaleY(${cardHeights[index].height.toFixed(3)})`;
@@ -1072,6 +1123,12 @@
         userPlayedDemo = true;
         syncVisitorTrace();
         audio.dataset.minta = "1";
+        // v3.15.40: buat & resume AudioContext sinkron di dalam gestur klik
+        // (seperti tryPlayAudio di room-living.js). Menunggu event `play` yang
+        // asinkron membuat iOS Safari / WebView mobile membiarkan konteks
+        // suspended sehingga spektrum kartu membaca 0 walau audio berbunyi.
+        // startSpectrum() idempoten (dijaga spectrumRaf) saat `play` menyusul.
+        startSpectrum();
         putar();
       } else {
         audio.dataset.minta = "0";
@@ -1285,18 +1342,31 @@
     });
   }
 
-  function paintAscent() {
+  function paintAscent(dt = 1) {
     if (!ascentSection || !ascentStage) return;
     const settled = reduceQuery.matches || !root.classList.contains("sc-ready");
     const summit = peaks.length ? peaks[peaks.length - 1].target : 2023;
+    const vh = window.innerHeight || 1;
+    const aRect = ascentSection.getBoundingClientRect();
     let p = 1;
     if (!settled) {
       const raw = parseFloat(ascentSection.style.getPropertyValue("--sc-p"));
       p = Number.isFinite(raw) ? clamp(raw, 0, 1) : 0;
+      // v3.15.40: --sc-p ditulis engine dengan toFixed(4); di ujung pin (mis.
+      // 0.9997) Math.round(p * 2023) sempat berhenti di 2.022 mdpl / Toro Ngkilo
+      // Koloi. Begitu perjalanan pin selesai, kunci tepat ke puncak 2.023 mdpl.
+      if (p >= 0.9995 || (p > 0.98 && aRect.bottom <= vh + 1)) p = 1;
     }
     ascentP = p;
     const alt = settled ? summit : Math.round(p * summit);
     ascentAlt = alt;
+
+    // Kontrol rel tidak boleh menjadi perangkap fokus/klik tak terlihat setelah
+    // cue-nya menutup di ujung pin atau saat babak sudah meninggalkan viewport.
+    if (ascentRail) {
+      const railTab = (!settled && (p >= 0.995 || aRect.bottom < 0 || aRect.top > vh)) ? "-1" : "0";
+      if (ascentRail.getAttribute("tabindex") !== railTab) ascentRail.setAttribute("tabindex", railTab);
+    }
 
     ascentStage.style.setProperty("--ra-ascent-p", p.toFixed(4));
 
@@ -1305,7 +1375,9 @@
     // gulir nyata (bandVelo) lalu meluruh halus begitu pembaca berhenti.
     ascentDawn = settled ? 1 : smooth(clamp((p - 0.48) / 0.44, 0, 1));
     const rawGust = settled ? 0 : clamp(Math.abs(bandVelo) / 26, 0, 1);
-    ascentGust = rawGust > ascentGust ? rawGust : ascentGust * 0.86;
+    // v3.15.40: serangan instan, peluruhan berbasis dt, dan monoton (tanpa
+    // osilasi 1 <-> 0.86 ketika rawGust == 1 pada kode lama `rawGust > ascentGust`).
+    ascentGust = Math.max(rawGust, ascentGust * Math.pow(0.86, dt));
     if (ascentGust < 0.005) ascentGust = 0;
     ascentStage.style.setProperty("--ra-dawn", ascentDawn.toFixed(4));
     ascentStage.style.setProperty("--ra-gust", ascentGust.toFixed(3));
@@ -1316,8 +1388,6 @@
     // lama membuat pil menutupi angka 0 mdpl dan cincin back-top berdesakan
     // dengan Basecamp. Saat keluar, tunggu ekor panggung melewati 84vh agar
     // rail dan footer "5 PUNCAK · 2.023 MDPL" tetap bersih.
-    const vh = window.innerHeight || 1;
-    const aRect = ascentSection.getBoundingClientRect();
     const inAscent = !settled && aRect.top <= vh * 0.78 && aRect.bottom >= vh * 0.84;
     if (document.body.classList.contains("is-in-ascent") !== inAscent) {
       document.body.classList.toggle("is-in-ascent", inAscent);
@@ -1661,12 +1731,16 @@
   }
 
   /* --------------------------------------------------------- momentum -- */
-  function paintFlow() {
+  function paintFlow(dt = 1) {
     const still = reduceQuery.matches || !root.classList.contains("sc-ready") || document.hidden;
     const targetFlow = still ? 0 : clamp(Math.abs(bandVelo) / 55, 0, 1);
     const targetLean = still ? 0 : clamp(bandVelo / 55, -1, 1);
-    flowValue += (targetFlow - flowValue) * (targetFlow > flowValue ? 0.55 : 0.3);
-    leanValue += (targetLean - leanValue) * (Math.abs(targetLean) > Math.abs(leanValue) ? 0.5 : 0.28);
+    // v3.15.40: peluruhan momentum berbasis waktu (dt) agar settle konsisten
+    // (~1.1s) di 30Hz, 60Hz, 120Hz maupun perangkat/render yang sibuk.
+    const aFlow = 1 - Math.pow(targetFlow > flowValue ? 0.45 : 0.70, dt);
+    const aLean = 1 - Math.pow(Math.abs(targetLean) > Math.abs(leanValue) ? 0.50 : 0.72, dt);
+    flowValue += (targetFlow - flowValue) * aFlow;
+    leanValue += (targetLean - leanValue) * aLean;
     if (flowValue < 0.004) flowValue = 0;
     if (Math.abs(leanValue) < 0.004) leanValue = 0;
     if (flowValue === 0 && leanValue === 0) {
@@ -2003,7 +2077,7 @@
     ascentRail = ascentSection ? ascentSection.querySelector("#ascent-rail") : null;
 
     chromeHeader = document.querySelector(".site-header");
-    chromeHeads = Array.from(document.querySelectorAll("main [data-sc-kinetic][data-sc-cue], main .ascent__hud[data-sc-cue], main .ascent__controls[data-sc-cue], main .ascent__lede[data-sc-cue]"));
+    chromeHeads = Array.from(document.querySelectorAll("main [data-sc-kinetic][data-sc-cue], main .ascent__hud[data-sc-cue], main .ascent__controls[data-sc-cue], main .ascent__lede[data-sc-cue], main .ascent__route-wrap"));
 
     ridgeWrap = document.querySelector("#hiking .ridge-wrap");
     ridgeLine = ridgeWrap ? ridgeWrap.querySelector(".ridge-line") : null;
@@ -2466,10 +2540,24 @@
   }
 
   /* ------------------------------------------------------------- chrome -- */
+  function restoreChromeOpacity(el) {
+    el.classList.remove("is-under-chrome");
+    el.style.removeProperty("--ra-chrome-o");
+    if (el.dataset.raChromeWritten !== undefined) {
+      // Pulihkan hanya bila inline opacity masih tulisan kita. Bila engine sudah
+      // menulis nilai baru sesudahnya, biarkan nilai engine yang berlaku.
+      if (el.style.opacity === el.dataset.raChromeWritten) {
+        el.style.opacity = el.dataset.raChromeBase || "";
+      }
+      delete el.dataset.raChromeWritten;
+      delete el.dataset.raChromeBase;
+    }
+  }
+
   function paintChrome() {
     if (!chromeHeads.length) return;
     if (reduceQuery.matches || !root.classList.contains("sc-ready") || !chromeHeader) {
-      chromeHeads.forEach((el) => el.classList.remove("is-under-chrome"));
+      chromeHeads.forEach(restoreChromeOpacity);
       return;
     }
     const headerRect = chromeHeader.getBoundingClientRect();
@@ -2478,19 +2566,67 @@
     if (headerH > 0 && root.style.getPropertyValue("--ra-header-h") !== headerH + "px") {
       root.style.setProperty("--ra-header-h", headerH + "px");
     }
+    const vh = window.innerHeight || 1;
     chromeHeads.forEach((el) => {
+      // v3.15.40: judul kinetik (.sc-is-split) dikunci `opacity: 1 !important`
+      // oleh scrollcraft.css agar per-karakter .sc-split__i yang memudar.
+      // Menulis el.style.opacity pada judul terpecah tidak berpengaruh sama
+      // sekali (judul tetap 1 lalu terpotong keras di bawah sticky header).
+      // Untuk judul terpecah, terapkan faktor header sebagai opasitas grup
+      // lewat --ra-chrome-o (lihat scrollcraft-page.css) tanpa menyentuh
+      // inline opacity milik engine maupun unit .sc-split__i.
+      const split = el.hasAttribute("data-sc-kinetic") || el.classList.contains("sc-is-split");
       const rect = el.getBoundingClientRect();
-      // Abaikan judul yang belum masuk layar agar tidak mengubah state awal.
-      if (rect.top > (window.innerHeight || 1)) {
-        el.classList.remove("is-under-chrome");
+      if (split) {
+        if (el.dataset.raChromeWritten !== undefined) {
+          // Bersihkan sisa tulisan lama bila ada tanpa menimpa tulisan engine.
+          if (el.style.opacity === el.dataset.raChromeWritten) {
+            el.style.opacity = el.dataset.raChromeBase || "";
+          }
+          delete el.dataset.raChromeWritten;
+          delete el.dataset.raChromeBase;
+        }
+        const o = rect.top > vh ? 1 : clamp((rect.top - headerBottom) / 26, 0, 1);
+        if (o < 1) {
+          const nextO = o.toFixed(3);
+          if (el.style.getPropertyValue("--ra-chrome-o") !== nextO) {
+            el.style.setProperty("--ra-chrome-o", nextO);
+          }
+          if (!el.classList.contains("is-under-chrome")) el.classList.add("is-under-chrome");
+        } else if (el.classList.contains("is-under-chrome") || el.style.getPropertyValue("--ra-chrome-o")) {
+          el.classList.remove("is-under-chrome");
+          el.style.removeProperty("--ra-chrome-o");
+        }
+        return;
+      }
+
+      // Cue non-terpecah (HUD, kontrol, lede #ascent, pita rute): kalikan
+      // opasitas cue engine dengan faktor kedekatan header, JANGAN menimpanya
+      // dengan !important. Aturan !important lama menghidupkan kembali
+      // HUD/kontrol #ascent yang sudah ditutup engine (opacity:0) saat unpin
+      // mendekati header (0 -> 0.70 -> 0). Basis cue dibaca dari inline style
+      // engine; tulisan kita sendiri dilacak agar frame idle tidak mengalikan
+      // hasil perkalian sebelumnya.
+      el.style.removeProperty("--ra-chrome-o");
+      const inlineOp = el.style.opacity;
+      if (inlineOp !== el.dataset.raChromeWritten) {
+        el.dataset.raChromeBase = inlineOp;
+      }
+      const rawBase = el.dataset.raChromeBase;
+      const parsedBase = parseFloat(rawBase);
+      const baseOp = Number.isFinite(parsedBase) ? parsedBase : 1;
+      if (rect.top > vh || baseOp <= 0.001) {
+        restoreChromeOpacity(el);
         return;
       }
       const o = clamp((rect.top - headerBottom) / 26, 0, 1);
       if (o < 1) {
-        el.style.setProperty("--ra-chrome-o", o.toFixed(3));
+        const next = (baseOp * o).toFixed(3);
         el.classList.add("is-under-chrome");
+        el.style.opacity = next;
+        el.dataset.raChromeWritten = next;
       } else {
-        el.classList.remove("is-under-chrome");
+        restoreChromeOpacity(el);
       }
     });
   }
@@ -2638,8 +2774,8 @@
     if (ascentGust > 0.02) s += "|g" + ascentGust.toFixed(2);
     // Lanjutkan loop sampai kecepatan benar-benar 0 walau pita di luar layar,
     // supaya tidak ada sisa kecepatan basi saat pengguna mulai menggulir lagi.
-    if (bandVelo !== 0) s += "|v" + bandVelo.toFixed(1);
-    s += `|f${flowValue.toFixed(2)}:${leanValue.toFixed(2)}:${selectedPeakIdx}:${previewPeakIdx}`;
+    if (bandVelo !== 0) s += "|v" + bandVelo.toFixed(2);
+    s += `|f${flowValue.toFixed(3)}:${leanValue.toFixed(3)}:${selectedPeakIdx}:${previewPeakIdx}`;
     return s;
   }
 
@@ -2648,31 +2784,42 @@
     if (vw > 0) root.style.setProperty("--ra-vw", vw + "px");
   }
 
-  function frame() {
+  function frame(now) {
     raf = 0;
+    const dtMs = lastFrameNow && typeof now === "number" ? Math.min(120, Math.max(1, now - lastFrameNow)) : 16.67;
+    lastFrameNow = typeof now === "number" ? now : 0;
+    const dt = dtMs / 16.67;
+    // v3.15.40: sampel signature SEBELUM dan SESUDAH paint. Jika --sc-p / status
+    // berubah di tengah frame (mis. layout engine atau seek sinkron), loop
+    // diteruskan minimal satu frame lagi agar nilai akhir tidak pernah tertelan.
+    const beforeSig = signature();
     // Saat kedua pita berada di luar layar, bandTick berhenti; tetap luruhkan
     // bandVelo di sini agar embusan #ascent tidak membaca kecepatan basi.
     if (!bandRaf && bandVelo !== 0) {
-      bandVelo *= 0.85;
+      bandVelo *= Math.pow(0.85, dt);
       if (Math.abs(bandVelo) < 0.05) bandVelo = 0;
     }
-    paintFlow();
+    paintFlow(dt);
     paintGround();
     paintTrail();
     paintPeaks();
-    paintAscent();
+    paintAscent(dt);
     paintDepth();
     paintChrome();
     syncNavGlider();
     const sig = signature();
-    idleFrames = sig === lastSignature ? idleFrames + 1 : 0;
+    const unchanged = beforeSig === sig && sig === lastSignature;
+    idleFrames = unchanged ? idleFrames + 1 : 0;
     lastSignature = sig;
     if (idleFrames < 12 && !document.hidden) raf = requestAnimationFrame(frame);
   }
 
   function kick() {
     idleFrames = 0;
-    if (!raf) raf = requestAnimationFrame(frame);
+    if (!raf) {
+      lastFrameNow = 0;
+      raf = requestAnimationFrame(frame);
+    }
   }
 
   function refresh() {
@@ -2704,12 +2851,13 @@
       measureBands();
       sampleAscentPath();
       resizeSkyFx();
+      syncTraceRail();
       if (!pillAnim) moveFilterPill(false);
       if (!navGliderAnim) moveNavGlider(false);
       kick();
     });
-    window.addEventListener("load", () => { cardLayoutDirty = true; measureHeroGradient(); moveFilterPill(false); moveNavGlider(false); kick(); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { cardLayoutDirty = true; measureHeroGradient(); moveFilterPill(false); moveNavGlider(false); kick(); });
+    window.addEventListener("load", () => { cardLayoutDirty = true; measureHeroGradient(); syncTraceRail(); moveFilterPill(false); moveNavGlider(false); kick(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { cardLayoutDirty = true; measureHeroGradient(); syncTraceRail(); moveFilterPill(false); moveNavGlider(false); kick(); });
     window.addEventListener("portfolio:layout", refresh);
     window.addEventListener("altimeter:change", kick);
     reduceQuery.addEventListener("change", () => {

@@ -14,16 +14,120 @@
   const lanyardLabel = lanyard?.getAttribute("aria-label");
   let lanyardDispose = null;
   let lanyardObserver = null;
+  let lanyardIdleHandle = 0;
+  let lanyardMountTimer = 0;
+  let lanyardVisibilityObserver = null;
+  let lanyardNearViewport = true;
   let webglSupported;
+  let lanyardTier = "pending";
   if (lanyard) {
     lanyard.dataset.mounted = "1";
     lanyard.classList.add("is-static");
     lanyard.setAttribute("aria-label", "Kartu identitas Riki Aksa");
   }
 
+  function cancelScheduledLanyard() {
+    if (lanyardIdleHandle && "cancelIdleCallback" in window) window.cancelIdleCallback(lanyardIdleHandle);
+    if (lanyardMountTimer) clearTimeout(lanyardMountTimer);
+    lanyardIdleHandle = 0;
+    lanyardMountTimer = 0;
+  }
+
+  // v3.15.40: jangan kompilasi shader WebGL Three.js secara sinkron saat
+  // DOMContentLoaded — itu memblokir main thread (dan menahan splash/LCP)
+  // pada perangkat lemah. Poster statis front-v6.jpg sudah tampil sejak paint
+  // pertama; kanvas 3D dipasang saat browser idle (maks 900ms) lalu observer
+  // melepas .is-static begitu kanvas siap.
+  // v3.15.40: R3F di lanyard.js memakai frameloop="always" (60fps tanpa henti).
+  // Lepas renderer WebGL saat hero keluar viewport (poster statis front-v6.jpg
+  // yang sama tampil mulus), dan pasang kembali saat hero mendekat — menghemat
+  // baterai/GPU serta menjaga scroll babak Proyek -> Puncak tetap ringan.
+  function observeLanyardVisibility() {
+    if (!lanyard || lanyardVisibilityObserver || !("IntersectionObserver" in window)) return;
+    lanyardVisibilityObserver = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      lanyardNearViewport = !!(entry && entry.isIntersecting);
+      if (!lanyardNearViewport && lanyardDispose) {
+        cancelScheduledLanyard();
+        if (lanyardObserver) lanyardObserver.disconnect();
+        lanyardObserver = null;
+        lanyardDispose();
+        lanyardDispose = null;
+        lanyard.classList.add("is-static");
+        lanyard.setAttribute("aria-label", "Kartu identitas Riki Aksa");
+      } else if (lanyardNearViewport && !lanyardDispose && !motion.matches && !document.hidden) {
+        scheduleLanyard();
+      }
+    }, { rootMargin: "0px 0px" });
+    lanyardVisibilityObserver.observe(lanyard);
+  }
+
+  function scheduleLanyard() {
+    if (!lanyard || motion.matches || document.hidden || !lanyardNearViewport || lanyardDispose || lanyardIdleHandle || lanyardMountTimer) return;
+    if (webglSupported === false) return;
+    const start = () => {
+      lanyardIdleHandle = 0;
+      lanyardMountTimer = 0;
+      syncLanyard();
+    };
+    if ("requestIdleCallback" in window) {
+      lanyardIdleHandle = window.requestIdleCallback(start, { timeout: 900 });
+    } else {
+      lanyardMountTimer = window.setTimeout(start, 90);
+    }
+  }
+
+  // v3.15.40: WebGL2 saja tidak cukup. Pada rasterizer perangkat lunak
+  // (SwiftShader / llvmpipe / basic render) atau HP hemat daya / Data Saver,
+  // kompilasi shader PBR + simulasi kain Three.js memblokir main thread
+  // 1–7 detik tepat setelah first paint (terukur longtask 6.834 ms di live
+  // mobile headless) dan memboroskan baterai pada frameloop 60fps.
+  // Poster front-v6.jpg adalah render kartu yang sama: tampil tajam sejak
+  // paint pertama dengan tinggi kotak yang identik (nol CLS). WebGL interaktif
+  // tetap menyala di desktop pointer halus dengan GPU perangkat keras.
+  function detectLanyardWebGL() {
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn && conn.saveData) {
+      lanyardTier = "save-data";
+      return false;
+    }
+    let coarse = false;
+    try { coarse = window.matchMedia("(hover: none), (pointer: coarse)").matches; } catch (_) {}
+    const cores = Number(navigator.hardwareConcurrency) || 0;
+    const memory = Number(navigator.deviceMemory) || 0;
+    const narrow = window.matchMedia("(max-width: 820px)").matches;
+    if (coarse && (narrow || (cores > 0 && cores <= 4) || (memory > 0 && memory <= 4))) {
+      lanyardTier = "touch-static";
+      return false;
+    }
+    try {
+      const gl = document.createElement("canvas").getContext("webgl2");
+      if (!gl) {
+        lanyardTier = "no-webgl2";
+        return false;
+      }
+      let renderer = "";
+      try {
+        const ext = gl.getExtension("WEBGL_debug_renderer_info");
+        renderer = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER) || "");
+      } catch (_) {}
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer)) {
+        lanyardTier = "software-gl";
+        return false;
+      }
+      lanyardTier = "webgl";
+      return true;
+    } catch (_) {
+      lanyardTier = "no-webgl2";
+      return false;
+    }
+  }
+
   function syncLanyard() {
     if (!lanyard) return;
-    if (motion.matches || document.hidden) {
+    if (motion.matches || document.hidden || !lanyardNearViewport) {
+      cancelScheduledLanyard();
       if (lanyardObserver) lanyardObserver.disconnect();
       if (lanyardDispose) lanyardDispose();
       lanyardDispose = null;
@@ -33,11 +137,7 @@
     }
     if (!window.Lanyard3D || lanyardDispose) return;
     if (webglSupported === undefined) {
-      try {
-        const gl = document.createElement("canvas").getContext("webgl2");
-        webglSupported = !!gl;
-        if (gl) gl.getExtension("WEBGL_lose_context")?.loseContext();
-      } catch (_) { webglSupported = false; }
+      webglSupported = detectLanyardWebGL();
     }
     if (!webglSupported) return;
     try {
@@ -69,6 +169,15 @@
   }
 
   function unmount() {
+    cancelScheduledLanyard();
+    if (lanyardObserver) lanyardObserver.disconnect();
+    lanyardObserver = null;
+    if (lanyardDispose) lanyardDispose();
+    lanyardDispose = null;
+    if (lanyard) {
+      lanyard.classList.add("is-static");
+      lanyard.setAttribute("aria-label", "Kartu identitas Riki Aksa");
+    }
     if (craft) craft.destroy();
     craft = null;
     window.portfolioScroll = null;
@@ -76,7 +185,11 @@
 
   function mount() {
     unmount();
-    syncLanyard();
+    // Saat reduced-motion / tab hidden, syncLanyard memastikan renderer lama
+    // dilepas & poster statis aktif; selain itu mount 3D ditunda sampai idle.
+    observeLanyardVisibility();
+    if (motion.matches || document.hidden) syncLanyard();
+    else scheduleLanyard();
     if (motion.matches || document.hidden || !window.ScrollCraft) {
       settle();
       return;
@@ -140,8 +253,15 @@
     settle();
     cancelAnimationFrame(layoutFrame);
     unmount();
+    if (lanyardVisibilityObserver) lanyardVisibilityObserver.disconnect();
+    lanyardVisibilityObserver = null;
   });
-  window.addEventListener("pageshow", event => { if (event.persisted) mount(); });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) {
+      if (lanyard && !lanyardVisibilityObserver) observeLanyardVisibility();
+      mount();
+    }
+  });
   // Image/font loading and filtering can change act positions after first paint.
   document.querySelectorAll("main img").forEach(image => {
     if (!image.complete) image.addEventListener("load", refreshLayout, { once: true });
@@ -153,11 +273,15 @@
     getState: () => ({
       reduced: motion.matches,
       instances: window.ScrollCraft?.instances.length || 0,
-      animations: animations.size
+      animations: animations.size,
+      lanyardMounted: !!lanyardDispose,
+      lanyardPending: !!(lanyardIdleHandle || lanyardMountTimer),
+      lanyardNearViewport,
+      lanyardTier
     })
   };
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", syncLanyard, { once: true });
-  } else syncLanyard();
+    document.addEventListener("DOMContentLoaded", scheduleLanyard, { once: true });
+  } else scheduleLanyard();
   mount();
 })();

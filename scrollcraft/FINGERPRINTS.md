@@ -72,6 +72,36 @@ as a constraint, so writing them down is the whole point.
   angle on pause) + FFT-channel room EQ (`--room-eq-a/b/c`, treble `--room-high`)
   with calm-at-rest muted state (no idle GIF loops), and signed scratch-RPM
   readout (`GOSOK ±N`) with `--scratch-bend` halo twist on Act 4.
+- **`web` & `/experience/` (mid resonance 2026-12-11 · v3.15.39)**: previously
+  computed FFT mid energy (`--room-mid`) now drives zero-based gold resonance on
+  the hero chip, Act 2 meter, and Act 4 frame meter. In `web`, average project
+  demo energy (`--ra-md-level`) is inherited by the whole MusicfyRik card so the
+  thumbnail rim and EQ badge respond and both reset to exact zero on pause.
+  Neither claims a new grammar, pin, or signature move.
+- **`web` & `/experience/` (spectral room 2026-12-12 · v3.15.40)**: the existing
+  mote canvas now consumes the same bass/mid/treble FFT channels as the room EQ
+  (radius/lift, warm alpha, shimmer), and the portfolio demo card splits low and
+  high bins for its thumbnail halo and EQ rim. All values are zero-based and no
+  new grammar, pin, loop, or signature move is claimed.
+- **`web` & `/experience/` (seam & zero-CLS polish 2026-12-12 · v3.15.40)**:
+  closed-cue seam contract (`to <= 1` everywhere; unpin continuity carried by
+  opaque stage grounds + `--exp-*-unpin`/`--exp-handoff` planes instead of
+  `to=1.04` copy holds), lifetime-mapped 32-frame sequence with entry pre-roll
+  and decoded-frame anti-blank fallback (`data-sc-verify-hold` on resolved exit),
+  under-chrome group dissolve for `.sc-is-split` headings (`--ra-chrome-o`
+  multiplying engine-owned per-character reveals without `!important` HUD
+  resurrection), and a fixed-height Basecamp visitor-trace slot (`.cs-trace`,
+  59px + 12px margin) with an empty-state placeholder and single-row
+  keyboard-scrollable chip rail so scroll-recorded milestones cause zero CLS.
+  Also claims true 33⅓ rpm (`200°/s` from `dt`) angle-holding platters on Home
+  and `/experience/` plus a `lite`-safe mini-player contract (decorative layers
+  only may hide; structural player containers never collapse). Also claims
+  capability-tiered 3D hero (`detectLanyardWebGL`: software-GL / Data Saver /
+  coarse-pointer phones keep the zero-CLS static poster; hardware fine-pointer
+  desktops mount on idle and dispose offscreen). Polish iteration
+  only: **0/6 fingerprint dimensions changed** on either row; neither grammar,
+  nav, hero device, act shape, close pattern, nor signature move is reused by a
+  new page.
 
 ---
 

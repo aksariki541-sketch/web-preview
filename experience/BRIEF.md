@@ -140,3 +140,48 @@ parallax, rail, frame, fase alur, RPM, atau playhead.
 - **Silence yang disengaja:** Act 5 hush (satu kalimat, satu CTA, vinyl kecil)
   tetap tenang; tidak ada rAF idle baru; reduced-motion/live-toggle lite tetap
   statis dan final.
+
+## Iterasi 2026-12-12 (v3.15.40) — Penutupan cue, panggung opaque & pre-roll sekuens
+
+- **Mandat & metode:** audit ulang menyeluruh memakai harness resmi
+  `nateherkai/scroll-craft` `scripts/shoot.mjs` (Chrome penuh, `deviceScaleFactor: 2`,
+  UA browser normal) + walk sambungan 4 viewport (`1440×900`, `390×844`,
+  `360×640`, `320×568`). Engine `scrollcraft.js` / `scrollcraft.css` tetap
+  byte-identik upstream (`75d81f7`, v0.3.1); seluruh perbaikan berada di adapter
+  (`experience.js`, `room-living.js`, `theme.css`, `index.html`).
+- **Mengganti kontrak `to=1.04` (v3.15.31/v3.15.34):** menahan cue melewati
+  `p=1` memang menutup ekor gelap, tetapi membiarkan copy Beat 2, chip Act 1,
+  dan copy Act 4 meluncur naik menembus `.site-bar` saat unpin. Kini semua cue
+  menutup **di dalam `0..1`**: Beat 1 `0 0.42 0 0.08`, Beat 2 `0.41 1 0.05 0`,
+  `h2` Beat 2 `0.415 1 0.05 0`, chip `0.46 1 0.08 0`, dan `.peak__copy`
+  `0 1 0.10 0.035`. Sambungan Act 1 → Act 2 dijembatani bidang panggung +
+  `--exp-hero-unpin` / `--exp-handoff` / `--exp-rail-enter` sehingga tidak ada
+  celah gelap, tumpang-tindih copy, atau sentuhan header (`maxCopy >= 0.5` di
+  setiap titik handoff, 0 header hit).
+- **Panggung pinned wajib opaque:** `.act--rail .sc-stage` (`#0f0b16`) dan
+  `.act--peak .sc-stage` (`#0a0710`) kini opaque penuh (alpha ≥ 0.99) agar babak
+  sebelumnya tidak pernah tembus di belakang rel Act 3 atau piringan Act 4.
+- **Sekuens Act 4 tidak pernah membeku atau blank:** engine `drawSeq()` memakai
+  `a.p` yang ter-clamp `0..1`, sehingga selama slide masuk (`p=0`) piringan
+  diam di frame 01 dan lompat instan ke tengah babak saat frame belum terdecode
+  menampilkan kanvas kosong. `syncPeakSequence()` memetakan seluruh masa hidup
+  panggung: pre-roll slide masuk `entryT * 0.08`, pin `0.08 + p * 0.92` (tepat
+  `FRAME 32/32` di `p=1`), lalu hold frame 32 yang dinyatakan sadar lewat
+  `data-sc-verify-hold="true"` pada slide keluar; frame terdekat yang sudah
+  terdecode (`framesReady`) selalu dilukis sebagai fallback anti-blank.
+- **Art direction HP & HP pendek:** `.chrome-fade` memudarkan chrome babak 1–3
+  saat transport mobile tampil; figcaption Act 2 tidak lagi meluber; rel Act 3
+  dan zona aman Act 1/Act 4 diperiksa hingga `320×568` & `360×640` (0 sentuhan
+  `.site-bar`, 0 overflow horizontal).
+- **Fisika jujur & hemat:** `.close__vinyl` Act 5 berputar dari sudut fisik
+  (`--room-spin` / putar transport) dan menahan sudut saat jeda (tidak snap ke
+  `0deg`); serangan & peluruhan FFT `--room-eq-*` / `--room-bass` / `--room-mid`
+  / `--room-high` di `room-living.js` berbasis `dt` (`elapsedMs`) dengan
+  penulisan CSS dirty-checked (`setBodyVar`) sehingga settle konsisten di
+  30/60/120 Hz dan tepat nol setelah jeda.
+- **Resonansi tiga kanal debu cahaya (`spectralMoteEnergy`):** loop kanvas debu
+  yang sudah ada membaca FFT bass/mid/treble yang sama dengan equalizer tanpa
+  rAF baru — bass mengembang (`radius`) & mengangkat partikel dekat, mid
+  menghangatkan alpha, treble menambah kerlip. Saat hening/reduced-motion seluruh
+  koefisien `0` sehingga gerak dasar ruang identik seperti semula. Tanpa autoplay,
+  tanpa loop GIF idle, reduced-motion dan fail-open tetap statis serta terbaca penuh.

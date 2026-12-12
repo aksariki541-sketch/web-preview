@@ -58,6 +58,15 @@
   var closeVinylBtn = document.getElementById('closeVinylBtn');
   var peakDwellNote = document.getElementById('peakDwellNote');
   var closeTrace = document.getElementById('closeTrace');
+  var heroBeat2 = document.querySelector('.hero__beat2');
+  var heroChip = document.querySelector('.hero__chip');
+  var flowGrid = flowAct ? flowAct.querySelector('.flow-grid') : null;
+  var railMeter = document.getElementById('railMeter');
+  var peakSeqAct = null;
+  var lastSeqPaintKey = '';
+  var craftReadWrapped = null;
+  var lastB2Written = null, lastB2Cue = 0;
+  var lastChipWritten = null, lastChipCue = 0;
   if (!bar || !toggle || !track || !fill || !head || !cur || !dur) return;
 
   // Pre-warm the 32 local WebP frames (~290 KB total) and nudge ScrollCraft's
@@ -75,6 +84,7 @@
         img.onload = function () {
           frameImages[n] = img;
           if (craft && typeof craft.read === 'function') craft.read();
+          syncPeakSequence();
           if (reduceQuery.matches && n === 18) {
             drawStaticPeakFrame(img);
             drawPeakBackdrop(18, img);
@@ -405,6 +415,204 @@
     el.style.setProperty('--sc-my', my.toFixed(3));
   }
 
+  function smooth01(x) {
+    x = Math.min(1, Math.max(0, x));
+    return x * x * (3 - 2 * x);
+  }
+
+  function findPeakSeqAct() {
+    if (peakSeqAct && peakSeqAct.seq && peakSeqAct.seq.el === peakCanvas) return peakSeqAct;
+    peakSeqAct = null;
+    if (craft && craft.acts) {
+      for (var i = 0; i < craft.acts.length; i++) {
+        var a = craft.acts[i];
+        if (a && a.seq && a.seq.el === peakCanvas) { peakSeqAct = a; break; }
+      }
+    }
+    return peakSeqAct;
+  }
+
+  // v3.15.40 · devices.md §1 + verify.md (FROZEN CLIP / blank-canvas race):
+  // - Slide masuk (p=0, panggung naik dari bawah): pre-roll halus frame 1..3.5
+  //   mengikuti berapa banyak panggung yang sudah terlihat — piringan tidak
+  //   pernah menjadi foto diam yang meluncur masuk.
+  // - Selama pin (0..1): jarum turun & busur emas tersusun mengikuti --sc-p
+  //   hingga FRAME 32/32 tepat di puncak babak (p=1), bukan tertunda ke slide
+  //   keluar saat Act 5 sudah menutupi panggung.
+  // - Slide keluar (p=1): menahan frame 32 yang sudah resolusi sebagai ground
+  //   sinematik sampai stage opaque Act 5 menutupinya (data-sc-verify-hold).
+  // - Memakai frame prewarm bila frame engine belum decode: lompatan transport
+  //   / cue tidak pernah menyisakan kanvas kosong.
+  function syncPeakSequence() {
+    if (!peakCanvas || !peakCanvas.getContext) return;
+    var ctx = peakCanvas.getContext('2d', { alpha: false });
+    if (!ctx) return;
+    var cw = peakCanvas.width || 960;
+    var ch = peakCanvas.height || 540;
+    if (reduceQuery.matches) {
+      peakFrameNum = Math.min(32, Math.max(1, Math.round(peakProgress * 31) + 1));
+      var sKey = 'reduced:' + cw + 'x' + ch + ':18';
+      var staticImg = frameImages[18];
+      if (staticImg && staticImg.naturalWidth && sKey !== lastSeqPaintKey) {
+        drawStaticPeakFrame(staticImg);
+        drawPeakBackdrop(18, staticImg);
+        lastSeqPaintKey = sKey;
+      }
+      if (peakAct && peakAct.getAttribute('data-sc-verify-hold')) peakAct.removeAttribute('data-sc-verify-hold');
+      return;
+    }
+    var seqAct = findPeakSeqAct();
+    var stageTop = peakAct ? peakAct.querySelector('[data-sc-stage]').getBoundingClientRect().top : 0;
+    var vh = window.innerHeight || 1;
+    var seqPos;
+    if (peakProgress <= 0 && stageTop > 0) {
+      var entryT = Math.min(1, Math.max(0, 1 - stageTop / vh));
+      seqPos = entryT * 0.08;
+    } else if (peakProgress >= 1 && stageTop < 0) {
+      seqPos = 1;
+    } else {
+      seqPos = 0.08 + Math.min(1, Math.max(0, peakProgress)) * 0.92;
+    }
+    if (peakAct) {
+      var resolvedHold = peakProgress >= 1 && stageTop < 0;
+      if (resolvedHold) peakAct.setAttribute('data-sc-verify-hold', 'true');
+      else if (peakAct.getAttribute('data-sc-verify-hold')) peakAct.removeAttribute('data-sc-verify-hold');
+    }
+    var idx = Math.min(31, Math.max(0, Math.round(seqPos * 31)));
+    var frameNum = idx + 1;
+    var img = seqAct && seqAct.seq.frames[idx];
+    if (!img || !img.complete || !img.naturalWidth) img = frameImages[frameNum];
+    if (!img || !img.naturalWidth) {
+      for (var d = 1; d < 32 && (!img || !img.naturalWidth); d++) {
+        var lo = frameNum - d, hi = frameNum + d;
+        if (lo >= 1 && frameImages[lo] && frameImages[lo].naturalWidth) img = frameImages[lo];
+        else if (hi <= 32 && frameImages[hi] && frameImages[hi].naturalWidth) img = frameImages[hi];
+      }
+    }
+    // Label frame membaca indeks target gulir SEKARANG juga, bahkan saat WebP
+    // target masih diunduh (kanvas sudah melukis fallback terdecode terdekat).
+    // Sebelumnya early-return di bawah membuat stamp tertinggal di FRAME 01/32
+    // saat lompat instan ke Act 4 pada kunjungan live pertama yang dingin.
+    peakFrameNum = frameNum;
+    if (peakFrame) {
+      var frameLabel = 'FRAME ' + String(frameNum).padStart(2, '0') + '/32';
+      if (peakFrame.textContent !== frameLabel) peakFrame.textContent = frameLabel;
+    }
+    if (!img || !img.naturalWidth) return;
+    var key = cw + 'x' + ch + ':' + idx + ':' + (img.currentSrc || img.src || '');
+    if (seqAct) seqAct.seq.drawn = idx;
+    if (key === lastSeqPaintKey) return;
+    var scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+    var w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+    ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+    lastSeqPaintKey = key;
+    drawPeakBackdrop(frameNum, img);
+  }
+
+  // Bungkus read() publik engine (engine tetap byte-identik) agar lompatan
+  // instan transport / cue / keyboard langsung menggambar ulang sambungan &
+  // sekuens pada frame yang sama. Pada scroll biasa, listener scroll engine
+  // berjalan lebih dulu (terdaftar saat mount) sebelum rAF paint() kita.
+  function bindCraftRead() {
+    if (!craft || craftReadWrapped === craft || typeof craft.read !== 'function') return;
+    craftReadWrapped = craft;
+    var originalRead = craft.read;
+    craft.read = function () {
+      var result = originalRead.apply(this, arguments);
+      lastB2Written = null;
+      lastChipWritten = null;
+      paintBespokeStage();
+      return result;
+    };
+  }
+
+  function setVar(el, name, value) {
+    if (el && el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
+  }
+
+  // Sambungan antar-babak berbasis geometri sticky nyata (tanpa timer):
+  // - Act 1 -> Act 2: Beat 2 larut & terangkat pada 0.16..0.30 vh pertama unpin
+  //   (berhenti >= 100px desktop / >= 121px HP, selalu di bawah site-bar), chip
+  //   larut pada 0..0.105 vh pertama unpin; Act 2 masuk via --exp-handoff.
+  // - Act 3: panel pembuka masuk halus saat panggung naik; meter Sisi A/B
+  //   menyingkir saat unpin agar tidak mengambang sendirian di atas Act 4.
+  // - Scrim bawah HP aktif di babak 1-3, mati di Act 4-5 (stamp/liner/footer).
+  function paintSeams(reduced, heroP) {
+    var vh = window.innerHeight || 1;
+    if (reduced) {
+      setVar(heroAct, '--exp-hero-unpin', '0');
+      setVar(heroAct, '--exp-chip-unpin', '0');
+      setVar(flowAct, '--exp-handoff', '1');
+      setVar(railAct, '--exp-rail-enter', '1');
+      setVar(railAct, '--exp-rail-unpin', '0');
+      if (document.body.classList.contains('exp-chrome-fade')) document.body.classList.remove('exp-chrome-fade');
+      return;
+    }
+
+    var heroUnpinRaw = 0;
+    if (heroStage) {
+      heroUnpinRaw = Math.min(1, Math.max(0, -heroStage.getBoundingClientRect().top / vh));
+    }
+    var b2Out = craft ? smooth01((heroUnpinRaw - 0.15) / 0.15) : 0;
+    var chipOut = smooth01(heroUnpinRaw / 0.105);
+    setVar(heroAct, '--exp-hero-unpin', b2Out.toFixed(4));
+    setVar(heroAct, '--exp-chip-unpin', chipOut.toFixed(4));
+
+    if (heroBeat2) {
+      // Engine menulis style.opacity inline setiap read(); jika berbeda dari
+      // tulisan terakhir kita, itu adalah nilai cue baru dari engine. Jika sama
+      // (paint tanpa read, mis. resize/visibility), pakai cue terakhir agar
+      // tidak mengalikan hasil kita sendiri berulang kali.
+      if (heroBeat2.style.opacity !== lastB2Written) {
+        var parsedB2 = parseFloat(heroBeat2.style.opacity);
+        lastB2Cue = Number.isFinite(parsedB2)
+          ? parsedB2
+          : (heroP <= 0.41 ? 0 : (heroP < 0.4395 ? smooth01((heroP - 0.41) / 0.0295) : 1));
+      }
+      var b2Op = lastB2Cue * (1 - b2Out);
+      var b2Str = b2Op.toFixed(3);
+      if (heroBeat2.style.opacity !== b2Str) heroBeat2.style.opacity = b2Str;
+      lastB2Written = b2Str;
+      var b2PE = (b2Op > 0.5 && lastB2Cue > 0.5) ? 'auto' : 'none';
+      if (heroBeat2.style.pointerEvents !== b2PE) heroBeat2.style.pointerEvents = b2PE;
+    }
+    if (heroChip) {
+      if (heroChip.style.opacity !== lastChipWritten) {
+        var parsedChip = parseFloat(heroChip.style.opacity);
+        lastChipCue = Number.isFinite(parsedChip)
+          ? parsedChip
+          : (heroP <= 0.46 ? 0 : (heroP < 0.5032 ? smooth01((heroP - 0.46) / 0.0432) : 1));
+      }
+      var chipOp = lastChipCue * (1 - chipOut);
+      var chipStr = chipOp.toFixed(3);
+      if (heroChip.style.opacity !== chipStr) heroChip.style.opacity = chipStr;
+      lastChipWritten = chipStr;
+    }
+
+    if (flowGrid && flowAct) {
+      var gr = flowGrid.getBoundingClientRect();
+      var handoff = !craft ? 1 : (gr.top >= vh * 1.2 ? 0 : Math.min(1, Math.max(0, (vh * 0.98 - gr.top) / (vh * 0.24))));
+      setVar(flowAct, '--exp-handoff', handoff.toFixed(4));
+    }
+
+    if (railStage && railAct) {
+      var rsTop = railStage.getBoundingClientRect().top;
+      var railEnter = smooth01((vh - rsTop) / (vh * 0.42));
+      var railUnpin = smooth01(-rsTop / (vh * 0.24));
+      setVar(railAct, '--exp-rail-enter', railEnter.toFixed(4));
+      setVar(railAct, '--exp-rail-unpin', railUnpin.toFixed(4));
+      if (railMeter) {
+        var mPE = railUnpin > 0.5 ? 'none' : '';
+        if (railMeter.style.pointerEvents !== mPE) railMeter.style.pointerEvents = mPE;
+      }
+    }
+
+    var showFade = activeChapter <= 2;
+    if (document.body.classList.contains('exp-chrome-fade') !== showFade) {
+      document.body.classList.toggle('exp-chrome-fade', showFade);
+    }
+  }
+
   function paintBespokeStage() {
     var reduced = reduceQuery.matches;
 
@@ -510,12 +718,7 @@
       peakProgress = reduced ? 1 : actProgress(peakAct, 1);
       peakAct.style.setProperty('--exp-peak-p', peakProgress.toFixed(4));
       peakAct.classList.toggle('is-needle-down', reduced || peakProgress >= 0.12);
-      peakFrameNum = Math.min(32, Math.max(1, Math.round(peakProgress * 31) + 1));
-      drawPeakBackdrop(reduced ? 18 : peakFrameNum);
-      if (peakFrame) {
-        var frameLabel = 'FRAME ' + String(peakFrameNum).padStart(2, '0') + '/32';
-        if (peakFrame.textContent !== frameLabel) peakFrame.textContent = frameLabel;
-      }
+      syncPeakSequence();
       var peakVerify = reduced ? 'final' : Math.round(peakProgress * 100) + ':' + peakFrameNum;
       if (peakAct.getAttribute('data-sc-verify-state') !== peakVerify) {
         peakAct.setAttribute('data-sc-verify-state', peakVerify);
@@ -542,6 +745,9 @@
         closeAct.style.setProperty('--exp-close-rot', closeRotation.toFixed(2) + 'deg');
       }
     }
+
+    // 6. Sambungan antar-babak & scrim krom bawah HP.
+    paintSeams(reduced, heroP);
   }
 
   function paint(p) {
@@ -751,7 +957,7 @@
   function frame(now) {
     if (!playing) return;
     if (!last) last = now;
-    var dt = Math.min(64, now - last); last = now;
+    var dt = Math.min(120, now - last); last = now;
     playRotation = (playRotation + dt * 0.045) % 360;
     document.body.style.setProperty('--exp-play-rot', playRotation.toFixed(2) + 'deg');
     var step = maxScroll() * (dt / (PLAY_SECONDS * 1000));
@@ -804,6 +1010,11 @@
       playRotation = 0;
       document.body.style.removeProperty('--exp-play-rot');
       if (craft && craft.destroy) { craft.destroy(); craft = null; }
+      craftReadWrapped = null;
+      peakSeqAct = null;
+      lastSeqPaintKey = '';
+      lastB2Written = null;
+      lastChipWritten = null;
       toggle.disabled = true;
       toggle.title = 'Dinonaktifkan karena prefers-reduced-motion';
       if (closeVinylBtn) {
@@ -819,7 +1030,10 @@
       }
       if (!craft && window.ScrollCraft && window.ScrollCraft.mount) {
         craft = window.ScrollCraft.mount(document.body);
+        peakSeqAct = null;
+        lastSeqPaintKey = '';
       }
+      bindCraftRead();
     }
     paint(progress());
   }
@@ -858,6 +1072,7 @@
         peakProgress: Number(peakProgress.toFixed(3)),
         peakFrame: peakFrameNum,
         backdropFrame: backdropDrawn,
+        framesReady: frameImages.reduce(function (acc, im) { return acc + (im && im.naturalWidth ? 1 : 0); }, 0),
         needleDown: !!(peakAct && peakAct.classList.contains('is-needle-down')),
         peakBoost: Number(scrollBoost.toFixed(3)),
         railSide: activeTrackIndex >= 2 ? 'B' : 'A',

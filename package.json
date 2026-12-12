@@ -2,7 +2,7 @@
   "name": "portfolio-riki-aksa",
   "version": "1.0.0",
   "private": true,
-  "description": "Portfolio Riki Aksa — situs statis (protofolioriki.my.id) dengan prerender SEO.",
+  "description": "Portfolio Riki Aksa \u2014 situs statis (protofolioriki.my.id) dengan prerender SEO.",
   "type": "module",
   "scripts": {
     "seo:setup": "cd tools && npm install",
@@ -12,7 +12,8 @@
     "test:experience": "node tools/verify-experience.mjs",
     "test:sky": "node tools/verify-sky.mjs",
     "test:living": "node tools/verify-living-refresh.mjs",
-    "test:journey": "node tools/verify-journey-v37.mjs"
+    "test:journey": "node tools/verify-journey-v37.mjs",
+    "test:seams": "node tools/verify-seams-v40.mjs"
   },
   "devDependencies": {
     "jsdom": "^29.1.1"

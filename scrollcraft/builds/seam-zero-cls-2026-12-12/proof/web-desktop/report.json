@@ -1,0 +1,926 @@
+{
+  "doc": {
+    "height": 7880,
+    "vh": 900,
+    "acts": [
+      "flow",
+      "flow",
+      "flow",
+      "flow",
+      "flow",
+      "flow",
+      "pin",
+      "flow"
+    ],
+    "world": null
+  },
+  "report": [
+    {
+      "i": 0,
+      "y": 0,
+      "pct": 0,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "ABOUT ME",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "ABOUT ME",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 57.09%)"
+      ],
+      "act": "flow",
+      "stages": [
+        4735
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 1,
+      "y": 301,
+      "pct": 4,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "ABOUT ME",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "ABOUT ME",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        4434
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 2,
+      "y": 477,
+      "pct": 7,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "ABOUT ME",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "ABOUT ME",
+          "o": 1
+        },
+        {
+          "t": "WEBSITE & PROYEK",
+          "o": 0.55
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        4258
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 3,
+      "y": 671,
+      "pct": 10,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "WEBSITE & PROYEK",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "ABOUT ME",
+          "o": 0.69
+        },
+        {
+          "t": "WEBSITE & PROYEK",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        4064
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 4,
+      "y": 1108,
+      "pct": 16,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "WEBSITE & PROYEK",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "WEBSITE & PROYEK",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        3627
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 5,
+      "y": 1477,
+      "pct": 21,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        3258
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 6,
+      "y": 1983,
+      "pct": 28,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        2752
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 7,
+      "y": 2468,
+      "pct": 35,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "CHRISTY MD",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "CHRISTY MD",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        2267
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 8,
+      "y": 2639,
+      "pct": 38,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "CHRISTY MD",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        },
+        {
+          "t": "MINAT & FOKUS",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        },
+        {
+          "t": "MENDAKI GUNUNG",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "CHRISTY MD",
+          "o": 1
+        },
+        {
+          "t": "MINAT & FOKUS",
+          "o": 1
+        },
+        {
+          "t": "MENDAKI GUNUNG",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        2096
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 9,
+      "y": 2653,
+      "pct": 38,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "CHRISTY MD",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        },
+        {
+          "t": "MINAT & FOKUS",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        },
+        {
+          "t": "MENDAKI GUNUNG",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "CHRISTY MD",
+          "o": 1
+        },
+        {
+          "t": "MINAT & FOKUS",
+          "o": 1
+        },
+        {
+          "t": "MENDAKI GUNUNG",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        2082
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 10,
+      "y": 3007,
+      "pct": 43,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "MINAT & FOKUS",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        },
+        {
+          "t": "MENDAKI GUNUNG",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "MINAT & FOKUS",
+          "o": 1
+        },
+        {
+          "t": "MENDAKI GUNUNG",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        1728
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 11,
+      "y": 3148,
+      "pct": 45,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "MINAT & FOKUS",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        },
+        {
+          "t": "MENDAKI GUNUNG",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        },
+        {
+          "t": "PERJALANAN BELAJAR",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "MINAT & FOKUS",
+          "o": 1
+        },
+        {
+          "t": "MENDAKI GUNUNG",
+          "o": 1
+        },
+        {
+          "t": "PERJALANAN BELAJAR",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        1587
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 12,
+      "y": 3295,
+      "pct": 47,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "MINAT & FOKUS",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        },
+        {
+          "t": "MENDAKI GUNUNG",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        },
+        {
+          "t": "PERJALANAN BELAJAR",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "MINAT & FOKUS",
+          "o": 1
+        },
+        {
+          "t": "MENDAKI GUNUNG",
+          "o": 1
+        },
+        {
+          "t": "PERJALANAN BELAJAR",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        1440
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 13,
+      "y": 3778,
+      "pct": 54,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "PERJALANAN BELAJAR",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "PERJALANAN BELAJAR",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        957
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 14,
+      "y": 3828,
+      "pct": 55,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "PERJALANAN BELAJAR",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "PERJALANAN BELAJAR",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        907
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 15,
+      "y": 4549,
+      "pct": 65,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Naik sampai 2.023 mdpl.",
+          "dir": "light-on-dark",
+          "worst": 13.1,
+          "mean": 14.83
+        },
+        {
+          "t": "Ketinggian pendakian 0mdpl BasecampMenuj",
+          "dir": "light-on-dark",
+          "worst": 12.81,
+          "mean": 14.91
+        }
+      ],
+      "cues": [
+        {
+          "t": "Naik sampai 2.023 mdpl.",
+          "o": 1
+        },
+        {
+          "t": "Ketinggian pendakian 0mdpl Basecamp",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        186
+      ],
+      "segs": [],
+      "custom": [
+        "0:0:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 16,
+      "y": 4768,
+      "pct": 68,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Naik sampai 2.023 mdpl.",
+          "dir": "light-on-dark",
+          "worst": 13.09,
+          "mean": 14.82
+        },
+        {
+          "t": "Lima puncak yang pernah didaki, dari Pok",
+          "dir": "light-on-dark",
+          "worst": 8.55,
+          "mean": 10.3
+        },
+        {
+          "t": "Ketinggian pendakian 50mdpl BasecampMenu",
+          "dir": "light-on-dark",
+          "worst": 12.8,
+          "mean": 14.88
+        }
+      ],
+      "cues": [
+        {
+          "t": "Naik sampai 2.023 mdpl.",
+          "o": 1
+        },
+        {
+          "t": "Lima puncak yang pernah didaki, dari Pokura di",
+          "o": 0.92
+        },
+        {
+          "t": "Ketinggian pendakian 50mdpl BasecampMenuju Pok",
+          "o": 1
+        },
+        {
+          "t": "5 puncak · 2.023 mdpl Tarik bilah atau tekan p",
+          "o": 0.49
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        0
+      ],
+      "segs": [],
+      "custom": [
+        "2:50:0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 17,
+      "y": 5545,
+      "pct": 79,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Naik sampai 2.023 mdpl.",
+          "dir": "light-on-dark",
+          "worst": 11.84,
+          "mean": 14.06
+        },
+        {
+          "t": "Lima puncak yang pernah didaki, dari Pok",
+          "dir": "light-on-dark",
+          "worst": 7.84,
+          "mean": 9.59
+        },
+        {
+          "t": "Ketinggian pendakian 1.011mdpl Bulu Lolo",
+          "dir": "light-on-dark",
+          "worst": 11.77,
+          "mean": 13.97
+        },
+        {
+          "t": "5 puncak · 2.023 mdpl Tarik bilah atau t",
+          "dir": "light-on-dark",
+          "worst": 17.8,
+          "mean": 18.02
+        }
+      ],
+      "cues": [
+        {
+          "t": "Naik sampai 2.023 mdpl.",
+          "o": 1
+        },
+        {
+          "t": "Lima puncak yang pernah didaki, dari Pokura di",
+          "o": 1
+        },
+        {
+          "t": "Ketinggian pendakian 1.011mdpl Bulu LoloMenuju",
+          "o": 1
+        },
+        {
+          "t": "5 puncak · 2.023 mdpl Tarik bilah atau tekan p",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        0
+      ],
+      "segs": [],
+      "custom": [
+        "50:1011:3"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 18,
+      "y": 6323,
+      "pct": 91,
+      "settled": true,
+      "contrast": [],
+      "cues": [
+        {
+          "t": "Naik sampai 2.023 mdpl.",
+          "o": 0.34
+        },
+        {
+          "t": "Lima puncak yang pernah didaki, dari Pokura di",
+          "o": 0.15
+        },
+        {
+          "t": "Ketinggian pendakian 1.974mdpl Toro Ngkilo Kol",
+          "o": 0.15
+        },
+        {
+          "t": "5 puncak · 2.023 mdpl Tarik bilah atau tekan p",
+          "o": 0.15
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        0
+      ],
+      "segs": [],
+      "custom": [
+        "98:1974:4"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 19,
+      "y": 6401,
+      "pct": 92,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -46
+      ],
+      "segs": [],
+      "custom": [
+        "100:2023:5"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    },
+    {
+      "i": 20,
+      "y": 6980,
+      "pct": 100,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "HUBUNGI SAYA",
+          "dir": "dark-on-light",
+          "worst": 18.88,
+          "mean": 18.88
+        }
+      ],
+      "cues": [],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        -625
+      ],
+      "segs": [],
+      "custom": [
+        "100:2023:5"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#ebebea"
+    }
+  ],
+  "consoleErrors": [],
+  "failed": [
+    "net::ERR_ABORTED https://rikimusicfy.vercel.app/api/demo"
+  ]
+}

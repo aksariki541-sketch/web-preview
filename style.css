@@ -312,6 +312,10 @@ main {
 
 .stack {
   display: grid;
+  /* v3.15.40: kunci kolom tunggal ke lebar .wrap (minmax(0,1fr)) agar panggung
+     full-bleed #ascent (100vw) tidak pernah melebarkan implicit auto track dan
+     menggeser margin-left:50% hingga memicu horizontal overflow sesaat. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 
@@ -1894,10 +1898,11 @@ html.theme-changing .back-top {
   display: grid; place-items: center;
   background: var(--bg); color: var(--ink);
   opacity: 1; visibility: visible;
-  transition: opacity 680ms cubic-bezier(.22,1,.36,1), visibility 680ms;
+  transition: opacity 320ms cubic-bezier(.22,1,.36,1), visibility 320ms;
 }
+html.splash-skip .site-splash { display: none !important; }
 .site-splash.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
-.site-splash-inner { transition: opacity 520ms ease, transform 680ms cubic-bezier(.22,1,.36,1); }
+.site-splash-inner { transition: opacity 320ms ease, transform 420ms cubic-bezier(.22,1,.36,1); }
 .site-splash.is-done .site-splash-inner { opacity: 0; transform: translateY(-6px); }
 .site-splash-inner { text-align: center; }
 .site-splash-logo { font-size: 34px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
